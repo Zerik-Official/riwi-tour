@@ -7,6 +7,8 @@ extends RefCounted
 var bridge: PageBridge
 ## Connection to the backend; its status is [constant BackendConnection.Status.DISABLED] without a configured URL.
 var connection: BackendConnection
+## Collects the events and delivers them to the backend.
+var emitter: AnalyticsEmitter
 ## Browser storage that holds the visitor identity.
 var storage: BrowserStorage
 ## Version of the running experience.
@@ -20,10 +22,12 @@ var session_id: String = ""
 func _init(
 	bridge_value: PageBridge,
 	connection_value: BackendConnection,
+	emitter_value: AnalyticsEmitter,
 	storage_value: BrowserStorage,
 	version_value: String
 ) -> void:
 	bridge = bridge_value
 	connection = connection_value
+	emitter = emitter_value
 	storage = storage_value
 	experience_version = version_value

@@ -7,6 +7,10 @@ extends Node
 
 ## Emitted after a new snapshot of the visitor has been stored locally.
 signal progress_captured(progress: VisitorProgress)
+## Emitted when the visitor continues from the progress saved in this browser.
+signal resumed(progress: VisitorProgress)
+## Emitted when the visitor starts again after discarding the progress saved in this browser.
+signal restarted
 ## Emitted when the experience reaches [code]choose[/code], where the visitor decides to resume, or [code]active[/code].
 signal phase_changed(phase: String)
 
@@ -55,7 +59,10 @@ func _ready() -> void:
 	machine.name = "StartupFlow"
 	add_child(machine)
 	machine.state_changed.connect(_on_state_changed)
-	machine.add_state(ChoosingProgressState.new(context, resume_prompt))
+	var choosing: ChoosingProgressState = ChoosingProgressState.new(context, resume_prompt)
+	choosing.resume_decided.connect(resumed.emit)
+	choosing.restart_decided.connect(restarted.emit)
+	machine.add_state(choosing)
 	machine.add_state(_active_state)
 	machine.start(ChoosingProgressState.STATE_NAME)
 

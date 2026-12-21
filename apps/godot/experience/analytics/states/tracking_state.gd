@@ -8,6 +8,8 @@ const STATE_NAME: StringName = &"tracking"
 
 var _context: AnalyticsContext
 var _backend_url: String
+var _lost_at: float = -1.0
+var _was_connected: bool = false
 
 
 func _init(context: AnalyticsContext, backend_url: String) -> void:
@@ -22,6 +24,13 @@ func enter() -> void:
 	print("[Analytics] visitor uuid=%s (%s) session=%s" % [
 		_context.identity.uuid, "new" if _context.identity.is_new else "returning", _context.session_id
 	])
+	_context.emitter.start(not _backend_url.is_empty())
+	_context.emitter.emit("experience_started", {
+		"is_new_visitor": _context.identity.is_new,
+		"load_ms": Time.get_ticks_msec(),
+		"platform": ClientInfo.platform(),
+		"device_class": ClientInfo.device_class(),
+	})
 	_context.bridge.announce_ready(_context.identity.uuid, _context.session_id, _context.experience_version)
 	_context.connection.status_changed.connect(_on_connection_status_changed)
 	_context.connection.open(_backend_url)
@@ -34,6 +43,7 @@ func exit() -> void:
 
 func _on_connection_status_changed(new_status: BackendConnection.Status) -> void:
 	print("[Backend] status=%s" % BackendConnection.Status.keys()[new_status])
+	_track_connection(new_status)
 	if new_status != BackendConnection.Status.CONNECTED:
 		return
 	_context.connection.send_message({
@@ -43,3 +53,18 @@ func _on_connection_status_changed(new_status: BackendConnection.Status) -> void
 		"experience_version": _context.experience_version,
 		"client": ClientInfo.describe(),
 	})
+
+
+func _track_connection(new_status: BackendConnection.Status) -> void:
+	var now: float = _context.emitter.clock.local_now()
+	if new_status == BackendConnection.Status.RETRYING and _lost_at < 0.0:
+		_lost_at = now
+		_context.emitter.emit("connection_lost", {"reason": "closed" if _was_connected else "connect_failed"})
+	elif new_status == BackendConnection.Status.CONNECTED:
+		_was_connected = true
+		if _lost_at >= 0.0:
+			_context.emitter.emit("connection_restored", {
+				"offline_seconds": int(now - _lost_at),
+				"queued_events": _context.emitter.queue_size,
+			})
+			_lost_at = -1.0

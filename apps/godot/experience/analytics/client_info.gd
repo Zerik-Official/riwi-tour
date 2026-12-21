@@ -11,9 +11,14 @@ const DEFAULT_LOCALE: String = "es"
 static func describe() -> Dictionary:
 	return {
 		"platform": platform(),
-		"device_class": "mobile" if DisplayServer.is_touchscreen_available() else "desktop",
+		"device_class": device_class(),
 		"locale": locale(),
 	}
+
+
+## Returns [code]mobile[/code] on a touchscreen and [code]desktop[/code] otherwise.
+static func device_class() -> String:
+	return "mobile" if DisplayServer.is_touchscreen_available() else "desktop"
 
 
 ## Returns where the game runs: [code]web[/code], [code]editor[/code] or [code]desktop[/code].
