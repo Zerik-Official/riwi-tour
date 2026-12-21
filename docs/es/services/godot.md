@@ -28,6 +28,9 @@ apps/godot/
 │   ├── progress_store.gd             # Guarda el progreso
 │   ├── browser_storage.gd            # localStorage en Web, un archivo en el resto
 │   ├── backend_connection.gd         # WebSocket con reconexión, para las historias de analítica
+│   ├── backend_rest_url.gd           # Origen HTTP derivado de la URL WebSocket
+│   ├── remote_texture_loader.gd      # Descarga, caché por sha256 y subida de texturas compartidas
+│   ├── image_file_info.gd            # Formato y tamaño leídos de la cabecera de una imagen
 │   └── environment_config.gd         # Lectura de .env y del ajuste del proyecto
 ├── state_machine/                    # StateMachine y State reutilizables
 ├── ui/
@@ -39,12 +42,13 @@ apps/godot/
 │   ├── campus/                       # campus_world.tscn, la escena principal
 │   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
 │   ├── fabrica/                      # fabrica_level.tscn y el modelo fabrica_cultura.glb
+│   ├── partner_wall/                 # Muro de logos de aliados alimentado por GET /experience/partners
 │   ├── quality/                      # Perfil de render más ligero para dispositivos táctiles
 │   └── effects/sun_flare/            # Destello de lente al mirar al sol
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, las calles, la Fábrica, el `SunFlare`, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ExperienceSession`, el `PageBridge`, el `LayoutController`, el `AnalyticsSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
+La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, las calles, la Fábrica, el `SunFlare`, el `PartnerWall`, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ExperienceSession`, el `PageBridge`, el `LayoutController`, el `AnalyticsSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
 
 ## Visitante
 
@@ -96,10 +100,54 @@ El flujo de arranque, los datos y los mensajes están documentados en [Arquitect
 | Escena | Capa | Propósito |
 | --- | --- | --- |
 | `TouchControls` | 1 | Entrada táctil; visible solo en pantallas táctiles |
-| `DebugOverlay` | 100 | `F1`, o el botón del insecto de la experiencia expandida en los deploys de `dev`: FPS, posición, rotación, inclinación de la cámara, sala, UUID y tiempo desde el último guardado |
+| `DebugOverlay` | 100 | `F1`, o el botón del insecto de la experiencia expandida en los deploys de `dev`: FPS, posición, rotación, inclinación de la cámara, sala, UUID, tiempo desde el último guardado y el estado del muro de aliados |
 | `ResumePrompt` | 90 | La elección a pantalla completa **Continuar** / **Empezar de nuevo** |
 
 Todo el texto que ve el visitante está en español.
+
+## Muro de aliados
+
+`world/partner_wall/partner_wall.tscn` es una escena reutilizable: un tablero con un título y un **número fijo de espacios**, ocho en dos filas de cuatro, que son los hijos de su nodo `Slots`. Cada espacio muestra el logo de una empresa aliada de RIWI. El muro está colocado de forma provisional en `campus_world.tscn`, sobre la acera contra la cerca del lote de la sede y de cara a la calle, hasta que se modele el edificio de la sede. Mover o rotar ese nodo mueve todo el muro; no hay que cambiar código.
+
+| Pieza | Responsabilidad |
+| --- | --- |
+| `PartnerWall` | Es dueño de los espacios, las páginas y el muro por defecto, y conecta las piezas siguientes. |
+| `PartnerDirectory` | Pide `GET /experience/partners` al iniciar y luego cada `refresh_interval` con `If-None-Match`, así que una lista sin cambios cuesta un `304`. Expone la `revision` y el estado de la última actualización. |
+| `PartnerLogo` | Un aliado validado de la lista. Una entrada sin URL de logo o sin `sha256` válido se descarta por sí sola. |
+| `RemoteTextureLoader` | Descarga, caché y subida de la textura **compartidas**. Ver más abajo. |
+| `partner_logo.gdshader` | El único shader de todos los espacios. |
+| `BackendRestUrl` | Deriva el origen HTTP de la URL WebSocket: `wss://host/ws/experience` pasa a `https://host`. |
+
+El muro nunca bloquea la experiencia. Empieza con el muro por defecto incluido en la build, un `default_logo.webp` en cada espacio, y cambia los logos a medida que llegan. Sin URL de backend, solo se muestra el muro por defecto.
+
+- **Espacios.** Los aliados llenan los espacios en orden. Un espacio sin aliado muestra un panel neutro. Con más aliados que espacios, el muro pasa de página cada `page_interval` segundos y descarga la siguiente con antelación. Una lista vacía devuelve el muro por defecto.
+- **Fallos.** Una actualización fallida de la lista, o un logo que no se puede cargar, deja el muro como estaba: los últimos logos descargados, o los de por defecto. Cada logo se trata por separado, así que un fallo nunca afecta a los demás. Una actualización fallida registra una sola advertencia y el siguiente intento se hace tras `MIN_REFRESH_INTERVAL` (60 s).
+- **Shader.** Cada espacio tiene su propio `ShaderMaterial` sobre el mismo shader. El logo se ajusta con `contain`, así que nunca se recorta, sobre un panel neutro que se ve a través de sus partes transparentes, con una ligera emisión para que se lea en la sombra. Las texturas llevan mipmaps.
+- **Actualización.** El intervalo es `refresh_interval` (300 s por defecto) y nunca baja de 60 s, como se acordó con el backend. Una respuesta cuya `revision` es la que ya se muestra se ignora.
+- **Overlay de depuración.** Con `F1`, el overlay añade la `revision` de los aliados, la página, cuántos logos de la página visible están cargados y el estado de la última actualización (actualizado, sin cambios, fallido con su motivo, o sin backend).
+
+### Descarga y caché compartidas
+
+`RemoteTextureLoader` es la única clase que descarga imágenes remotas para la experiencia, y las pantallas del juego la reutilizarán. Quien la usa llama a `request(url, sha256, declared_bytes)` y recibe `texture_ready` o `texture_failed`.
+
+- **Caché.** Los archivos se guardan en `user://`, en la carpeta de `cache_directory` (`user://partner_logos` para el muro), con el `sha256` como nombre. Un archivo en la caché se lee del disco y no se vuelve a descargar, lo que también funciona sin conexión. Un archivo descargado solo se guarda en la caché cuando se decodifica bien. `prune_cache()` borra los archivos que la lista actual ya no usa, de modo que un `sha256` nuevo reemplaza a su archivo. Usa una carpeta por consumidor.
+- **Validación.** El tamaño anunciado por el backend y el descargado se comparan con `max_download_bytes` (1 MiB); los bytes deben dar el `sha256` declarado; el tipo se detecta por el contenido (PNG, JPEG o WebP, nunca SVG) y la cabecera se lee antes de decodificar, así que una imagen mayor que `max_source_dimension` (4096 px) o cortada se descarta sin decodificarla. Cada fallo se informa con un motivo de `Failure`, y `is_permanent()` distingue un archivo malo, que no se reintenta mientras siga en la lista, de un error de red, que se reintenta en la siguiente actualización.
+- **Coste.** Como máximo `max_parallel_downloads` (2) archivos se descargan a la vez y se decodifica una imagen por fotograma. Las imágenes se reducen a `max_texture_dimension`, que fija la calidad de render, y reciben mipmaps.
+
+### Decisiones
+
+El issue las dejó abiertas. Estos son los valores por defecto, y se pueden cambiar sin tocar el backend:
+
+| Decisión | Por defecto |
+| --- | --- |
+| Espacios | 8, en dos filas de cuatro. Añade o quita hijos `MeshInstance3D` bajo `Slots` para cambiarlo. |
+| Más aliados que espacios | El muro rota de página cada 20 s. El backend también puede limitar la lista. |
+| Lugar | Provisional: la acera contra la cerca del lote de la sede. |
+| Interacción | Ninguna. La respuesta pública no incluye el sitio web de un aliado. |
+
+### Qué debe ofrecer el backend
+
+La build web corre en el navegador, así que el backend y el host de los archivos deben responder al preflight de CORS de la cabecera `If-None-Match` (`Access-Control-Allow-Headers`), exponer `ETag` a la página (`Access-Control-Expose-Headers`) y enviar `Access-Control-Allow-Origin` en los archivos de logo. Sin `ETag` el muro sigue funcionando, pero descarga la lista completa cada vez en lugar de recibir un `304`.
 
 ## Calidad de render
 
@@ -112,6 +160,8 @@ El shader de Sky3D lee la hora y la dirección del sol, así que Godot redibuja 
 | Baja | Como la media, pero con un color de cielo plano y sin sombras del sol. |
 
 El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de la clave `riwi_graphics_quality` de `localStorage` y del dispositivo: los táctiles empiezan en media y el resto en alta. La página y el juego comparten el origen, así que la landing escribe esa clave: el diálogo de consentimiento deja elegir la calidad antes de entrar, y el botón de engranaje de la experiencia expandida la cambia y recarga el juego. Ambos aconsejan bajarla si la experiencia se cierra, se ve en negro o va lenta.
+
+Los perfiles más ligeros también protegen el muro de aliados. Las texturas descargadas en ejecución se reducen a 1024 px en alta, 512 px en media y 256 px en baja, y la emisión de los logos solo se dibuja en alta (`RenderQuality.texture_max_size()` y `RenderQuality.emission_scale()`).
 
 El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL pone `riwi_graphics_quality` en `low`, recarga una vez y, si vuelve a ocurrir, muestra un aviso con el nombre de la GPU y un botón "Reintentar". Cuando el navegador tiene WebGL2 desactivado, algo que Chrome hace tras varios fallos de la GPU, explica que hay que cerrar el navegador por completo y volver a abrirlo.
 
