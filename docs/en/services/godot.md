@@ -19,12 +19,12 @@ apps/godot/
 ├── experience/                       # Identity, progress and backend
 │   ├── experience_session.gd         # Orchestrates the session and the startup flow
 │   ├── session_context.gd            # Data shared by the startup states
-│   ├── states/                       # resolving, choosing and active
+│   ├── states/                       # choosing and active
 │   ├── visitor_identity.gd           # UUID v4
 │   ├── visitor_progress.gd           # Immutable progress snapshot
 │   ├── progress_store.gd             # Saves the progress
 │   ├── browser_storage.gd            # localStorage on the Web, a file elsewhere
-│   ├── backend_connection.gd         # WebSocket with reconnection
+│   ├── backend_connection.gd         # WebSocket with reconnection, for the analytics stories
 │   ├── backend_rest_url.gd           # HTTP origin derived from the WebSocket URL
 │   ├── remote_texture_loader.gd      # Shared download, sha256 cache and texture upload
 │   ├── image_file_info.gd            # Format and size read from an image header
@@ -33,8 +33,7 @@ apps/godot/
 ├── ui/
 │   ├── touch_controls/               # Joystick, look area and jump button
 │   ├── debug_overlay/                # F1 overlay
-│   ├── resume_prompt/                # Resume or restart
-│   └── connection_indicator/         # "Sin conexión" banner
+│   └── resume_prompt/                # Resume or restart
 ├── world/
 │   ├── campus/                       # campus_world.tscn, the main scene
 │   ├── exterior/                     # exterior_level.tscn and the riwi_exterior.glb model
@@ -45,7 +44,7 @@ apps/godot/
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-The main scene, `world/campus/campus_world.tscn`, contains the sky, the streets, the Fábrica, the `SunFlare`, the `PartnerWall`, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ConnectionIndicator`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
+The main scene, `world/campus/campus_world.tscn`, contains the sky, the streets, the Fábrica, the `SunFlare`, the `PartnerWall`, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
 
 ## Visitor
 
@@ -82,7 +81,7 @@ On the web the engine computes the drag of a finger against the previous positio
 
 ## Experience layer
 
-`ExperienceSession` is the entry point of everything related to the visitor. It exposes the visitor UUID, the connection status, the time of the last save and the current room, emits `progress_captured` and `connection_status_changed`, and offers `retry_connection()`. It exports `capture_interval`, `restore_timeout` and the two change tolerances, which are the values described in [Progress sync](../progress-sync.md).
+`ExperienceSession` is the entry point of everything related to the visitor. It exposes the visitor UUID, the time of the last save and the current room, and emits `progress_captured`. It exports `capture_interval` and the two change tolerances, which are the values described in [Progress sync](../progress-sync.md).
 
 The startup flow, the data and the messages are documented in [Architecture](../architecture.md#startup-flow) and [Progress sync](../progress-sync.md).
 
@@ -95,9 +94,8 @@ The startup flow, the data and the messages are documented in [Architecture](../
 | Scene | Layer | Purpose |
 | --- | --- | --- |
 | `TouchControls` | 1 | Touch input; visible only on touchscreens |
-| `DebugOverlay` | 100 | `F1`, or the bug button of the expanded experience in the `dev` deploys: FPS, position, rotation, camera pitch, room, UUID, connection status, time since the last save and the state of the partner wall |
-| `ConnectionIndicator` | 80 | Banner shown while the backend is unreachable, with a **Reintentar** button |
-| `ResumePrompt` | 90 | Full-screen loading message and the **Continuar** / **Empezar de nuevo** choice |
+| `DebugOverlay` | 100 | `F1`, or the bug button of the expanded experience in the `dev` deploys: FPS, position, rotation, camera pitch, room, UUID, time since the last save and the state of the partner wall |
+| `ResumePrompt` | 90 | The full-screen **Continuar** / **Empezar de nuevo** choice |
 
 All the text shown to the visitor is in Spanish.
 

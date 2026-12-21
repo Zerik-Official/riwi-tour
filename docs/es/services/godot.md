@@ -19,12 +19,12 @@ apps/godot/
 ├── experience/                       # Identidad, progreso y backend
 │   ├── experience_session.gd         # Orquesta la sesión y el flujo de arranque
 │   ├── session_context.gd            # Datos compartidos por los estados de arranque
-│   ├── states/                       # resolving, choosing y active
+│   ├── states/                       # choosing y active
 │   ├── visitor_identity.gd           # UUID v4
 │   ├── visitor_progress.gd           # Instantánea inmutable del progreso
 │   ├── progress_store.gd             # Guarda el progreso
 │   ├── browser_storage.gd            # localStorage en Web, un archivo en el resto
-│   ├── backend_connection.gd         # WebSocket con reconexión
+│   ├── backend_connection.gd         # WebSocket con reconexión, para las historias de analítica
 │   ├── backend_rest_url.gd           # Origen HTTP derivado de la URL WebSocket
 │   ├── remote_texture_loader.gd      # Descarga, caché por sha256 y subida de texturas compartidas
 │   ├── image_file_info.gd            # Formato y tamaño leídos de la cabecera de una imagen
@@ -33,8 +33,7 @@ apps/godot/
 ├── ui/
 │   ├── touch_controls/               # Joystick, área de mirada y botón de salto
 │   ├── debug_overlay/                # Overlay de F1
-│   ├── resume_prompt/                # Continuar o empezar de nuevo
-│   └── connection_indicator/         # Banner "Sin conexión"
+│   └── resume_prompt/                # Continuar o empezar de nuevo
 ├── world/
 │   ├── campus/                       # campus_world.tscn, la escena principal
 │   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
@@ -45,7 +44,7 @@ apps/godot/
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, las calles, la Fábrica, el `SunFlare`, el `PartnerWall`, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ConnectionIndicator`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
+La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, las calles, la Fábrica, el `SunFlare`, el `PartnerWall`, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
 
 ## Visitante
 
@@ -82,7 +81,7 @@ En la web el motor calcula el arrastre de un dedo contra la posición anterior d
 
 ## Capa de experiencia
 
-`ExperienceSession` es el punto de entrada de todo lo relacionado con el visitante. Expone el UUID del visitante, el estado de la conexión, la hora del último guardado y la sala actual, emite `progress_captured` y `connection_status_changed`, y ofrece `retry_connection()`. Exporta `capture_interval`, `restore_timeout` y las dos tolerancias de cambio, que son los valores descritos en [Sincronización del progreso](../progress-sync.md).
+`ExperienceSession` es el punto de entrada de todo lo relacionado con el visitante. Expone el UUID del visitante, la hora del último guardado y la sala actual, y emite `progress_captured`. Exporta `capture_interval` y las dos tolerancias de cambio, que son los valores descritos en [Sincronización del progreso](../progress-sync.md).
 
 El flujo de arranque, los datos y los mensajes están documentados en [Arquitectura](../architecture.md#flujo-de-arranque) y [Sincronización del progreso](../progress-sync.md).
 
@@ -95,9 +94,8 @@ El flujo de arranque, los datos y los mensajes están documentados en [Arquitect
 | Escena | Capa | Propósito |
 | --- | --- | --- |
 | `TouchControls` | 1 | Entrada táctil; visible solo en pantallas táctiles |
-| `DebugOverlay` | 100 | `F1`, o el botón del insecto de la experiencia expandida en los deploys de `dev`: FPS, posición, rotación, inclinación de la cámara, sala, UUID, estado de la conexión, tiempo desde el último guardado y el estado del muro de aliados |
-| `ConnectionIndicator` | 80 | Banner que aparece mientras el backend no es alcanzable, con un botón **Reintentar** |
-| `ResumePrompt` | 90 | Mensaje de carga a pantalla completa y la elección **Continuar** / **Empezar de nuevo** |
+| `DebugOverlay` | 100 | `F1`, o el botón del insecto de la experiencia expandida en los deploys de `dev`: FPS, posición, rotación, inclinación de la cámara, sala, UUID, tiempo desde el último guardado y el estado del muro de aliados |
+| `ResumePrompt` | 90 | La elección a pantalla completa **Continuar** / **Empezar de nuevo** |
 
 Todo el texto que ve el visitante está en español.
 

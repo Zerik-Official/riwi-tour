@@ -47,7 +47,7 @@
 :   The growing wait between reconnection attempts: 1 second, doubling up to 15.
 
 **Local first**
-:   The principle that the visitor's progress is always saved in the browser, and the backend is a synchronized copy.
+:   The principle that the visitor's progress is always saved in the browser and never needs the backend.
 
 ## Engineering
 
