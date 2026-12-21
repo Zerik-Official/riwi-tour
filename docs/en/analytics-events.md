@@ -8,6 +8,8 @@ The game sends its analytics events to the backend over the WebSocket it already
 | --- | --- | --- |
 | Game to backend | `hello` | `uuid`, `session_id`, `experience_version`, `client` (`platform`, `device_class`, `locale`). Sent every time the connection opens |
 | Backend to game | `session` | `uuid`, `session_id`, `heartbeat_interval_seconds`, `server_time` (Unix seconds) |
+| Game to backend | `heartbeat` | `seq` (grows by one, starts at 1 each session), `occurred_at`, `active_seconds` since the previous heartbeat, `state` (`active`, `idle` or `hidden`) |
+| Game to backend | `bye` | `reason`: `user_exit`, `navigated`, `page_closed` or `error`. Ends the session |
 | Game to backend | `events` | `events`: 1 to 50 events, each with `event_id`, `type`, `occurred_at` and `properties`. The `uuid` and the `session_id` come from `hello` |
 | Backend to game | `events_ack` | `accepted`: list of `event_id`; `rejected`: list of `{ event_id, code }` |
 | Backend to game | `error` | `code`, `message` and, for `rate_limited`, `retry_after_seconds` |
@@ -41,6 +43,28 @@ The `session` message carries the server time. The emitter keeps the difference 
 - The game never produces more than 10 events per second on average (with a burst of 50). When it does, the events with the lowest priority are dropped and counted; `experience_exited`, `experience_completed` and `interest_form_*` are never dropped.
 - When the backend answers `error` with `code: rate_limited`, the emitter stops sending for `retry_after_seconds` (5 seconds when it is missing), keeps everything queued and continues afterwards. The visitor never sees it.
 
+## Play time and heartbeats
+
+`HeartbeatSender` measures the visit with a `PlayTimer`. Time counts as **active** only while the experience is running (not while the visitor chooses between resuming and restarting), the tab is visible, the page has not collapsed the experience and the visitor gave some input in the last 60 seconds. The state is:
+
+- `active`: input in the last 60 seconds.
+- `idle`: no input for 60 seconds; time stops counting until the next input.
+- `hidden`: the tab is not visible (`document.hidden`) or the page collapsed the experience. Time does not count.
+
+Every `heartbeat_interval_seconds` of the `session` answer (15 by default) the game sends one `heartbeat`. Its timer does not depend on the frames or on the processing of the world: in the browser it runs on a `setInterval`, so it keeps going while the experience is collapsed and reports `hidden` with no active seconds. The backend closes a session only after 120 seconds without any message, so a visitor who talks to the assistant keeps the session.
+
+While there is no connection the game keeps producing one heartbeat per interval, each with its own `occurred_at`, and queues them, apart from the events, up to **240** (one hour), in memory. After reconnecting they are sent in order, so no heartbeat is above the cap of the backend and the played time of an outage is kept. If the browser delays the timer, one heartbeat is still produced for every interval that passed. After a `rate_limited` error nothing is sent until `retry_after_seconds` pass.
+
+## The end of the visit
+
+The visit ends with exactly one `experience_exited`. When the browser fires `pagehide` (the tab is closed, the page is reloaded or navigated away), `ExitReporter`:
+
+1. emits `experience_exited` (`reason: page_closed`, the active seconds and the last room) and flushes it over the WebSocket;
+2. sends `bye`;
+3. sends the same event, with the same `event_id`, with `navigator.sendBeacon` to `POST /analytics/events` as `{ "events": [ ... ] }` with the full envelope (`visitor_uuid`, `session_id`, `source`, `app_version`), so the backend counts it once.
+
+If the page is killed and nothing arrives, the backend closes the session by timeout. Switching to another tab is not an exit: the heartbeat goes on as `hidden`.
+
 ## Events emitted by the game today
 
 | Type | When |
@@ -55,4 +79,4 @@ The other types of the catalog are emitted by the stories of the rooms, the comp
 
 ## Debug overlay
 
-`F1` shows the number of queued events, the ones the backend accepted and rejected and the ones dropped.
+`F1` shows the active time of the visit, the wall time, the state and the heartbeats in the queue, and the number of queued events, the ones the backend accepted and rejected and the ones dropped.

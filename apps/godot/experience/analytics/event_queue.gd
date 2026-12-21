@@ -4,6 +4,9 @@
 class_name EventQueue
 extends RefCounted
 
+## Age that no item ever reaches, for queues that never expire.
+const NEVER_EXPIRES: float = 1.0e18
+
 ## Items kept at most.
 var max_items: int
 ## Age in seconds after which an item is dropped.

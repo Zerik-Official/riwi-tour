@@ -38,6 +38,7 @@ var _rate_dropped: int = 0
 var _accepted_total: int = 0
 var _rejected_total: int = 0
 var _warned_codes: Dictionary = {}
+var _last_event: Dictionary = {}
 
 ## Clock corrected with the server time, shared with the other analytics senders.
 var clock: ServerClock:
@@ -63,6 +64,11 @@ var accepted_count: int:
 var rejected_count: int:
 	get:
 		return _rejected_total
+
+## The last event accepted into the queue, as it travels to the backend, or an empty dictionary.
+var last_event: Dictionary:
+	get:
+		return _last_event
 
 ## [code]true[/code] while events are being collected.
 var is_enabled: bool:
@@ -123,11 +129,18 @@ func emit(type: String, properties: Dictionary = {}) -> bool:
 		"properties": properties.duplicate(true),
 	}
 	_queue.push(event, _clock.local_now())
+	_last_event = event
 	_mark_pending()
 	if EventCatalog.is_immediate(type) or _queue.size >= IMMEDIATE_COUNT:
 		_flush_requested = true
 	event_queued.emit(type)
 	return true
+
+
+## Sends the waiting events at once, without waiting for the next batch. Does nothing without an open session.
+func flush_now() -> void:
+	_flush_requested = true
+	_try_send()
 
 
 ## Writes the queue to the storage right away. Called when the page is about to be hidden or closed.
