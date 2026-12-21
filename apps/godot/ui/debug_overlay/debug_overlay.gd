@@ -1,7 +1,8 @@
 ## Developer overlay toggled with the [code]toggle_debug[/code] action (F1).
 ## On the web it is also toggled by a [code]{type: "riwi:toggle-debug"}[/code] message from the page of the same
 ## origin, which is how touch devices without a keyboard open it.
-## Shows FPS, the visitor position and rotation, the UUID and the backend sync status.
+## Shows FPS, the visitor position and rotation, the UUID, the backend sync status and the state of the sky: local
+## time, phase, weather condition and the result of the last refresh.
 class_name DebugOverlay
 extends CanvasLayer
 
@@ -11,6 +12,7 @@ const _TOGGLE_MESSAGE: String = "riwi:toggle-debug"
 
 var _visitor: Visitor
 var _session: ExperienceSession
+var _environment: EnvironmentSync
 var _message_callback: JavaScriptObject
 
 
@@ -41,10 +43,11 @@ func _process(_delta: float) -> void:
 	_refresh()
 
 
-## Connects the overlay to the visitor and the session it reports on.
-func bind(visitor: Visitor, session: ExperienceSession) -> void:
+## Connects the overlay to the visitor, the session and the sky it reports on.
+func bind(visitor: Visitor, session: ExperienceSession, environment: EnvironmentSync) -> void:
 	_visitor = visitor
 	_session = session
+	_environment = environment
 
 
 func _on_page_message(arguments: Array) -> void:
@@ -58,7 +61,7 @@ func _on_page_message(arguments: Array) -> void:
 
 
 func _refresh() -> void:
-	if _visitor == null or _session == null:
+	if _visitor == null or _session == null or _environment == null:
 		return
 	var position: Vector3 = _visitor.global_position
 	var yaw: float = wrapf(_visitor.rotation.y, -PI, PI)
@@ -72,7 +75,31 @@ func _refresh() -> void:
 		"UUID: %s" % _session.visitor_uuid,
 		"Conexión: %s" % _status_label(_session.connection_status),
 		"Último guardado: %s" % _last_saved_label(),
+		"Hora local: %s" % _clock_label(_environment.local_hours),
+		"Fase: %s (reportada: %s)" % [EnvironmentSnapshot.phase_name(_environment.phase),
+			EnvironmentSnapshot.phase_name(_environment.reported_phase)],
+		"Clima: %s" % EnvironmentSnapshot.condition_name(_environment.condition),
+		"Entorno: %s" % _environment_status_label(),
 	])
+
+
+func _clock_label(hours: float) -> String:
+	var minutes: int = int(hours * 60.0)
+	return "%02d:%02d" % [minutes / 60, minutes % 60]
+
+
+func _environment_status_label() -> String:
+	if _environment.is_forced:
+		return "forzado por ?env="
+	match _environment.refresh_status:
+		EnvironmentClient.Status.OK:
+			return "actualizado hace %.0f s" % (Time.get_unix_time_from_system() - _environment.last_refresh_at)
+		EnvironmentClient.Status.FAILED:
+			return "falló la última consulta, se conserva el último estado"
+		EnvironmentClient.Status.PENDING:
+			return "consultando…"
+		_:
+			return "sin backend, reloj propio"
 
 
 func _last_saved_label() -> String:
