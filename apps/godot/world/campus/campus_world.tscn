@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://qovd84px6pce" path="res://ui/debug_overlay/debug_overlay.tscn" id="22_3oe1v"]
 [ext_resource type="PackedScene" uid="uid://c2y7gihvhgfg8" path="res://ui/resume_prompt/resume_prompt.tscn" id="23_rp8k2"]
 [ext_resource type="PackedScene" uid="uid://cc0mdi84o6qwy" path="res://ui/connection_indicator/connection_indicator.tscn" id="24_ci5m7"]
+[ext_resource type="PackedScene" path="res://world/partner_wall/partner_wall.tscn" id="25_partner_wall"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -165,6 +166,9 @@ current_time = 10.537950000000205
 
 [node name="SunFlare" parent="." unique_id=1675290318 node_paths=PackedStringArray("sun") instance=ExtResource("14_sun_flare")]
 sun = NodePath("../Sky3D/SunLight")
+
+[node name="PartnerWall" parent="." instance=ExtResource("25_partner_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, 27)
 
 [node name="Visitor" parent="." unique_id=1896449229 instance=ExtResource("19_06i42")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
