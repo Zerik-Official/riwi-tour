@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://world/computer/computer_focus.gd" id="29_focus"]
 [ext_resource type="PackedScene" path="res://world/computer/interaction_prompt.tscn" id="30_prompt"]
 [ext_resource type="PackedScene" path="res://world/computer/computer_menu.tscn" id="31_menu"]
+[ext_resource type="PackedScene" path="res://ui/interest_form/interest_form.tscn" id="32_form"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -210,6 +211,8 @@ visitor = NodePath("../Visitor")
 touch_controls = NodePath("../TouchControls")
 prompt = NodePath("../InteractionPrompt")
 menu = NodePath("../ComputerMenu")
+
+[node name="InterestForm" parent="." instance=ExtResource("32_form")]
 
 [node name="DebugOverlay" parent="." unique_id=1148152916 instance=ExtResource("22_3oe1v")]
 
