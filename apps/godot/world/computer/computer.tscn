@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://c26kn4g2jwk75" path="res://world/computer/computer.gd" id="1_computer"]
 [ext_resource type="PackedScene" uid="uid://cj251pl14mvxh" path="res://world/sede/props/monitor.glb" id="2_monitor"]
+[ext_resource type="Script" uid="uid://8t2bhfjebxsr" path="res://world/screens/display_screen.gd" id="3_nqsm0"]
+[ext_resource type="Texture2D" uid="uid://cdfnfu485su7x" path="res://world/screens/default_screen.png" id="4_r6o23"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_area"]
 radius = 1.4
@@ -20,3 +22,7 @@ shape = SubResource("SphereShape3D_area")
 
 [node name="FocusPoint" type="Marker3D" parent="." unique_id=1244984555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.385, 0.62)
+
+[node name="Screen" type="Node" parent="." unique_id=260657527]
+script = ExtResource("3_nqsm0")
+default_texture = ExtResource("4_r6o23")
