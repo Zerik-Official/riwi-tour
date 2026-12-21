@@ -1,5 +1,5 @@
-## Runs the experience: places the visitor at the chosen start, then samples the visitor periodically and stores
-## every change in the browser storage.
+## Runs the experience: places the visitor at the chosen start, then, when the visitor accepted the analytics, samples
+## the visitor periodically and stores every change in the browser storage.
 class_name ActiveSessionState
 extends State
 
@@ -45,6 +45,8 @@ func enter() -> void:
 		print("[Experience] restored position=%s rotation_r=%.3f camera_pitch_r=%.3f" % [
 			start.position, start.rotation_r, start.camera_pitch_r
 		])
+	if not _context.is_persisting:
+		return
 	if _timer == null:
 		_timer = Timer.new()
 		_timer.name = "CaptureTimer"
@@ -57,7 +59,8 @@ func enter() -> void:
 
 
 func exit() -> void:
-	_timer.stop()
+	if _timer != null:
+		_timer.stop()
 
 
 func _capture() -> void:
