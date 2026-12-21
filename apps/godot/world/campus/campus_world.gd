@@ -26,6 +26,8 @@ func _ready() -> void:
 	_touch_controls.look_dragged.connect(_visitor.apply_touch_look)
 	_debug_overlay.bind(_visitor, _session, _environment_sync)
 	_debug_overlay.bind_analytics(_analytics)
+	_session.resumed.connect(_analytics.report_resumed)
+	_session.restarted.connect(_analytics.report_restarted)
 	_page_bridge.locale_changed.connect(UiTranslations.set_locale)
 	_session.phase_changed.connect(_page_bridge.announce_state)
 	_page_bridge.announce_state("loading")

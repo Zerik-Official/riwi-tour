@@ -88,6 +88,9 @@ func _refresh() -> void:
 		"UUID: %s" % _identifier_label(_analytics.visitor_uuid),
 		"Sesión: %s" % _identifier_label(_analytics.session_id),
 		"Conexión: %s" % _status_label(_analytics.connection_status),
+		"Cola: %d · ack %d · rechazados %d · descartados %d" % [
+			_analytics.queue_size, _analytics.accepted_count, _analytics.rejected_count, _analytics.dropped_count
+		],
 		"Último guardado: %s" % _last_saved_label(),
 		"Hora local: %s" % _clock_label(_environment.local_hours),
 		"Fase: %s (reportada: %s)" % [EnvironmentSnapshot.phase_name(_environment.phase),

@@ -28,6 +28,26 @@ var state_name: StringName:
 	get:
 		return _machine.current_state_name
 
+## Events waiting for the backend.
+var queue_size: int:
+	get:
+		return _context.emitter.queue_size
+
+## Events dropped because of the queue cap, their age or the rate limit.
+var dropped_count: int:
+	get:
+		return _context.emitter.dropped_count
+
+## Events the backend acknowledged.
+var accepted_count: int:
+	get:
+		return _context.emitter.accepted_count
+
+## Events the backend rejected.
+var rejected_count: int:
+	get:
+		return _context.emitter.rejected_count
+
 ## Current backend connection status.
 var connection_status: BackendConnection.Status:
 	get:
@@ -39,8 +59,13 @@ func _ready() -> void:
 	var connection: BackendConnection = BackendConnection.new()
 	connection.name = "BackendConnection"
 	add_child(connection)
+	var emitter: AnalyticsEmitter = AnalyticsEmitter.new()
+	emitter.name = "AnalyticsEmitter"
+	add_child(emitter)
+	var storage: BrowserStorage = BrowserStorage.new()
+	emitter.setup(connection, storage, ServerClock.new())
 	var version: String = str(ProjectSettings.get_setting("application/config/version", _FALLBACK_VERSION))
-	_context = AnalyticsContext.new(bridge, connection, BrowserStorage.new(), version)
+	_context = AnalyticsContext.new(bridge, connection, emitter, storage, version)
 	_machine = StateMachine.new()
 	_machine.name = "ConsentFlow"
 	add_child(_machine)
@@ -48,3 +73,16 @@ func _ready() -> void:
 	_machine.add_state(TrackingState.new(_context, EnvironmentConfig.resolve_backend_url()))
 	_machine.add_state(DeclinedState.new())
 	_machine.start(AwaitingConsentState.STATE_NAME)
+
+
+## Reports that the visitor continued from the progress saved in this browser.
+func report_resumed(progress: VisitorProgress) -> void:
+	_context.emitter.emit("experience_resumed", {
+		"saved_age_seconds": maxi(0, int(_context.emitter.clock.local_now() - progress.last_activity_at)),
+		"room_id": progress.current_room,
+	})
+
+
+## Reports that the visitor chose to start again and discard the saved progress.
+func report_restarted() -> void:
+	_context.emitter.emit("experience_restarted", {"had_progress": true})

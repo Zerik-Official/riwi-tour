@@ -3,6 +3,11 @@
 class_name ChoosingProgressState
 extends State
 
+## Emitted when the visitor chooses to continue from [param progress].
+signal resume_decided(progress: VisitorProgress)
+## Emitted when the visitor chooses to start again and discard the saved progress.
+signal restart_decided
+
 const STATE_NAME: StringName = &"choosing"
 
 var _context: SessionContext
@@ -35,12 +40,14 @@ func exit() -> void:
 
 func _on_resume_chosen() -> void:
 	print("[Experience] visitor chose to resume")
+	resume_decided.emit(_context.local_progress)
 	_start_with(_context.local_progress)
 
 
 func _on_restart_chosen() -> void:
 	_context.progress_store.clear()
 	print("[Experience] visitor chose to restart")
+	restart_decided.emit()
 	_start_with(null)
 
 
