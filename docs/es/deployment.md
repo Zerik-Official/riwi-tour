@@ -1,6 +1,6 @@
 # Despliegue
 
-El CI compila ambas apps en cada cambio. El workflow **Deploy** publica la web y el juego en Cloudflare, y la documentación se despliega en GitHub Pages en `main`. Esta página explica cómo se exporta y se despliega el juego, cómo conoce la URL del backend y qué debe ofrecer el hosting estático.
+El CI compila ambas apps en cada cambio. El workflow **Deploy** publica la web y el juego en Cloudflare, y la documentación se despliega en GitHub Pages en `main` y `dev`. Esta página explica cómo se exporta y se despliega el juego, cómo conoce la URL del backend y qué debe ofrecer el hosting estático.
 
 ## Cómo encaja todo
 
@@ -117,4 +117,8 @@ El primer paso del workflow falla indicando el nombre de cualquier valor que fal
 
 ## Documentación
 
-El workflow `docs` construye el sitio con `mkdocs build --strict` en los pull requests y pushes. En `main` lo publica en GitHub Pages en <https://zerik-official.github.io/riwi-tour/docs/>. Para que funcione, GitHub Pages debe usar **GitHub Actions** como fuente, en **Settings → Pages**.
+El workflow `docs` corre solo cuando un cambio toca `docs/`, `mkdocs.yml`, `requirements.txt` o el propio workflow.
+
+- **CI.** En cada pull request hacia `dev` o `main`, y en cada push, construye el sitio con `mkdocs build --strict`, así que un enlace roto o una página faltante hace fallar la comprobación.
+- **CD.** Después de un push a `main` o `dev`, lo que incluye el merge de un pull request, publica en GitHub Pages. Un sitio de Pages es un solo artefacto, así que cada despliegue construye las dos ramas: `main` es la documentación en <https://zerik-official.github.io/riwi-tour/docs/> y `dev` es una vista previa de la siguiente versión en <https://zerik-official.github.io/riwi-tour/docs/dev/>.
+- **Ajustes.** GitHub Pages debe usar **GitHub Actions** como fuente, en **Settings → Pages**, y el entorno `github-pages`, en **Settings → Environments**, debe permitir despliegues desde `main` y `dev`.

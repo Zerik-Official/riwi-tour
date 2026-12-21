@@ -9,7 +9,7 @@
 | Web CI | Todo pull request y push | Instala Bun 1.4.4, ejecuta `bun install --frozen-lockfile` y `bun run build`, que verifica tipos y compila la app |
 | Godot Check | `apps/godot/**`, los scripts y el workflow de Godot | Descarga Godot 4.7.2, importa el proyecto y analiza cada archivo GDScript fuera de `addons/` con `--check-only`, fallando ante cualquier error de análisis o compilación |
 | Godot Web Build | `apps/godot/**`, los scripts y el workflow de Godot, o una ejecución manual | Importa el proyecto, escribe la URL del backend, exporta la build Web y la sube como artefacto durante 7 días |
-| docs | `docs/**`, `mkdocs.yml`, `requirements.txt` | `mkdocs build --strict` y despliegue en GitHub Pages en `main` |
+| docs | `docs/**`, `mkdocs.yml`, `requirements.txt` | `mkdocs build --strict` y despliegue en GitHub Pages en `main` y `dev` |
 
 Los workflows de Godot comparten los scripts de `.github/scripts/`:
 
