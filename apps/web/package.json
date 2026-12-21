@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "godot:sync": "bash scripts/sync-godot.sh",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
