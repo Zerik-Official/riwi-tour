@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cudgppaued55"
-path="res://.godot/imported/ventilador.glb-bbbdbf023eaa3f29273dee3db11d00fa.scn"
+uid="uid://cud6dhvlhwxuc"
+path="res://.godot/imported/desk.glb-24a04244a083a2221ce8d44a8f043dd5.scn"
 
 [deps]
 
-source_file="res://world/sede/props/ventilador.glb"
-dest_files=["res://.godot/imported/ventilador.glb-bbbdbf023eaa3f29273dee3db11d00fa.scn"]
+source_file="res://world/sede/props/desk.glb"
+dest_files=["res://.godot/imported/desk.glb-24a04244a083a2221ce8d44a8f043dd5.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cq45rfol2bala"
-path="res://.godot/imported/escritorio.glb-c1167868389ccae7dce4bcbb024c396c.scn"
+uid="uid://d3fr8ailok4qn"
+path="res://.godot/imported/remote.glb-14a0a44313ae9989934aa9831558f57f.scn"
 
 [deps]
 
-source_file="res://world/sede/props/escritorio.glb"
-dest_files=["res://.godot/imported/escritorio.glb-c1167868389ccae7dce4bcbb024c396c.scn"]
+source_file="res://world/sede/props/remote.glb"
+dest_files=["res://.godot/imported/remote.glb-14a0a44313ae9989934aa9831558f57f.scn"]
 
 [params]
 

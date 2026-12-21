@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://yq2xovsdcd32"
-path="res://.godot/imported/tablero.glb-f3633a21b1d95f7b42db260986f8d837.scn"
+uid="uid://dtgp0540kxupi"
+path="res://.godot/imported/tv.glb-b55326209c185c0ed1426b461cb07f91.scn"
 
 [deps]
 
-source_file="res://world/sede/props/tablero.glb"
-dest_files=["res://.godot/imported/tablero.glb-f3633a21b1d95f7b42db260986f8d837.scn"]
+source_file="res://world/sede/props/tv.glb"
+dest_files=["res://.godot/imported/tv.glb-b55326209c185c0ed1426b461cb07f91.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cex4w56hslu1l"
-path="res://.godot/imported/totem_alcaldia.glb-a30b3a2de17f851565f11c9f966cd0c0.scn"
+uid="uid://dxduhrpoau6ru"
+path="res://.godot/imported/riwi_totem.glb-3679443142301743858acf5d9eaccf1f.scn"
 
 [deps]
 
-source_file="res://world/sede/props/totem_alcaldia.glb"
-dest_files=["res://.godot/imported/totem_alcaldia.glb-a30b3a2de17f851565f11c9f966cd0c0.scn"]
+source_file="res://world/sede/props/riwi_totem.glb"
+dest_files=["res://.godot/imported/riwi_totem.glb-3679443142301743858acf5d9eaccf1f.scn"]
 
 [params]
 

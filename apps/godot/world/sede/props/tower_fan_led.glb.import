@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c5pef3rjf7rss"
-path="res://.godot/imported/teclado.glb-72dd5947a631513059a2711e339d75ac.scn"
+uid="uid://by454e100ctav"
+path="res://.godot/imported/tower_fan_led.glb-fefe90cd619ac366dd0a3b0cbe532197.scn"
 
 [deps]
 
-source_file="res://world/sede/props/teclado.glb"
-dest_files=["res://.godot/imported/teclado.glb-72dd5947a631513059a2711e339d75ac.scn"]
+source_file="res://world/sede/props/tower_fan_led.glb"
+dest_files=["res://.godot/imported/tower_fan_led.glb-fefe90cd619ac366dd0a3b0cbe532197.scn"]
 
 [params]
 

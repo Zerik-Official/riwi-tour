@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c47vhqk1anh1t"
-path="res://.godot/imported/totem_riwi.glb-965dbd06acd2feda1a82c1496a97fa95.scn"
+uid="uid://cp0oqf4nahuw"
+path="res://.godot/imported/chair.glb-e9426cf0b868dc70b2185c244f23d543.scn"
 
 [deps]
 
-source_file="res://world/sede/props/totem_riwi.glb"
-dest_files=["res://.godot/imported/totem_riwi.glb-965dbd06acd2feda1a82c1496a97fa95.scn"]
+source_file="res://world/sede/props/chair.glb"
+dest_files=["res://.godot/imported/chair.glb-e9426cf0b868dc70b2185c244f23d543.scn"]
 
 [params]
 

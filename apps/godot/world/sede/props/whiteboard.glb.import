@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://rwnkvn5gxvoy"
-path="res://.godot/imported/caneca.glb-8473cf3208fb1e0df4135dd860f2ea29.scn"
+uid="uid://cbev5krpoiwxj"
+path="res://.godot/imported/whiteboard.glb-93a1fd235f0ac5216c702e50a576f501.scn"
 
 [deps]
 
-source_file="res://world/sede/props/caneca.glb"
-dest_files=["res://.godot/imported/caneca.glb-8473cf3208fb1e0df4135dd860f2ea29.scn"]
+source_file="res://world/sede/props/whiteboard.glb"
+dest_files=["res://.godot/imported/whiteboard.glb-93a1fd235f0ac5216c702e50a576f501.scn"]
 
 [params]
 

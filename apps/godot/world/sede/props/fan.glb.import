@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://w88a2fmq252f"
-path="res://.godot/imported/cartel_alcaldia.glb-1296a580e6624a114de94298460763ed.scn"
+uid="uid://q4g4p8otfltc"
+path="res://.godot/imported/fan.glb-074e9fbbd18f4a1e131c7f4cfd9dbea1.scn"
 
 [deps]
 
-source_file="res://world/sede/props/cartel_alcaldia.glb"
-dest_files=["res://.godot/imported/cartel_alcaldia.glb-1296a580e6624a114de94298460763ed.scn"]
+source_file="res://world/sede/props/fan.glb"
+dest_files=["res://.godot/imported/fan.glb-074e9fbbd18f4a1e131c7f4cfd9dbea1.scn"]
 
 [params]
 

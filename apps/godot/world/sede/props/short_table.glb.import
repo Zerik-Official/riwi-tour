@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://2lhe762872sa"
-path="res://.godot/imported/torre.glb-bde8f45025062a5023b88e24cfcd96e8.scn"
+uid="uid://clpd1xur8bj73"
+path="res://.godot/imported/short_table.glb-89693e439d6737f1718a3fbd80b2b980.scn"
 
 [deps]
 
-source_file="res://world/sede/props/torre.glb"
-dest_files=["res://.godot/imported/torre.glb-bde8f45025062a5023b88e24cfcd96e8.scn"]
+source_file="res://world/sede/props/short_table.glb"
+dest_files=["res://.godot/imported/short_table.glb-89693e439d6737f1718a3fbd80b2b980.scn"]
 
 [params]
 

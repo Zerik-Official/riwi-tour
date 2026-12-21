@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4ybcwpnnsfho"
-path.s3tc="res://.godot/imported/cartel_alcaldia_alcaldia.png-bc515b90c36d2d898103de217d606f33.s3tc.ctex"
-path.etc2="res://.godot/imported/cartel_alcaldia_alcaldia.png-bc515b90c36d2d898103de217d606f33.etc2.ctex"
+uid="uid://cp5q7id5gsbjj"
+path.s3tc="res://.godot/imported/city_hall_banner_CityHall.png-f10b4c90d28f65f3bcbd1e0dc25f5616.s3tc.ctex"
+path.etc2="res://.godot/imported/city_hall_banner_CityHall.png-f10b4c90d28f65f3bcbd1e0dc25f5616.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -15,8 +15,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://world/sede/props/cartel_alcaldia_alcaldia.png"
-dest_files=["res://.godot/imported/cartel_alcaldia_alcaldia.png-bc515b90c36d2d898103de217d606f33.s3tc.ctex", "res://.godot/imported/cartel_alcaldia_alcaldia.png-bc515b90c36d2d898103de217d606f33.etc2.ctex"]
+source_file="res://world/sede/props/city_hall_banner_CityHall.png"
+dest_files=["res://.godot/imported/city_hall_banner_CityHall.png-f10b4c90d28f65f3bcbd1e0dc25f5616.s3tc.ctex", "res://.godot/imported/city_hall_banner_CityHall.png-f10b4c90d28f65f3bcbd1e0dc25f5616.etc2.ctex"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b3eslcqxueuo6"
-path="res://.godot/imported/mesa_corta.glb-0c8e3a46e29b02214fef9775b006c0ad.scn"
+uid="uid://drnfdi6lq84bd"
+path="res://.godot/imported/bin.glb-4e87d2e531df997022cc6d5dd5d5d3a7.scn"
 
 [deps]
 
-source_file="res://world/sede/props/mesa_corta.glb"
-dest_files=["res://.godot/imported/mesa_corta.glb-0c8e3a46e29b02214fef9775b006c0ad.scn"]
+source_file="res://world/sede/props/bin.glb"
+dest_files=["res://.godot/imported/bin.glb-4e87d2e531df997022cc6d5dd5d5d3a7.scn"]
 
 [params]
 

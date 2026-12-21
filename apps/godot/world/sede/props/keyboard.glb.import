@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cb72g8gpqq8ls"
-path="res://.godot/imported/silla.glb-c23e46b3a93cca93ccbca922fa1ff424.scn"
+uid="uid://1kfaq0h7sw5y"
+path="res://.godot/imported/keyboard.glb-61cd216d887e09b031fc89f1ab0c76d2.scn"
 
 [deps]
 
-source_file="res://world/sede/props/silla.glb"
-dest_files=["res://.godot/imported/silla.glb-c23e46b3a93cca93ccbca922fa1ff424.scn"]
+source_file="res://world/sede/props/keyboard.glb"
+dest_files=["res://.godot/imported/keyboard.glb-61cd216d887e09b031fc89f1ab0c76d2.scn"]
 
 [params]
 

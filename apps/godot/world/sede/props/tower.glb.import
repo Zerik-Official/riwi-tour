@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cenrdnr4no3x6"
-path="res://.godot/imported/televisor.glb-90564faa501928c415ceb357f5fc3215.scn"
+uid="uid://bf0nffm61yrkg"
+path="res://.godot/imported/tower.glb-223ba40f9063176aa48a0e2aa03fa74b.scn"
 
 [deps]
 
-source_file="res://world/sede/props/televisor.glb"
-dest_files=["res://.godot/imported/televisor.glb-90564faa501928c415ceb357f5fc3215.scn"]
+source_file="res://world/sede/props/tower.glb"
+dest_files=["res://.godot/imported/tower.glb-223ba40f9063176aa48a0e2aa03fa74b.scn"]
 
 [params]
 

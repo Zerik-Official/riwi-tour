@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://j7kjj4wi4miq"
-path="res://.godot/imported/control.glb-4e35fa71425b408095bdfa2b21cb1f6d.scn"
+uid="uid://bxcriiut1p50t"
+path="res://.godot/imported/city_hall_totem.glb-72b0e20248e22a482e5222d9155e12f8.scn"
 
 [deps]
 
-source_file="res://world/sede/props/control.glb"
-dest_files=["res://.godot/imported/control.glb-4e35fa71425b408095bdfa2b21cb1f6d.scn"]
+source_file="res://world/sede/props/city_hall_totem.glb"
+dest_files=["res://.godot/imported/city_hall_totem.glb-72b0e20248e22a482e5222d9155e12f8.scn"]
 
 [params]
 

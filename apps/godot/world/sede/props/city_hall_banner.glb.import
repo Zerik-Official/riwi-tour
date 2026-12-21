@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://xvq3alwta7b0"
-path="res://.godot/imported/torre_ventilador_led.glb-ca7a1c4744f4d0a811e6e6b20baf6bc8.scn"
+uid="uid://c244wyq4ux0a"
+path="res://.godot/imported/city_hall_banner.glb-b3ef280812a58ff56ac74f1fb5f82c6f.scn"
 
 [deps]
 
-source_file="res://world/sede/props/torre_ventilador_led.glb"
-dest_files=["res://.godot/imported/torre_ventilador_led.glb-ca7a1c4744f4d0a811e6e6b20baf6bc8.scn"]
+source_file="res://world/sede/props/city_hall_banner.glb"
+dest_files=["res://.godot/imported/city_hall_banner.glb-b3ef280812a58ff56ac74f1fb5f82c6f.scn"]
 
 [params]
 
