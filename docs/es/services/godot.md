@@ -113,7 +113,7 @@ Todo el texto que ve el visitante está en español.
 
 - **Objetos.** Un GLB por objeto en `props/`, dibujado en Blender con las medidas reales de esa sala (los modelos son cerca de 1.35 veces un objeto real y los escritorios miden unos 3.5 m). Los generan los scripts de Blender, que no hacen parte del repositorio.
 - **`PropField`.** Dibuja muchas copias de un objeto con un `MultiMesh` por cada malla del objeto, así que las 192 piezas cuestan unas pocas docenas de draws y no unos 1500. Con `solid` activo agrega una caja de colisión por copia. Las sillas, teclados y mouses no son sólidos.
-- **El televisor.** Es una instancia normal porque reproducirá video: su pantalla es la malla `Riwi_Televisor_Screen`, un plano con UV 0–1, y el modelo del monitor tiene `Riwi_Monitor_Screen`, pero los 33 monitores los dibuja un `PropField`, así que sus pantallas aún no se pueden direccionar una por una. El video en sí pertenece a la historia de las pantallas (#32).
+- **El televisor.** Es una instancia normal porque reproducirá video: su pantalla es la malla `Riwi_TV_Screen`, un plano con UV 0–1, y el modelo del monitor tiene `Riwi_Monitor_Screen`, pero los 33 monitores los dibuja un `PropField`, así que sus pantallas aún no se pueden direccionar una por una. El video en sí pertenece a la historia de las pantallas (#32).
 - **Sin conectar todavía.** El nivel no está en `campus_world.tscn`: no hay puerta entre la calle y la sala y primero hay que decidir la entrada. `Spawn` marca el centro del salón.
 
 ## Muro de aliados
