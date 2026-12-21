@@ -25,6 +25,9 @@ apps/godot/
 │   ├── progress_store.gd             # Saves the progress
 │   ├── browser_storage.gd            # localStorage on the Web, a file elsewhere
 │   ├── backend_connection.gd         # WebSocket with reconnection, for the analytics stories
+│   ├── backend_rest_url.gd           # HTTP origin derived from the WebSocket URL
+│   ├── remote_texture_loader.gd      # Shared download, sha256 cache and texture upload
+│   ├── image_file_info.gd            # Format and size read from an image header
 │   └── environment_config.gd         # .env and project setting lookup
 ├── state_machine/                    # Reusable StateMachine and State
 ├── ui/
@@ -35,12 +38,13 @@ apps/godot/
 │   ├── campus/                       # campus_world.tscn, the main scene
 │   ├── exterior/                     # exterior_level.tscn and the riwi_exterior.glb model
 │   ├── fabrica/                      # fabrica_level.tscn and the fabrica_cultura.glb model
+│   ├── partner_wall/                 # Wall of partner logos fed by GET /experience/partners
 │   ├── quality/                      # Lighter rendering profile for touch devices
 │   └── effects/sun_flare/            # Lens flare when looking at the sun
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-The main scene, `world/campus/campus_world.tscn`, contains the sky, the streets, the Fábrica, the `SunFlare`, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
+The main scene, `world/campus/campus_world.tscn`, contains the sky, the streets, the Fábrica, the `SunFlare`, the `PartnerWall`, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
 
 ## Visitor
 
@@ -90,10 +94,54 @@ The startup flow, the data and the messages are documented in [Architecture](../
 | Scene | Layer | Purpose |
 | --- | --- | --- |
 | `TouchControls` | 1 | Touch input; visible only on touchscreens |
-| `DebugOverlay` | 100 | `F1`, or the bug button of the expanded experience in the `dev` deploys: FPS, position, rotation, camera pitch, room, UUID and time since the last save |
+| `DebugOverlay` | 100 | `F1`, or the bug button of the expanded experience in the `dev` deploys: FPS, position, rotation, camera pitch, room, UUID, time since the last save and the state of the partner wall |
 | `ResumePrompt` | 90 | The full-screen **Continuar** / **Empezar de nuevo** choice |
 
 All the text shown to the visitor is in Spanish.
+
+## Partner wall
+
+`world/partner_wall/partner_wall.tscn` is a reusable scene: a board with a title and a **fixed number of slots**, eight in two rows of four, which are the children of its `Slots` node. Each slot shows the logo of one partner company of RIWI. The wall is placed provisionally in `campus_world.tscn`, on the sidewalk against the fence of the campus lot and facing the street, until the campus building is modelled. Moving or rotating that node moves the whole wall; no code changes.
+
+| Piece | Responsibility |
+| --- | --- |
+| `PartnerWall` | Owns the slots, the pages and the default wall, and wires the pieces below together. |
+| `PartnerDirectory` | Requests `GET /experience/partners` at start and then every `refresh_interval` with `If-None-Match`, so an unchanged list costs a `304`. Exposes the `revision` and the state of the last refresh. |
+| `PartnerLogo` | One validated partner of the list. An entry without a logo URL or a valid `sha256` is skipped on its own. |
+| `RemoteTextureLoader` | **Shared** download, cache and texture upload. See below. |
+| `partner_logo.gdshader` | The one shader of every slot. |
+| `BackendRestUrl` | Derives the HTTP origin from the WebSocket URL: `wss://host/ws/experience` becomes `https://host`. |
+
+The wall never blocks the experience. It starts with the default wall shipped in the build, one `default_logo.webp` in every slot, and swaps the logos as they arrive. With no backend URL, only the default wall is shown.
+
+- **Slots.** The partners fill the slots in order. A slot without a partner shows a neutral panel. With more partners than slots, the wall turns pages every `page_interval` seconds and downloads the next page ahead of time. An empty list brings the default wall back.
+- **Failures.** A failed list refresh, or a logo that cannot be loaded, leaves the wall as it was: the last downloaded logos, or the default. Every logo is handled on its own, so one failure never affects the others. A failed refresh logs one warning, and the next attempt is made after `MIN_REFRESH_INTERVAL` (60 s).
+- **Shader.** Each slot has its own `ShaderMaterial` over the same shader. The logo is fitted with `contain`, so it is never cropped, over a neutral panel that shows through its transparent parts, with a slight emission so it reads in the shade. The textures have mipmaps.
+- **Refresh.** The interval is `refresh_interval` (300 s by default) and is never lower than 60 s, as agreed with the backend. A response whose `revision` is the one already shown is ignored.
+- **Debug overlay.** With `F1`, the overlay adds the partners `revision`, the page, how many logos of the visible page are loaded and the state of the last refresh (updated, unchanged, failed with its reason, or no backend).
+
+### Shared download and cache
+
+`RemoteTextureLoader` is the only class that fetches remote images for the experience, and the in-game screens will reuse it. A caller asks for `request(url, sha256, declared_bytes)` and receives `texture_ready` or `texture_failed`.
+
+- **Cache.** Files are kept in `user://`, in the folder given by `cache_directory` (`user://partner_logos` for the wall), named after their `sha256`. A file in the cache is read from disk and never downloaded again, which also works offline. A downloaded file is cached only after it decodes. `prune_cache()` removes the files that the current list no longer uses, so a changed `sha256` replaces its file. Use one folder per consumer.
+- **Validation.** The size announced by the backend and the downloaded size are checked against `max_download_bytes` (1 MiB); the bytes must hash to the declared `sha256`; the type is detected from the content (PNG, JPEG or WebP, never SVG) and the header is read before decoding, so an image larger than `max_source_dimension` (4096 px) or cut short is discarded without being decoded. Each failure is reported with a `Failure` reason, and `is_permanent()` tells a bad file, which is not retried while it stays in the list, from a network error, which is retried at the next refresh.
+- **Cost.** At most `max_parallel_downloads` (2) files download at the same time and one image is decoded per frame. Images are shrunk to `max_texture_dimension`, which the render quality sets, and get mipmaps.
+
+### Decisions
+
+The issue left these open. These are the defaults, and they can be changed without touching the backend:
+
+| Decision | Default |
+| --- | --- |
+| Slots | 8, in two rows of four. Add or remove `MeshInstance3D` children under `Slots` to change it. |
+| More partners than slots | The wall rotates pages every 20 s. The backend may also cap the list. |
+| Place | Provisional: the sidewalk against the fence of the campus lot. |
+| Interaction | None. The public response does not carry the website of a partner. |
+
+### What the backend has to provide
+
+The web build runs in the browser, so the backend and the media host must answer the CORS preflight of the `If-None-Match` header (`Access-Control-Allow-Headers`), expose `ETag` to the page (`Access-Control-Expose-Headers`) and send `Access-Control-Allow-Origin` on the logo files. Without `ETag` the wall still works, but it downloads the list every time instead of receiving a `304`.
 
 ## Render quality
 
@@ -106,6 +154,8 @@ The Sky3D shader reads the time and the sun direction, so Godot redraws its radi
 | Low | Like medium, but with a flat sky colour and without sun shadows. |
 
 The profile comes, in order, from `?quality=low|medium|high` in the URL of the game, from the `riwi_graphics_quality` key of `localStorage`, and from the device: touch devices start in medium and everything else in high. The page and the game share the origin, so the landing page writes that key: the consent dialog lets the visitor choose the quality before entering, and the gear button of the expanded experience changes it and reloads the game. Both advise lowering it when the experience closes, turns black or runs slowly.
+
+The lighter profiles also protect the partner wall. The textures downloaded at run time are shrunk to 1024 px in high, 512 px in medium and 256 px in low, and the emission of the logos is only drawn in high (`RenderQuality.texture_max_size()` and `RenderQuality.emission_scale()`).
 
 The export script also injects `.github/scripts/godot-web-recovery.js` into the page. It caps the pixel ratio (1.5 on touch devices and 1 in the low profile), and when the browser loses the WebGL context it sets `riwi_graphics_quality` to `low`, reloads once and, if it happens again, shows a notice with the name of the GPU and a "Reintentar" button. When the browser has WebGL2 disabled, which Chrome does after the GPU fails several times, it explains that the browser has to be closed and opened again.
 
