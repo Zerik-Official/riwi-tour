@@ -4,12 +4,18 @@
 ## Shows FPS, the visitor position and rotation, the analytics identity and connection, the last local save,
 ## the state of the sky (local time, phase, weather condition and the result of the last refresh) and, once bound,
 ## the state of the partner wall.
+## Below the text it lists one button per teleport destination, set with [method set_teleports], and F2, F3... press
+## them in order while the overlay is open.
 class_name DebugOverlay
 extends CanvasLayer
 
 const _TOGGLE_MESSAGE: String = "riwi:toggle-debug"
 
-@onready var _label: Label = $Panel/Margin/Label
+## Emitted when a teleport button or its F-key is pressed, with the id given to [method set_teleports].
+signal teleport_requested(destination: StringName)
+
+@onready var _label: Label = $Panel/Margin/Content/Label
+@onready var _teleports: HBoxContainer = $Panel/Margin/Content/Teleports
 
 var _visitor: Visitor
 var _session: ExperienceSession
@@ -17,6 +23,7 @@ var _environment: EnvironmentSync
 var _analytics: AnalyticsSession
 var _partner_wall: PartnerWall
 var _message_callback: JavaScriptObject
+var _destinations: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -28,10 +35,14 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed(&"toggle_debug"):
-		return
-	toggle()
-	get_viewport().set_input_as_handled()
+	if event.is_action_pressed(&"toggle_debug"):
+		toggle()
+		get_viewport().set_input_as_handled()
+	elif visible and event is InputEventKey and event.pressed and not event.echo:
+		var index: int = (event as InputEventKey).keycode - KEY_F2
+		if index >= 0 and index < _destinations.size():
+			teleport_requested.emit(_destinations[index])
+			get_viewport().set_input_as_handled()
 
 
 ## Shows the overlay when it is hidden and hides it otherwise.
@@ -51,6 +62,20 @@ func bind(visitor: Visitor, session: ExperienceSession, environment: Environment
 	_visitor = visitor
 	_session = session
 	_environment = environment
+
+
+## Lists one teleport button per entry of [param destinations], which maps an id to the text of its button.
+func set_teleports(destinations: Dictionary) -> void:
+	for button: Node in _teleports.get_children():
+		button.free()
+	_destinations.clear()
+	for id: StringName in destinations:
+		var button: Button = Button.new()
+		button.text = "F%d · %s" % [_destinations.size() + 2, destinations[id]]
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(teleport_requested.emit.bind(id))
+		_teleports.add_child(button)
+		_destinations.append(id)
 
 
 ## Connects the overlay to the analytics session whose identity and connection it reports.

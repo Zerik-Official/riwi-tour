@@ -17,6 +17,12 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="Label" type="Label" parent="Panel/Margin" unique_id=270059704]
+[node name="Content" type="VBoxContainer" parent="Panel/Margin" unique_id=1347715256]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/Margin/Content" unique_id=270059704]
 layout_mode = 2
 text = "Debug"
+
+[node name="Teleports" type="HBoxContainer" parent="Panel/Margin/Content" unique_id=1347715257]
+layout_mode = 2

@@ -16,6 +16,7 @@ func teardown() -> void:
 
 func _prop() -> PackedScene:
 	var root: Node3D = Node3D.new()
+	root.name = "Prop"
 	for i: int in 2:
 		var mesh: MeshInstance3D = MeshInstance3D.new()
 		mesh.name = "Part%d" % i

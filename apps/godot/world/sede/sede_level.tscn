@@ -1,7 +1,8 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://world/sede/models/software_factory.glb" id="1_room"]
 [ext_resource type="Script" path="res://world/sede/prop_field.gd" id="2_field"]
+[ext_resource type="Script" path="res://world/sede/sede_level.gd" id="99_level"]
 [ext_resource type="PackedScene" path="res://world/sede/props/desk.glb" id="3_desk"]
 [ext_resource type="PackedScene" path="res://world/sede/props/bin.glb" id="4_bin"]
 [ext_resource type="PackedScene" path="res://world/sede/props/short_table.glb" id="5_short_table"]
@@ -20,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://world/sede/props/tower.glb" id="18_tower"]
 
 [node name="SedeLevel" type="Node3D"]
+script = ExtResource("99_level")
 
 [node name="SoftwareFactory" parent="." instance=ExtResource("1_room")]
 
