@@ -139,6 +139,16 @@ func report_restarted() -> void:
 	_context.emitter.emit("experience_restarted", {"had_progress": true})
 
 
+## Reports that the visitor sat at the computer [param device_id].
+func report_computer_opened(device_id: String) -> void:
+	_context.emitter.emit("computer_opened", {"device_id": device_id})
+
+
+## Reports that the visitor left the computer [param device_id] after [param seconds_open] seconds.
+func report_computer_closed(device_id: String, seconds_open: int) -> void:
+	_context.emitter.emit("computer_closed", {"device_id": device_id, "seconds_open": seconds_open})
+
+
 ## Tells the analytics whether the experience is running ([code]active[/code]) or waiting for the visitor to choose.
 func set_experience_phase(phase: String) -> void:
 	_heartbeat.set_experience_active(phase == "active")
