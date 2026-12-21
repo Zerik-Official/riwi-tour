@@ -8,12 +8,12 @@ La única llave para encontrar un progreso en un servidor sería el UUID del vis
 
 ## Identidad del visitante
 
-Cada visitante se identifica con un **UUID v4** aleatorio que se genera la primera vez que abre la experiencia y se guarda en `localStorage` con la clave `riwi_visitor_uuid`. No codifica datos personales. Identifica un navegador, no a una persona.
+Cada visitante se identifica con un **UUID v4** aleatorio que se genera la primera vez que acepta la analítica, nunca antes, y se guarda en `localStorage` con la clave `riwi_visitor_uuid`. No codifica datos personales. Identifica un navegador, no a una persona.
 
 - Un valor guardado solo se reutiliza si es un UUID v4 válido en minúsculas; cualquier otra cosa se reemplaza por uno nuevo.
-- Un UUID nuevo también borra el progreso guardado, para que un visitante nunca herede el progreso de otra identidad.
+- El progreso no depende del UUID: se guarda aunque el visitante haya rechazado la analítica, y un UUID nuevo no lo borra.
 - Fuera de la Web, donde no hay `localStorage`, las mismas claves se guardan en `user://local_storage.cfg`, lo que permite probar el flujo desde el editor.
-- El contrato de las historias de analítica mueve la creación del UUID detrás del consentimiento de analítica (#8, #44). Hasta que esa historia llegue, el juego todavía lo crea al arrancar.
+- El UUID y el id de sesión los crea `AnalyticsSession` cuando la página informa el consentimiento, ver [Puente con la página](page-bridge.md).
 
 ## Progreso guardado
 

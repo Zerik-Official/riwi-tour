@@ -59,7 +59,7 @@ Design decisions:
 
 ## Startup flow
 
-When the level loads, `ExperienceSession` loads or creates the visitor identity and runs the startup flow as a state machine of two states.
+When the level loads, `ExperienceSession` loads the saved progress and runs the startup flow as a state machine of two states.
 
 ```mermaid
 stateDiagram-v2

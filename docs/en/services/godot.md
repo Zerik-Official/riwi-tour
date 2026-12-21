@@ -17,10 +17,13 @@ apps/godot/
 │   ├── visitor_look.gd               # Mouse and touch look
 │   └── visitor_movement_settings.*   # Tunable resource
 ├── experience/                       # Identity, progress and backend
-│   ├── experience_session.gd         # Orchestrates the session and the startup flow
+│   ├── analytics/                    # AnalyticsSession: consent, UUID, session id and backend connection
+│   ├── bridge/                       # PageBridge, PageMessage and LayoutController: talk to the web page
+│   ├── experience_session.gd         # Orchestrates the progress and the startup flow
+│   ├── uuid_v4.gd                    # Generates and validates UUID v4 values
 │   ├── session_context.gd            # Data shared by the startup states
 │   ├── states/                       # choosing and active
-│   ├── visitor_identity.gd           # UUID v4
+│   ├── visitor_identity.gd           # Visitor UUID kept in the browser
 │   ├── visitor_progress.gd           # Immutable progress snapshot
 │   ├── progress_store.gd             # Saves the progress
 │   ├── browser_storage.gd            # localStorage on the Web, a file elsewhere
@@ -30,7 +33,8 @@ apps/godot/
 ├── ui/
 │   ├── touch_controls/               # Joystick, look area and jump button
 │   ├── debug_overlay/                # F1 overlay
-│   └── resume_prompt/                # Resume or restart
+│   ├── resume_prompt/                # Resume or restart
+│   └── ui_translations.gd            # Spanish and English texts
 ├── world/
 │   ├── campus/                       # campus_world.tscn, the main scene
 │   ├── exterior/                     # exterior_level.tscn and the riwi_exterior.glb model
@@ -40,7 +44,7 @@ apps/godot/
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-The main scene, `world/campus/campus_world.tscn`, contains the sky, the streets, the Fábrica, the `SunFlare`, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ExperienceSession` and the `DebugOverlay`. Its script only connects them to each other.
+The main scene, `world/campus/campus_world.tscn`, contains the sky, the streets, the Fábrica, the `SunFlare`, the `Visitor`, the `TouchControls`, the `ResumePrompt`, the `ExperienceSession`, the `PageBridge`, the `LayoutController`, the `AnalyticsSession` and the `DebugOverlay`. Its script only connects them to each other.
 
 ## Visitor
 
@@ -77,7 +81,9 @@ On the web the engine computes the drag of a finger against the previous positio
 
 ## Experience layer
 
-`ExperienceSession` is the entry point of everything related to the visitor. It exposes the visitor UUID, the time of the last save and the current room, and emits `progress_captured`. It exports `capture_interval` and the two change tolerances, which are the values described in [Progress sync](../progress-sync.md).
+`ExperienceSession` is the entry point of everything related to the visitor. It exposes the phase of the startup, the time of the last save and the current room, and emits `progress_captured` and `phase_changed`. It exports `capture_interval` and the two change tolerances, which are the values described in [Progress sync](../progress-sync.md).
+
+`AnalyticsSession` owns the visitor UUID, the session id and the backend connection, and creates them only after the page reports the analytics consent. The page and the game talk through the [Page bridge](../page-bridge.md).
 
 The startup flow, the data and the messages are documented in [Architecture](../architecture.md#startup-flow) and [Progress sync](../progress-sync.md).
 

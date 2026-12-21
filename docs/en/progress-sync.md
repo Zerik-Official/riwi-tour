@@ -8,12 +8,12 @@ The only key to find a progress on a server would be the visitor UUID, and the U
 
 ## Visitor identity
 
-Each visitor is identified by a random **UUID v4** that is generated the first time they open the experience and stored in `localStorage` under `riwi_visitor_uuid`. It does not encode personal data. It identifies a browser, not a person.
+Each visitor is identified by a random **UUID v4**. It is generated the first time the visitor accepts the analytics, never before, and stored in `localStorage` under `riwi_visitor_uuid`. It does not encode personal data. It identifies a browser, not a person.
 
 - A stored value is reused only if it is a valid lowercase UUID v4; anything else is replaced by a new one.
-- A new UUID also clears the saved progress, so a visitor never inherits the progress of another identity.
+- The progress does not depend on the UUID: it is saved even when the visitor declined the analytics, and a new UUID does not clear it.
 - Outside the Web, where there is no `localStorage`, the same keys are kept in `user://local_storage.cfg`, which lets the flow be tested from the editor.
-- The contract of the analytics stories moves the creation of the UUID behind the analytics consent (#8, #44). Until that story lands, the game still creates it at startup.
+- The UUID and the session id are created by `AnalyticsSession` after the page reports the consent, see [Page bridge](page-bridge.md).
 
 ## Saved progress
 

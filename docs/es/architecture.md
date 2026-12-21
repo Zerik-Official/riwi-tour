@@ -59,7 +59,7 @@ Decisiones de diseño:
 
 ## Flujo de arranque
 
-Cuando carga el nivel, `ExperienceSession` carga o crea la identidad del visitante y ejecuta el flujo de arranque como una máquina de dos estados.
+Cuando carga el nivel, `ExperienceSession` carga el progreso guardado y ejecuta el flujo de arranque como una máquina de dos estados.
 
 ```mermaid
 stateDiagram-v2
