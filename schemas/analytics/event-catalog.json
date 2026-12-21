@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://riwi-tour/schemas/analytics/event-catalog.json",
+  "title": "RIWI Tour analytics event catalog",
+  "description": "Allowed sources and properties for each event type (issue #11). The backend rejects unknown types and unknown properties. Personal data is never allowed.",
+  "room_ids": ["fachada", "sala-desarrollo", "sala-ingles", "belabs", "zonas-comunes"],
+  "events": {
+    "page_viewed": {
+      "sources": ["web"],
+      "required": ["path", "locale", "referrer_type"],
+      "properties": {
+        "path": { "type": "string", "maxLength": 128 },
+        "locale": { "type": "string", "enum": ["es", "en"] },
+        "referrer_type": { "type": "string", "enum": ["direct", "social", "search", "internal", "other"] },
+        "utm_source": { "type": "string", "maxLength": 64 },
+        "utm_campaign": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "chat_opened": {
+      "sources": ["web"],
+      "required": ["locale", "section_id"],
+      "properties": {
+        "locale": { "type": "string", "enum": ["es", "en"] },
+        "section_id": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "question_submitted": {
+      "sources": ["server"],
+      "required": ["message_length", "locale"],
+      "properties": {
+        "message_length": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "locale": { "type": "string", "enum": ["es", "en"] }
+      }
+    },
+    "assistant_answered": {
+      "sources": ["server"],
+      "required": ["outcome", "language", "latency_ms", "prompt_version"],
+      "properties": {
+        "outcome": { "type": "string", "maxLength": 32 },
+        "kb_ids": { "type": "array", "items": { "type": "string", "maxLength": 32 } },
+        "language": { "type": "string", "maxLength": 8 },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "prompt_version": { "type": "string", "maxLength": 32 }
+      }
+    },
+    "assistant_fallback": {
+      "sources": ["server"],
+      "required": ["reason"],
+      "properties": {
+        "reason": { "type": "string", "enum": ["unknown", "out_of_scope", "language", "manipulation", "check_failed"] }
+      }
+    },
+    "assistant_error": {
+      "sources": ["server"],
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "assistant_rated": {
+      "sources": ["web"],
+      "required": ["message_id", "helpful"],
+      "properties": {
+        "message_id": { "type": "string", "maxLength": 64 },
+        "helpful": { "type": "boolean" }
+      }
+    },
+    "assistant_link_clicked": {
+      "sources": ["web"],
+      "required": ["action"],
+      "properties": {
+        "action": { "type": "string", "enum": ["start_tour", "go_spaces", "go_aliados", "open_official_channel"] }
+      }
+    },
+    "experience_started": {
+      "sources": ["experience"],
+      "required": ["is_new_visitor", "load_ms", "platform", "device_class"],
+      "properties": {
+        "is_new_visitor": { "type": "boolean" },
+        "load_ms": { "type": "number", "minimum": 0 },
+        "platform": { "type": "string", "enum": ["web", "desktop", "editor"] },
+        "device_class": { "type": "string", "enum": ["mobile", "desktop"] }
+      }
+    },
+    "experience_load_failed": {
+      "sources": ["experience"],
+      "required": ["stage", "code"],
+      "properties": {
+        "stage": { "type": "string", "enum": ["download", "init", "connect"] },
+        "code": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "experience_resumed": {
+      "sources": ["experience"],
+      "required": ["saved_age_seconds", "room_id"],
+      "properties": {
+        "saved_age_seconds": { "type": "number", "minimum": 0 },
+        "room_id": { "type": "string", "enum": ["fachada", "sala-desarrollo", "sala-ingles", "belabs", "zonas-comunes"] }
+      }
+    },
+    "experience_restarted": {
+      "sources": ["experience"],
+      "required": ["had_progress"],
+      "properties": {
+        "had_progress": { "type": "boolean" }
+      }
+    },
+    "room_entered": {
+      "sources": ["experience"],
+      "required": ["room_id"],
+      "properties": {
+        "room_id": { "type": "string", "enum": ["fachada", "sala-desarrollo", "sala-ingles", "belabs", "zonas-comunes"] },
+        "from_room_id": { "type": "string", "enum": ["fachada", "sala-desarrollo", "sala-ingles", "belabs", "zonas-comunes"] }
+      }
+    },
+    "room_exited": {
+      "sources": ["experience"],
+      "required": ["room_id", "seconds_in_room"],
+      "properties": {
+        "room_id": { "type": "string", "enum": ["fachada", "sala-desarrollo", "sala-ingles", "belabs", "zonas-comunes"] },
+        "seconds_in_room": { "type": "number", "minimum": 0 }
+      }
+    },
+    "computer_opened": {
+      "sources": ["experience"],
+      "required": ["device_id"],
+      "properties": {
+        "device_id": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "computer_closed": {
+      "sources": ["experience"],
+      "required": ["device_id", "seconds_open"],
+      "properties": {
+        "device_id": { "type": "string", "maxLength": 64 },
+        "seconds_open": { "type": "number", "minimum": 0 }
+      }
+    },
+    "connection_lost": {
+      "sources": ["experience"],
+      "required": ["reason"],
+      "properties": {
+        "reason": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "connection_restored": {
+      "sources": ["experience"],
+      "required": ["offline_seconds", "queued_events"],
+      "properties": {
+        "offline_seconds": { "type": "number", "minimum": 0 },
+        "queued_events": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "experience_completed": {
+      "sources": ["experience"],
+      "required": ["reason", "active_seconds", "rooms_visited"],
+      "properties": {
+        "reason": { "type": "string", "maxLength": 64 },
+        "active_seconds": { "type": "number", "minimum": 0 },
+        "rooms_visited": { "type": "integer", "minimum": 0, "maximum": 5 }
+      }
+    },
+    "experience_exited": {
+      "sources": ["experience", "server"],
+      "required": ["reason", "active_seconds", "synthetic"],
+      "properties": {
+        "reason": { "type": "string", "enum": ["user_exit", "navigated", "page_closed", "error", "timeout"] },
+        "active_seconds": { "type": "number", "minimum": 0 },
+        "last_room_id": { "type": "string", "enum": ["fachada", "sala-desarrollo", "sala-ingles", "belabs", "zonas-comunes"] },
+        "synthetic": { "type": "boolean" }
+      }
+    },
+    "interest_cta_clicked": {
+      "sources": ["web", "experience"],
+      "required": ["placement"],
+      "properties": {
+        "placement": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "interest_form_opened": {
+      "sources": ["web", "experience"],
+      "required": [],
+      "properties": {
+        "source_ref": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "interest_form_submitted": {
+      "sources": ["web", "experience"],
+      "required": ["campus_interest"],
+      "properties": {
+        "campus_interest": { "type": "string", "maxLength": 64 },
+        "source_ref": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "interest_form_failed": {
+      "sources": ["web", "experience"],
+      "required": ["error_codes"],
+      "properties": {
+        "error_codes": { "type": "array", "items": { "type": "string", "maxLength": 64 } }
+      }
+    },
+    "consent_accepted": {
+      "sources": ["web", "experience"],
+      "required": ["terms_version"],
+      "properties": {
+        "terms_version": { "type": "string", "maxLength": 32 }
+      }
+    },
+    "lead_created": {
+      "sources": ["server"],
+      "required": ["campus_interest", "source"],
+      "properties": {
+        "campus_interest": { "type": "string", "maxLength": 64 },
+        "source": { "type": "string", "enum": ["web", "experience"] }
+      }
+    }
+  }
+}
