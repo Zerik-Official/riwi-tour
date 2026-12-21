@@ -51,7 +51,8 @@ sequenceDiagram
 - **Resume.** The game places the visitor at the saved position, yaw and camera pitch.
 - **Restart.** The local progress is deleted, the visitor starts at the respawn point and the new start is saved right away.
 - **Another version.** If the saved progress has a different `experience_version` than the running game, resuming is not offered: the saved position may not exist in the new level, so the prompt only offers to start over.
-- The startup does not wait for any network: the choice appears immediately.
+- The startup does not wait for any network. It waits only for the page to say whether the visitor accepted the analytics.
+- **Analytics declined.** Nothing is read from or written to the browser storage: the visitor starts at the respawn point and the progress is not saved. The progress belongs to the visitor identity, so it exists only with the consent.
 
 ## Notes
 
