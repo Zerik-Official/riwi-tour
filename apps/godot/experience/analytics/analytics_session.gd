@@ -7,6 +7,12 @@ extends Node
 
 const _FALLBACK_VERSION: String = "0.0.0"
 
+## What the visitor decided about the analytics.
+enum Decision { PENDING, GRANTED, DECLINED }
+
+## Emitted once, when the analytics consent is decided: [param granted] is [code]true[/code] when the visitor accepted.
+signal decided(granted: bool)
+
 ## Channel with the page that embeds the game.
 @export var bridge: PageBridge
 
@@ -14,6 +20,12 @@ var _context: AnalyticsContext
 var _heartbeat: HeartbeatSender
 var _exit_reporter: ExitReporter
 var _machine: StateMachine
+var _decision: Decision = Decision.PENDING
+
+## What the visitor decided; [constant Decision.PENDING] until the page answers.
+var decision: Decision:
+	get:
+		return _decision
 
 ## UUID of the visitor, empty while the analytics consent is not granted.
 var visitor_uuid: String:
@@ -100,10 +112,18 @@ func _ready() -> void:
 	_machine = StateMachine.new()
 	_machine.name = "ConsentFlow"
 	add_child(_machine)
+	_machine.state_changed.connect(_on_state_changed)
 	_machine.add_state(AwaitingConsentState.new(bridge))
 	_machine.add_state(TrackingState.new(_context, EnvironmentConfig.resolve_backend_url()))
 	_machine.add_state(DeclinedState.new())
 	_machine.start(AwaitingConsentState.STATE_NAME)
+
+
+func _on_state_changed(state_name: StringName) -> void:
+	if state_name == AwaitingConsentState.STATE_NAME:
+		return
+	_decision = Decision.GRANTED if state_name == TrackingState.STATE_NAME else Decision.DECLINED
+	decided.emit(_decision == Decision.GRANTED)
 
 
 ## Reports that the visitor continued from the progress saved in this browser.
