@@ -2,7 +2,8 @@
 ##
 ## The Sky3D shader reads the time and the sun direction, so its radiance map is redrawn every frame, and some mobile
 ## GPUs lose the WebGL context or crash while they draw it. The medium and low tiers therefore replace Sky3D with a
-## lighter background and stop the day cycle at the current time.
+## lighter background. [EnvironmentSync] keeps that background in step with the day and the weather through plain
+## colour values, and the rain is scaled down per tier, see [method rain_particles].
 ##
 ## The tier comes, in order, from the [code]quality[/code] query parameter of the page URL, from
 ## [constant QUALITY_KEY] in the browser storage, which the visitor sets on the page and the page sets to
@@ -22,13 +23,7 @@ const QUALITY_KEY: String = "riwi_graphics_quality"
 
 const _TIER_NAMES: Dictionary[String, Tier] = {"high": Tier.HIGH, "medium": Tier.MEDIUM, "low": Tier.LOW}
 const _QUALITY_QUERY: String = "new URLSearchParams(window.location.search).get('quality') || ''"
-const _SKY_TOP_COLOR: Color = Color(0.3, 0.52, 0.85)
-const _SKY_HORIZON_COLOR: Color = Color(0.66, 0.79, 0.93)
-const _GROUND_BOTTOM_COLOR: Color = Color(0.32, 0.36, 0.42)
-const _FLAT_SKY_COLOR: Color = Color(0.62, 0.78, 0.95)
-const _AMBIENT_COLOR: Color = Color(0.56, 0.62, 0.72)
-const _AMBIENT_ENERGY: float = 0.9
-const _SUN_ENERGY: float = 1.4
+const _RAIN_PARTICLES: Dictionary[Tier, int] = {Tier.HIGH: 2400, Tier.MEDIUM: 700, Tier.LOW: 220}
 const _HIGH_TEXTURE_SIZE: int = 1024
 const _MEDIUM_TEXTURE_SIZE: int = 512
 const _LOW_TEXTURE_SIZE: int = 256
@@ -44,6 +39,11 @@ func _init(storage: BrowserStorage) -> void:
 ## Returns the storage name of [member tier], as accepted by [constant QUALITY_KEY].
 func tier_name() -> String:
 	return _TIER_NAMES.find_key(tier)
+
+
+## Returns how many rain particles the chosen [member tier] may draw at the heaviest rain.
+func rain_particles() -> int:
+	return _RAIN_PARTICLES[tier]
 
 
 ## Returns the longest side, in pixels, that textures downloaded at run time may have in the chosen [member tier].
@@ -63,35 +63,38 @@ func emission_scale() -> float:
 	return 1.0 if tier == Tier.HIGH else 0.0
 
 
-## Lightens [param world] for the chosen [member tier]. The richest tier changes nothing. The other tiers replace
-## [param sky] with a lighter background, keep [param sun] as the only light and hide [param flare].
-func apply(world: Node3D, sky: Sky3D, sun: DirectionalLight3D, flare: SunFlare) -> void:
+## Lightens [param world] for the chosen [member tier] and returns the node that holds its sky. The richest tier
+## changes nothing and returns [param sky]. The other tiers replace [param sky] with a lighter background, keep
+## [param sun] as the only light and hide [param flare].
+func apply(world: Node3D, sky: Sky3D, sun: DirectionalLight3D, flare: SunFlare) -> WorldEnvironment:
 	if tier == Tier.HIGH:
-		return
+		return sky
 	flare.visible = false
 	flare.set_physics_process(false)
 	var environment: Environment = _procedural_environment() if tier == Tier.MEDIUM else _flat_environment()
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = _AMBIENT_COLOR
-	environment.ambient_light_energy = _AMBIENT_ENERGY
+	environment.ambient_light_color = SkyPalette.day().ambient
+	environment.ambient_light_energy = SkyPalette.DAY_AMBIENT_ENERGY
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
 	var background: WorldEnvironment = WorldEnvironment.new()
 	background.environment = environment
 	sun.reparent(world)
-	sun.light_energy = _SUN_ENERGY
+	sun.light_energy = SkyPalette.SUN_ENERGY
 	sun.shadow_enabled = tier == Tier.MEDIUM
 	world.remove_child(sky)
 	sky.queue_free()
 	world.add_child(background)
+	return background
 
 
 func _procedural_environment() -> Environment:
 	var material: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
-	material.sky_top_color = _SKY_TOP_COLOR
-	material.sky_horizon_color = _SKY_HORIZON_COLOR
-	material.ground_horizon_color = _SKY_HORIZON_COLOR
-	material.ground_bottom_color = _GROUND_BOTTOM_COLOR
+	var colors: SkyColors = SkyPalette.day()
+	material.sky_top_color = colors.top
+	material.sky_horizon_color = colors.horizon
+	material.ground_horizon_color = colors.horizon
+	material.ground_bottom_color = colors.ground
 	var procedural_sky: Sky = Sky.new()
 	procedural_sky.sky_material = material
 	procedural_sky.radiance_size = Sky.RADIANCE_SIZE_32
@@ -104,7 +107,7 @@ func _procedural_environment() -> Environment:
 func _flat_environment() -> Environment:
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = _FLAT_SKY_COLOR
+	environment.background_color = SkyPalette.day().flat
 	return environment
 
 

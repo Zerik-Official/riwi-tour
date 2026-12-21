@@ -19,6 +19,8 @@
 [ext_resource type="Script" uid="uid://lrkvlde7i2ef" path="res://experience/experience_session.gd" id="21_mt3bo"]
 [ext_resource type="PackedScene" uid="uid://qovd84px6pce" path="res://ui/debug_overlay/debug_overlay.tscn" id="22_3oe1v"]
 [ext_resource type="PackedScene" uid="uid://c2y7gihvhgfg8" path="res://ui/resume_prompt/resume_prompt.tscn" id="23_rp8k2"]
+[ext_resource type="Script" path="res://world/environment/environment_sync.gd" id="25_env_sync"]
+[ext_resource type="Script" path="res://world/environment/rain_effect.gd" id="26_rain"]
 [ext_resource type="Script" path="res://experience/bridge/page_bridge.gd" id="25_page_bridge"]
 [ext_resource type="Script" path="res://experience/bridge/layout_controller.gd" id="26_layout"]
 [ext_resource type="Script" path="res://experience/analytics/analytics_session.gd" id="27_analytics"]
@@ -183,6 +185,12 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
 script = ExtResource("21_mt3bo")
 visitor = NodePath("../Visitor")
 resume_prompt = NodePath("../ResumePrompt")
+
+[node name="EnvironmentSync" type="Node" parent="." unique_id=1930482711]
+script = ExtResource("25_env_sync")
+
+[node name="RainEffect" type="Node3D" parent="." unique_id=1930482712]
+script = ExtResource("26_rain")
 
 [node name="DebugOverlay" parent="." unique_id=1148152916 instance=ExtResource("22_3oe1v")]
 
