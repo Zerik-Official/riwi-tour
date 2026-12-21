@@ -3,6 +3,9 @@
 class_name VisitorLook
 extends Node
 
+## When [code]false[/code] the mouse no longer turns the view; the cursor mode is left as it is.
+var is_enabled: bool = true
+
 var _body: Node3D
 var _head: Node3D
 var _settings: VisitorMovementSettings
@@ -16,6 +19,8 @@ func setup(body: Node3D, head: Node3D, settings: VisitorMovementSettings) -> voi
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_enabled:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_rotate_view((event as InputEventMouseMotion).screen_relative * _settings.mouse_sensitivity)
 	elif event is InputEventMouseButton and event.is_pressed() and not DisplayServer.is_touchscreen_available():
