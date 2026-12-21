@@ -19,7 +19,6 @@
 [ext_resource type="Script" uid="uid://lrkvlde7i2ef" path="res://experience/experience_session.gd" id="21_mt3bo"]
 [ext_resource type="PackedScene" uid="uid://qovd84px6pce" path="res://ui/debug_overlay/debug_overlay.tscn" id="22_3oe1v"]
 [ext_resource type="PackedScene" uid="uid://c2y7gihvhgfg8" path="res://ui/resume_prompt/resume_prompt.tscn" id="23_rp8k2"]
-[ext_resource type="PackedScene" uid="uid://cc0mdi84o6qwy" path="res://ui/connection_indicator/connection_indicator.tscn" id="24_ci5m7"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -172,8 +171,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
 [node name="TouchControls" parent="." unique_id=711961466 instance=ExtResource("20_r02hc")]
 
 [node name="ResumePrompt" parent="." unique_id=1503391822 instance=ExtResource("23_rp8k2")]
-
-[node name="ConnectionIndicator" parent="." unique_id=1703352419 instance=ExtResource("24_ci5m7")]
 
 [node name="ExperienceSession" type="Node" parent="." unique_id=1874169286 node_paths=PackedStringArray("visitor", "resume_prompt")]
 script = ExtResource("21_mt3bo")

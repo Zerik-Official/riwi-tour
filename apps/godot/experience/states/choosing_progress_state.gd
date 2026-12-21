@@ -1,5 +1,5 @@
-## Asks the visitor to resume or restart when saved progress exists; otherwise starts at the respawn point.
-## Progress saved by a different experience version can only be restarted.
+## Freezes the visitor and asks whether to resume or restart when progress is saved in this browser; otherwise
+## starts at the respawn point. Progress saved by a different experience version can only be restarted.
 class_name ChoosingProgressState
 extends State
 
@@ -16,7 +16,8 @@ func _init(context: SessionContext, prompt: ResumePrompt) -> void:
 
 
 func enter() -> void:
-	var candidate: VisitorProgress = _context.candidate_progress
+	_context.visitor.process_mode = Node.PROCESS_MODE_DISABLED
+	var candidate: VisitorProgress = _context.local_progress
 	if candidate == null:
 		_start_with(null)
 		return
@@ -33,11 +34,8 @@ func exit() -> void:
 
 
 func _on_resume_chosen() -> void:
-	var candidate: VisitorProgress = _context.candidate_progress
-	if _context.candidate_source == "server":
-		_context.progress_store.save_progress(candidate)
-	print("[Experience] visitor chose to resume from %s" % _context.candidate_source)
-	_start_with(candidate)
+	print("[Experience] visitor chose to resume")
+	_start_with(_context.local_progress)
 
 
 func _on_restart_chosen() -> void:
