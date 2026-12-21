@@ -83,14 +83,39 @@ jobs:
         run: pip install -r source/dev/requirements.txt
 
       - name: Build main at /docs/
+        id: main_docs
         working-directory: source/main
-        run: mkdocs build --strict --site-dir "$GITHUB_WORKSPACE/pages-root/docs"
+        run: |
+          if [ -f mkdocs.yml ]; then
+            mkdocs build --strict --site-dir "$GITHUB_WORKSPACE/pages-root/docs"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main has no documentation yet, so /docs/ shows the dev preview"
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build dev at /docs/dev/
         working-directory: source/dev
         env:
           DOCS_SITE_URL: ${{ env.PAGES_URL }}/docs/dev/
         run: mkdocs build --strict --site-dir "$GITHUB_WORKSPACE/pages-root/docs/dev"
+
+      - name: Send /docs/ to the dev preview while main has no documentation
+        if: steps.main_docs.outputs.published != 'true'
+        run: |
+          cat > pages-root/docs/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>RIWI Tour documentation</title>
+              <meta http-equiv="refresh" content="0; url=dev/">
+            </head>
+            <body>
+              <a href="dev/">RIWI Tour documentation (preview)</a>
+            </body>
+          </html>
+          HTML
 
       - name: Redirect the root of the Pages site to the docs
         run: |
