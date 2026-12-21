@@ -2,6 +2,7 @@
 ## The rendering is lightened on devices that cannot take the full sky, glow and lens flare, see [RenderQuality].
 ## The day cycle and the weather follow Barranquilla, see [EnvironmentSync].
 ## The partner wall is provisionally placed in the streets until the campus building exists.
+## The computers of the venue room are used through [ComputerFocus].
 ## The venue room stands far from the streets and is reached only from the debug overlay for now.
 extends Node3D
 
@@ -21,6 +22,7 @@ const _SEDE: StringName = &"sede"
 @onready var _analytics: AnalyticsSession = $AnalyticsSession
 @onready var _partner_wall: PartnerWall = $PartnerWall
 @onready var _sede: SedeLevel = $SedeLevel
+@onready var _computer_focus: ComputerFocus = $ComputerFocus
 
 var _street_position: Vector3
 var _street_yaw: float
@@ -51,6 +53,14 @@ func _ready() -> void:
 	_street_yaw = _visitor.rotation.y
 	_debug_overlay.set_teleports({_STREET: "Calle", _SEDE: "Sede"})
 	_debug_overlay.teleport_requested.connect(_on_teleport_requested)
+	_computer_focus.computer_opened.connect(
+		func(computer: Computer) -> void: _analytics.report_computer_opened(computer.device_id)
+	)
+	_computer_focus.computer_closed.connect(
+		func(computer: Computer, seconds_open: int) -> void:
+			_analytics.report_computer_closed(computer.device_id, seconds_open)
+	)
+	_computer_focus.start()
 
 
 func _on_teleport_requested(destination: StringName) -> void:

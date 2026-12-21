@@ -26,6 +26,9 @@
 [ext_resource type="Script" path="res://experience/analytics/analytics_session.gd" id="27_analytics"]
 [ext_resource type="PackedScene" path="res://world/partner_wall/partner_wall.tscn" id="25_partner_wall"]
 [ext_resource type="PackedScene" path="res://world/sede/sede_level.tscn" id="28_sede"]
+[ext_resource type="Script" path="res://world/computer/computer_focus.gd" id="29_focus"]
+[ext_resource type="PackedScene" path="res://world/computer/interaction_prompt.tscn" id="30_prompt"]
+[ext_resource type="PackedScene" path="res://world/computer/computer_menu.tscn" id="31_menu"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -196,6 +199,17 @@ script = ExtResource("25_env_sync")
 
 [node name="RainEffect" type="Node3D" parent="." unique_id=1930482712]
 script = ExtResource("26_rain")
+
+[node name="InteractionPrompt" parent="." instance=ExtResource("30_prompt")]
+
+[node name="ComputerMenu" parent="." instance=ExtResource("31_menu")]
+
+[node name="ComputerFocus" type="Node" parent="." node_paths=PackedStringArray("visitor", "touch_controls", "prompt", "menu")]
+script = ExtResource("29_focus")
+visitor = NodePath("../Visitor")
+touch_controls = NodePath("../TouchControls")
+prompt = NodePath("../InteractionPrompt")
+menu = NodePath("../ComputerMenu")
 
 [node name="DebugOverlay" parent="." unique_id=1148152916 instance=ExtResource("22_3oe1v")]
 

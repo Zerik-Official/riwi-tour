@@ -42,6 +42,7 @@ apps/godot/
 │   ├── campus/                       # campus_world.tscn, la escena principal
 │   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
 │   ├── fabrica/                      # fabrica_level.tscn y el modelo fabrica_cultura.glb
+│   ├── computer/                     # Escena Computer, ComputerFocus y sus estados, aviso y menú
 │   ├── sede/                         # sede_level.tscn: la sala de la sede, sus objetos y PropField
 │   ├── environment/                  # Ciclo de día y clima sincronizados con Barranquilla, y la lluvia
 │   ├── partner_wall/                 # Muro de logos de aliados alimentado por GET /experience/partners
@@ -79,6 +80,7 @@ El movimiento se ajusta en `visitor_movement_settings.tres`, un recurso `Visitor
 | `move_forward`, `move_back`, `move_left`, `move_right` | `W` `S` `A` `D`, las flechas y el stick izquierdo |
 | `jump` | `Espacio` y el botón inferior de un mando |
 | `toggle_debug` | `F1` |
+| `interact` | `E`, o el botón del aviso en una pantalla táctil |
 | `ui_cancel` | `Esc` libera el cursor del ratón |
 
 En escritorio, un clic en el juego captura el ratón para mirar. En una pantalla táctil el ratón nunca se captura y aparece la capa `TouchControls`: un joystick virtual en la mitad izquierda, un área de mirada en la mitad derecha y un botón de salto en la esquina, dimensionados a partir del lado más corto de la pantalla para adaptarse a móviles y tabletas.
@@ -115,6 +117,21 @@ Todo el texto que ve el visitante está en español.
 - **`PropField`.** Dibuja muchas copias de un objeto con un `MultiMesh` por cada malla del objeto, así que las 192 piezas cuestan unas pocas docenas de draws y no unos 1500. Con `solid` activo agrega una caja de colisión por copia. Las sillas, teclados y mouses no son sólidos.
 - **El televisor.** Es una instancia normal porque reproducirá video: su pantalla es la malla `Riwi_TV_Screen`, un plano con UV 0–1, y el modelo del monitor tiene `Riwi_Monitor_Screen`, pero los 33 monitores los dibuja un `PropField`, así que sus pantallas aún no se pueden direccionar una por una. El video en sí pertenece a la historia de las pantallas (#32).
 - **Se llega desde el panel de debug.** `campus_world.tscn` tiene la sala a 400 m al este de las calles, y el panel muestra bajo su texto dos botones, `F2 · Calle` y `F3 · Sede`, que teletransportan al visitante (las teclas F funcionan con el panel abierto). Aún no hay una puerta entre la calle y la sala: primero hay que decidir la entrada. `Spawn` marca el centro del salón. La lluvia también cae dentro de la sala, igual que en la Fábrica.
+
+## Computadores
+
+Un `Computer` (`world/computer/computer.tscn`) es un monitor con un `device_id` estable, un `InteractionArea` y un `FocusPoint` donde se coloca la cámara frente a la pantalla. Se puede poner en cualquier sala: dos computadores con el mismo id, o ninguno, muestran una advertencia de configuración en el editor y un error al iniciar el juego. `is_on` lo fija el backend (#32); un computador apagado muestra la pantalla oscura y no ofrece el aviso. La sala de la sede tiene tres, `sala-1/pc-01` a `pc-03`.
+
+`ComputerFocus` lleva el uso de un computador como un `StateMachine`:
+
+| Estado | Qué pasa |
+| --- | --- |
+| `roaming` | El visitante camina. Cerca de un computador encendido aparece `InteractionPrompt` (`E · Usar el computador` en escritorio, un botón táctil en móvil) y `interact` empieza el uso. |
+| `entering` | El visitante queda quieto (`Visitor.controls_enabled`), los controles táctiles se ocultan, se libera el cursor y la cámara se desliza hasta la pantalla. Se reporta `computer_opened`. |
+| `using` | `ComputerMenu` está abierto. `Esc` o la opción de salir se va. |
+| `leaving` | La cámara vuelve, el visitante recupera los controles y el modo del cursor y se reporta `computer_closed` con `seconds_open`. |
+
+Siempre se puede salir, así que una conexión caída nunca deja al visitante atascado. El menú muestra la opción de registro solo cuando hay un formulario disponible.
 
 ## Muro de aliados
 

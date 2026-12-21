@@ -26,6 +26,11 @@ func _ready() -> void:
 	_layout()
 
 
+## Shows or hides the controls, as while the visitor uses a computer. They stay hidden on devices without a touchscreen.
+func set_controls_visible(is_shown: bool) -> void:
+	visible = is_shown and DisplayServer.is_touchscreen_available()
+
+
 func _layout() -> void:
 	var screen: Vector2 = get_viewport().get_visible_rect().size
 	var short_side: float = minf(screen.x, screen.y)
