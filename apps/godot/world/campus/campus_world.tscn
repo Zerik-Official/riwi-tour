@@ -181,10 +181,11 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
 
 [node name="ResumePrompt" parent="." unique_id=1503391822 instance=ExtResource("23_rp8k2")]
 
-[node name="ExperienceSession" type="Node" parent="." unique_id=1874169286 node_paths=PackedStringArray("visitor", "resume_prompt")]
+[node name="ExperienceSession" type="Node" parent="." unique_id=1874169286 node_paths=PackedStringArray("visitor", "resume_prompt", "analytics")]
 script = ExtResource("21_mt3bo")
 visitor = NodePath("../Visitor")
 resume_prompt = NodePath("../ResumePrompt")
+analytics = NodePath("../AnalyticsSession")
 
 [node name="EnvironmentSync" type="Node" parent="." unique_id=1930482711]
 script = ExtResource("25_env_sync")

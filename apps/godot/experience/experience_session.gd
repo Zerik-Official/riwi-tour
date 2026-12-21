@@ -18,6 +18,8 @@ const _FALLBACK_VERSION: String = "0.0.0"
 
 ## Visitor whose position and view are tracked and restored.
 @export var visitor: Visitor
+## Analytics session whose decision tells whether the progress may be read and saved.
+@export var analytics: AnalyticsSession
 ## Prompt used to ask whether to resume the saved progress.
 @export var resume_prompt: ResumePrompt
 ## Seconds between progress samples.
@@ -31,7 +33,8 @@ var _experience_version: String = _FALLBACK_VERSION
 var _active_state: ActiveSessionState
 var _phase: String = "loading"
 
-## Where the startup is: [code]loading[/code], [code]choose[/code] while the visitor decides, or [code]active[/code].
+## Where the startup is: [code]loading[/code] until the analytics are decided, [code]choose[/code] while the visitor
+## decides, or [code]active[/code].
 var phase: String:
 	get:
 		return _phase
@@ -52,7 +55,7 @@ func _ready() -> void:
 	var store: ProgressStore = ProgressStore.new(storage)
 	_experience_version = str(ProjectSettings.get_setting("application/config/version", _FALLBACK_VERSION))
 
-	var context: SessionContext = SessionContext.new(visitor, store, _experience_version, store.load_progress())
+	var context: SessionContext = SessionContext.new(visitor, store, _experience_version)
 	_active_state = ActiveSessionState.new(context, capture_interval, distance_tolerance, rotation_tolerance)
 	_active_state.progress_captured.connect(progress_captured.emit)
 	var machine: StateMachine = StateMachine.new()
@@ -62,11 +65,18 @@ func _ready() -> void:
 	var choosing: ChoosingProgressState = ChoosingProgressState.new(context, resume_prompt)
 	choosing.resume_decided.connect(resumed.emit)
 	choosing.restart_decided.connect(restarted.emit)
+	machine.add_state(WaitingForConsentState.new(context, analytics))
 	machine.add_state(choosing)
 	machine.add_state(_active_state)
-	machine.start(ChoosingProgressState.STATE_NAME)
+	machine.start(WaitingForConsentState.STATE_NAME)
 
 
 func _on_state_changed(state_name: StringName) -> void:
-	_phase = "choose" if state_name == ChoosingProgressState.STATE_NAME else "active"
+	match state_name:
+		WaitingForConsentState.STATE_NAME:
+			_phase = "loading"
+		ChoosingProgressState.STATE_NAME:
+			_phase = "choose"
+		_:
+			_phase = "active"
 	phase_changed.emit(_phase)
