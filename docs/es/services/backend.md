@@ -8,7 +8,7 @@ FastAPI, SQLAlchemy y WebSockets, con un único servicio que expone las dos inte
 
 ## Qué necesita el juego
 
-Un endpoint WebSocket, `/ws/experience`, que identifique a un visitante por UUID, guarde su último progreso y lo devuelva en la siguiente visita. Los mensajes, las reglas de validación y el comportamiento esperado de las actualizaciones obsoletas están especificados en [Sincronización del progreso](../progress-sync.md). El trabajo se sigue en el issue de GitHub *backend: bootstrap the FastAPI service with SQLAlchemy and WebSocket progress sync* (#26).
+Un endpoint WebSocket, `/ws/experience`, para la sesión y la analítica de la experiencia: sesiones, latidos y eventos, definidos en los issues *analytics: define the event contract, sessions and play time* (#11), *backend: handle experience sessions, heartbeats and events over the WebSocket* (#41) y *backend: bootstrap the FastAPI service with SQLAlchemy and the experience WebSocket* (#26). El backend **no guarda el progreso del visitante**: el progreso vive solo en el navegador (ver [Sincronización del progreso](../progress-sync.md)).
 
 Requisitos que vienen del despliegue, no del protocolo:
 
@@ -30,4 +30,4 @@ Las métricas son anónimas: tiempo por sala, origen UTM y ciudad aproximada, si
 
 ## Desarrollar el juego sin él
 
-El juego funciona sin backend y recurre al almacenamiento del navegador. Para ejercitar la sincronización, la reanudación y la reconexión, ejecuta cualquier servidor desechable que implemente los [mensajes](../progress-sync.md#mensajes) y apunta `RIWI_BACKEND_URL` a él en `apps/godot/.env`. Un servidor así es una herramienta de pruebas y no pertenece al repositorio.
+El juego funciona sin backend y guarda el progreso en el almacenamiento del navegador. Para ejercitar el WebSocket a medida que las historias de analítica lo añadan, ejecuta cualquier servidor desechable que implemente los mensajes de los issues anteriores y apunta `RIWI_BACKEND_URL` a él en `apps/godot/.env`. Un servidor así es una herramienta de pruebas y no pertenece al repositorio.

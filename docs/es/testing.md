@@ -39,21 +39,14 @@ Ejecuta la comprobación del juego desde la raíz del repositorio. No modifica `
 
 ## Verificar la experiencia a mano
 
-El flujo de arranque depende de un backend y del navegador, así que se verifica jugándolo. El overlay de depuración (`F1`) y la consola muestran el UUID, el estado de la conexión, el último guardado y las líneas con prefijo `[Experience]` y `[Backend]`.
-
-Usa un servidor desechable que implemente los [mensajes](progress-sync.md#mensajes), y detenlo e inícialo durante las comprobaciones.
+El flujo de arranque depende del almacenamiento del navegador, así que se verifica jugándolo. El overlay de depuración (`F1`) y la consola muestran el UUID, el último guardado y las líneas con prefijo `[Experience]`.
 
 | # | Escenario | Resultado esperado |
 | --- | --- | --- |
-| 1 | Primera visita sin `.env` | El visitante arranca en el punto de respawn, se crea un UUID, el overlay muestra `Sin backend` y no se envía nada |
-| 2 | Primera visita con backend | No aparece ningún aviso; el UUID se envía en `hello`, la primera posición se guarda de inmediato y se confirma |
-| 3 | Caminar y girar, y esperar unos segundos | Solo se guarda progreso nuevo al moverse o girar; el overlay muestra el tiempo desde el último guardado |
-| 4 | Recargar y elegir **Continuar** | El visitante vuelve a la posición, el giro y la inclinación de cámara guardados |
-| 5 | Recargar y elegir **Empezar de nuevo** | El visitante arranca en el punto de respawn y el nuevo inicio reemplaza el progreso anterior en el backend |
-| 6 | Borrar el almacenamiento local, mantener el backend y recargar | El progreso más reciente viene del backend y aparece el aviso |
-| 7 | Subir `application/config/version` y recargar | Solo se ofrece **Empezar de nuevo**, con el mensaje de la versión anterior |
-| 8 | Arrancar con el backend caído | Tras los timeouts aparece el banner **Sin conexión**, el juego sigue jugable y el progreso se guarda en local |
-| 9 | Volver a iniciar el backend | El banner desaparece solo, se muestra `Conectado` y el último progreso llega al backend |
-| 10 | Pulsar **Reintentar** con el backend caído | Empieza un intento de conexión sin esperar el backoff |
+| 1 | Primera visita | El visitante arranca en el punto de respawn sin aviso, se crea un UUID y la primera posición se guarda de inmediato |
+| 2 | Caminar y girar, y esperar unos segundos | Solo se guarda progreso nuevo al moverse o girar; el overlay muestra el tiempo desde el último guardado |
+| 3 | Recargar y elegir **Continuar** | El visitante vuelve a la posición, el giro y la inclinación de cámara guardados |
+| 4 | Recargar y elegir **Empezar de nuevo** | El visitante arranca en el punto de respawn y el nuevo inicio reemplaza el progreso anterior |
+| 5 | Subir `application/config/version` y recargar | Solo se ofrece **Empezar de nuevo**, con el mensaje de la versión anterior |
 
 En un móvil, comprueba además que aparecen los controles táctiles, que se pueden tocar los botones del aviso y que arrastrar en la mitad derecha gira la cámara.

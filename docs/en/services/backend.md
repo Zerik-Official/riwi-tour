@@ -8,7 +8,7 @@ FastAPI, SQLAlchemy and WebSockets, with a single service that exposes both inte
 
 ## What the game needs
 
-A WebSocket endpoint, `/ws/experience`, that identifies a visitor by UUID, stores their latest progress and returns it on the next visit. The messages, the validation rules and the expected behavior of stale updates are specified in [Progress sync](../progress-sync.md). The work is tracked in the GitHub issue *backend: bootstrap the FastAPI service with SQLAlchemy and WebSocket progress sync* (#26).
+A WebSocket endpoint, `/ws/experience`, for the session and the analytics of the experience: sessions, heartbeats and events, defined in the issues *analytics: define the event contract, sessions and play time* (#11), *backend: handle experience sessions, heartbeats and events over the WebSocket* (#41) and *backend: bootstrap the FastAPI service with SQLAlchemy and the experience WebSocket* (#26). The backend **stores no visitor progress**: the progress lives only in the browser (see [Progress sync](../progress-sync.md)).
 
 Requirements that come from the deployment, not from the protocol:
 
@@ -30,4 +30,4 @@ The metrics are anonymous: time per room, UTM source and approximate city, witho
 
 ## Developing the game without it
 
-The game runs without a backend and falls back to the browser storage. To exercise the synchronization, resuming and reconnection, run any throwaway server that implements the [messages](../progress-sync.md#messages) and point `RIWI_BACKEND_URL` at it in `apps/godot/.env`. Such a server is a testing tool and does not belong in the repository.
+The game runs without a backend and keeps the progress in the browser storage. To exercise the WebSocket as the analytics stories add it, run any throwaway server that implements the messages of the issues above and point `RIWI_BACKEND_URL` at it in `apps/godot/.env`. Such a server is a testing tool and does not belong in the repository.

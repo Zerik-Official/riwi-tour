@@ -1,7 +1,7 @@
 ## Developer overlay toggled with the [code]toggle_debug[/code] action (F1).
 ## On the web it is also toggled by a [code]{type: "riwi:toggle-debug"}[/code] message from the page of the same
 ## origin, which is how touch devices without a keyboard open it.
-## Shows FPS, the visitor position and rotation, the UUID and the backend sync status.
+## Shows FPS, the visitor position and rotation, the UUID and the last local save.
 class_name DebugOverlay
 extends CanvasLayer
 
@@ -70,7 +70,6 @@ func _refresh() -> void:
 		"Cámara (inclinación): %.1f° (%.3f rad)" % [rad_to_deg(_visitor.camera_pitch), _visitor.camera_pitch],
 		"Sala: %s" % room,
 		"UUID: %s" % _session.visitor_uuid,
-		"Conexión: %s" % _status_label(_session.connection_status),
 		"Último guardado: %s" % _last_saved_label(),
 	])
 
@@ -79,15 +78,3 @@ func _last_saved_label() -> String:
 	if _session.last_saved_at <= 0.0:
 		return "nunca"
 	return "hace %.1f s" % (Time.get_unix_time_from_system() - _session.last_saved_at)
-
-
-func _status_label(status: BackendConnection.Status) -> String:
-	match status:
-		BackendConnection.Status.CONNECTING:
-			return "Conectando…"
-		BackendConnection.Status.CONNECTED:
-			return "Conectado"
-		BackendConnection.Status.RETRYING:
-			return "Reconectando…"
-		_:
-			return "Sin backend"
