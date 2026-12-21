@@ -311,7 +311,7 @@ export const UI: Record<Locale, UiStrings> = {
     ctaBusiness: 'Busco talento Tech',
     ctaBusinessText: 'Talento confiable a la medida para tu equipo y espacios de coworking en la sede.',
     footerText:
-      'Experiencia Inmersiva 3D — Sede RIWI Barranquilla. Proyecto demostrativo con escena Godot simulada.',
+      'Experiencia Inmersiva 3D — Sede RIWI Barranquilla.',
     footerTagline: 'Donde el talento se convierte en oportunidades.',
     footerHours: 'Lun—Vie · 7:00 a.m. — 7:00 p.m.',
     footerPrivacy: 'Política de privacidad',
@@ -423,7 +423,7 @@ export const UI: Record<Locale, UiStrings> = {
     ctaBusiness: "I'm looking for Tech talent",
     ctaBusinessText: 'Reliable, tailored Tech talent for your team plus coworking spaces on campus.',
     footerText:
-      'Immersive 3D Experience — RIWI Barranquilla Campus. Demo project with a simulated Godot scene.',
+      'Immersive 3D Experience — RIWI Barranquilla Campus.',
     footerTagline: 'Where talent becomes opportunity.',
     footerHours: 'Mon—Fri · 7:00 a.m. — 7:00 p.m.',
     footerPrivacy: 'Privacy policy',

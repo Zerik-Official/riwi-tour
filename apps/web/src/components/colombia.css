@@ -1,0 +1,52 @@
+#sedes.riwi-colombia-section { display:flex; min-height:100vh; min-height:100dvh; height:auto; padding:6rem 5vw 2.5rem; background:#071331 url('/assets/fondo-mapa-colombia.png') center / cover no-repeat; color:#fff; }
+.colombia-inner { width:min(100%,1180px); margin:auto; }
+.colombia-header { text-align:center; }
+.riwi-colombia-section .colombia-header img { display:inline-block; width:auto; height:2.25rem; }
+.colombia-header h2 { margin-top:.5rem; font-size:clamp(1.9rem,3vw,3rem); font-weight:800; line-height:1.1; }
+.colombia-header p { color:#99dcff; font-size:clamp(1rem,1.5vw,1.35rem); }
+.colombia-header > span { display:inline-block; margin-top:.55rem; padding:.3rem .8rem; border:1px solid #6b5ce7; border-radius:.6rem; font-size:.8rem; }
+.colombia-layout { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr); align-items:center; gap:clamp(1rem,4vw,3rem); }
+.colombia-map-wrap { min-width:0; text-align:center; }
+.colombia-map { display:block; height:min(52vh,480px); max-width:100%; margin:auto; overflow:visible; }
+.colombia-map-wrap small { font-size:.64rem; color:#d9e8f6; }
+.colombia-map-wrap a, .colombia-credit a { color:#a3e1ff; text-decoration:underline; }
+.campus-line { stroke:#38bdf8; stroke-width:1.3; opacity:.45; stroke-dasharray:5 4; }
+.campus-line.active { stroke-width:2.5; opacity:1; }
+.campus-marker { cursor:pointer; outline:none; }
+.campus-marker text { font:600 12px 'Plus Jakarta Sans',sans-serif; fill:white; paint-order:stroke; stroke:#091434; stroke-width:4px; stroke-linejoin:round; }
+.campus-halo { fill:#38bdf8; opacity:.16; transition:opacity .25s; }
+.campus-marker.active .campus-halo { animation: campus-pulse 2.8s ease-in-out infinite alternate; }
+@keyframes campus-pulse { from { opacity:.22; } to { opacity:.5; } }
+.campus-marker.active .campus-halo, .campus-marker:focus-visible .campus-halo { opacity:.5; stroke:white; stroke-width:3; }
+.colombia-card { overflow:hidden; border:1px solid #48bce0; border-radius:1.4rem; background:rgb(12 27 62 / 86%); box-shadow:0 16px 45px rgb(0 0 0 / 30%); }
+.riwi-colombia-section .colombia-card > img { display:block; width:100%; height:auto; aspect-ratio:16 / 7; max-height:none; object-fit:cover; }
+.colombia-card-body { padding:1.1rem 1.3rem; }
+.colombia-card h3 { font-size:1.45rem; font-weight:800; }
+.colombia-card h3 span { color:#9ddcff; font-size:.9rem; font-weight:500; }
+.colombia-card ul { display:grid; gap:.3rem; margin:.65rem 0; padding:0; list-style:none; font-size:.875rem; }
+.colombia-card li::before { content:'•'; color:#38bdf8; margin-right:.55rem; }
+.colombia-card-badge { margin:.5rem 0; color:#a8dcff; font-size:.75rem; }
+.colombia-card-body > button:not(.colombia-reset), .colombia-card-action { display:inline-flex; margin-top:.45rem; padding:.7rem 1.1rem; border-radius:999px; background:#ff9776; color:#251b47; font-size:.875rem; font-weight:700; }
+.colombia-credit { margin-top:.8rem; color:#c8d6e9; font-size:.68rem; }
+.colombia-reset { margin-top:.5rem; color:#a3e1ff; font-size:.75rem; text-decoration:underline; }
+.colombia-card :focus-visible, .campus-marker:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+@media (max-width:767px) { #sedes.riwi-colombia-section { padding:6rem 1rem 6rem; } .colombia-layout { grid-template-columns:1fr; } .colombia-map { height:auto; width:min(100%,440px); } }
+@media (prefers-reduced-motion:reduce) { .campus-halo, .campus-marker.active .campus-halo { transition:none; animation:none; } }
+.city-photos { position:relative; width:100%; aspect-ratio:16 / 7; overflow:hidden; background:#101d3f; }
+.riwi-colombia-section .city-photos > img { display:block; width:100%; height:100%; max-height:none; object-fit:cover; animation:city-photo-enter .25s ease-out; }
+@keyframes city-photo-enter { from { opacity:.45; } to { opacity:1; } }
+.city-photos-shade { position:absolute; inset:25% 0 0; background:linear-gradient(transparent, rgb(3 11 29 / 88%)); pointer-events:none; }
+.city-photos-caption { position:absolute; bottom:.55rem; left:3rem; right:3rem; color:white; text-shadow:0 1px 4px #000; }
+.city-photos-caption strong, .city-photos-caption span { display:block; }
+.city-photos-caption strong { font-size:.86rem; }
+.city-photos-caption span { margin-top:.15rem; font-size:.65rem; }
+.city-photos-caption a { color:#d4efff; text-decoration:underline; }
+.city-photo-arrow { position:absolute; top:40%; transform:translateY(-50%); display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:50%; background:rgb(7 19 49 / 78%); color:white; font-size:1.7rem; line-height:1; }
+.city-photo-arrow:hover { background:#5143bf; }
+.city-photo-arrow.previous { left:.5rem; }
+.city-photo-arrow.next { right:.5rem; }
+.city-photo-dots { position:absolute; top:.6rem; right:.7rem; display:flex; gap:.2rem; }
+.city-photo-dots button { display:grid; place-items:center; width:1.5rem; height:1.5rem; }
+.city-photo-dots button::after { content:''; width:.45rem; height:.45rem; border-radius:50%; background:rgb(255 255 255 / 60%); }
+.city-photo-dots button[aria-current=true]::after { background:white; box-shadow:0 0 0 2px #6b5ce7; }
+@media (prefers-reduced-motion:reduce) { .riwi-colombia-section .city-photos > img { animation:none; } }

@@ -58,6 +58,8 @@ export function useAutoSectionScroll(
       if (!desktopWheel.matches || disabledRef.current) return;
 
       const viewportHeight = document.documentElement.clientHeight;
+      const maxScroll = document.documentElement.scrollHeight - viewportHeight;
+      if (window.scrollY >= maxScroll - SECTION_EDGE_TOLERANCE) return;
       const sections = [...sectionIds, 'footer'].flatMap((id) => {
         const element = document.getElementById(id);
         return element ? [element.getBoundingClientRect()] : [];
@@ -123,13 +125,20 @@ export function useAutoSectionScroll(
         const element = document.getElementById(id);
         return element ? [element.getBoundingClientRect()] : [];
       });
+      const viewportHeight = document.documentElement.clientHeight;
+      const maxScroll = document.documentElement.scrollHeight - viewportHeight;
       let position = sections.length - 1;
-      while (position >= 0 && sections[position].top > SECTION_EDGE_TOLERANCE) position--;
+      const footer = sections[position];
+      const footerFullyVisible = footer && footer.top >= 0 &&
+        footer.bottom <= viewportHeight + SECTION_EDGE_TOLERANCE &&
+        window.scrollY >= maxScroll - SECTION_EDGE_TOLERANCE;
+      if (!footerFullyVisible) {
+        while (position >= 0 && sections[position].top > SECTION_EDGE_TOLERANCE) position--;
+      }
       const current = sections[position];
       if (!current) return;
 
       const forward = event.deltaY > 0;
-      const viewportHeight = document.documentElement.clientHeight;
       const distanceToEdge = forward ? current.bottom - viewportHeight : -current.top;
       const wheelUnit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? viewportHeight
         : event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;

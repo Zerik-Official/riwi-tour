@@ -100,7 +100,7 @@ export default function SpacePreviewGrid({ locale, onSelectRoom }: SpacePreviewG
               </button>
               <img
                 className="riwi-room-art"
-                src={`${import.meta.env.BASE_URL}assets/spaces/${artwork}.png`}
+                src={`${import.meta.env.BASE_URL}assets/spaces/${artwork}-natural.png`}
                 alt=""
                 width={512}
                 height={512}

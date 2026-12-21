@@ -3,15 +3,12 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Box,
-  Code2,
   Gamepad2,
-  Globe,
   Handshake,
   MapPin,
   Play,
   CirclePlay,
   ShieldCheck,
-  Users,
 } from 'lucide-react';
 import HeroDecorations from '../components/HeroDecorations';
 import './hero.css';
@@ -20,6 +17,7 @@ import ConsentModal from '../components/ConsentModal';
 import GodotViewer from '../components/GodotViewer';
 import SpacePreviewGrid from '../components/SpacePreviewGrid';
 import AlliesCarousel from '../components/AlliesCarousel';
+import RiwiColombiaSection from '../components/RiwiColombiaSection';
 import RiwiLogo from '../components/RiwiLogo';
 import RevealSection from '../components/RevealSection';
 import RiwiAiAssistant, { type LandingSectionId } from '../components/RiwiAiAssistant';
@@ -70,19 +68,20 @@ const TECH_ORBIT_BADGES = [
   },
 ] as const;
 
-const PILLAR_ICONS = { code: Code2, globe: Globe, users: Users } as const;
+const PILLAR_IMAGES = { code: 'software-ai.png', globe: 'english.png', users: 'life-skills.png' } as const;
 
-const SECTION_IDS: readonly LandingSectionId[] = [
+const SECTION_IDS: readonly (LandingSectionId | 'sedes')[] = [
   'inicio',
   'pilares',
+  'sedes',
   'recorrido',
   'espacios',
   'aliados',
 ] as const;
 
 const SECTION_TOOLTIPS: Record<Locale, readonly string[]> = {
-  es: ['01 Inicio', '02 Pilares', '03 Recorrido', '04 Espacios', '05 Aliados'],
-  en: ['01 Home', '02 Pillars', '03 3D Tour', '04 Spaces', '05 Allies'],
+  es: ['01 Inicio', '02 Pilares', '03 Sedes', '04 Recorrido', '05 Espacios', '06 Aliados'],
+  en: ['01 Home', '02 Pillars', '03 Campuses', '04 3D Tour', '05 Spaces', '06 Allies'],
 };
 
 const SECTION_FRAME =
@@ -163,13 +162,13 @@ export default function HomePage() {
         {/* ================= 1 — HERO ================= */}
         <section
           id="inicio"
-          className={`${SECTION_FRAME} riwi-hero border-b border-white/10`}
+          className={`${SECTION_FRAME} riwi-hero border-b border-[#e8e2ff]`}
         >
           <RevealSection eager className="relative z-10 mx-auto w-full max-w-7xl">
             <div className="hero-layout">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-white/80">
-                  <MapPin className="w-4 h-4 text-[#c8bfff] shrink-0" strokeWidth={1.75} />
+                <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#131A38]">
+                  <MapPin className="w-4 h-4 text-[#3B32A0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>
                     {locale === 'es'
                       ? 'Sede Barranquilla · Calle 40 #46-223'
@@ -177,18 +176,18 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                <span className="mt-4 block text-[10px] font-semibold tracking-[1.6px] text-[#c8bfff] sm:mt-6 sm:text-[11px] sm:tracking-[1.8px]">
+                <span className="mt-4 block text-[10px] font-semibold tracking-[1.6px] text-[#262D4D] sm:mt-6 sm:text-[11px] sm:tracking-[1.8px]">
                   {t.heroEyebrow}
                 </span>
-                <h1 className="mt-2 text-[34px] font-bold leading-[1.08] tracking-[-0.04em] text-white sm:mt-3 sm:text-[54px] lg:text-[clamp(44px,4.5vw,66px)]">
+                <h1 className="mt-2 text-[34px] font-bold leading-[1.08] tracking-[-0.04em] text-[#131A38] sm:mt-3 sm:text-[54px] lg:text-[clamp(44px,4.5vw,66px)]">
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     {t.heroTitle && <span>{t.heroTitle}</span>}
-                    <RiwiLogo variant="white" className="h-10 w-auto shrink-0 object-contain sm:h-12 md:h-14" />
-                    <em className="not-italic text-[#c8bfff]">{t.heroTitleAccent}</em>
+                    <RiwiLogo variant="ink" className="h-10 w-auto shrink-0 object-contain sm:h-12 md:h-14" />
+                    <em className="not-italic text-[#9B72F2]">{t.heroTitleAccent}</em>
                   </span>
                 </h1>
 
-                <p className="mt-3 max-w-[520px] text-[13px] leading-relaxed text-white/85 sm:mt-4 sm:text-[15px]">
+                <p className="mt-3 max-w-[520px] text-[13px] leading-relaxed text-[#3B455E] sm:mt-4 sm:text-[15px]">
                   {t.heroPara}
                 </p>
 
@@ -196,24 +195,24 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => openConsent(null)}
-                    className="riwi-primary-hero inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 text-[13px] font-semibold transition-[background-color,transform] duration-200 sm:min-h-[48px] sm:px-6 sm:text-[14px]"
+                    className="riwi-primary-hero inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 text-[13px] font-semibold transition-[background-color,box-shadow,transform] duration-200 sm:min-h-[48px] sm:px-6 sm:text-[14px]"
                   >
-                    <Play strokeWidth={1.5} className="h-4 w-4" />
+                    <Play strokeWidth={1.5} className="h-4 w-4" aria-hidden="true" />
                     {t.ctaStart}
-                    <ArrowRight strokeWidth={1.5} className="h-4 w-4" />
+                    <ArrowRight strokeWidth={1.5} className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => goToSection('espacios')}
-                    className="riwi-secondary-hero inline-flex min-h-[46px] items-center gap-2 rounded-full border px-5 text-[13px] font-medium transition-[border-color,background-color] duration-200 sm:min-h-[48px] sm:px-6 sm:text-[14px]"
+                    className="riwi-secondary-hero inline-flex min-h-[46px] items-center gap-2 rounded-full border px-5 text-[13px] font-semibold transition-[border-color,background-color,color] duration-200 sm:min-h-[48px] sm:px-6 sm:text-[14px]"
                   >
                     {t.heroExplore}
-                    <ArrowRight strokeWidth={1.5} className="h-4 w-4" />
+                    <ArrowRight strokeWidth={1.5} className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
-                <p className="mt-4 flex items-center gap-1.5 text-[11px] text-white/80">
-                  <ShieldCheck strokeWidth={1.5} className="h-4 w-4 shrink-0 text-[#c8bfff]" />
+                <p className="mt-4 flex items-center gap-1.5 text-[11px] font-medium text-[#3B455E]">
+                  <ShieldCheck strokeWidth={1.5} className="h-4 w-4 shrink-0 text-[#3B32A0]" aria-hidden="true" />
                   {locale === 'es'
                     ? 'Datos anónimos · Ley 1581 de 2012'
                     : 'Anonymous data · Law 1581 of 2012'}
@@ -239,6 +238,8 @@ export default function HomePage() {
                         <img
                           src={badge.src}
                           alt={badge.name}
+                          width={40}
+                          height={40}
                           className={
                             'imgClass' in badge
                               ? badge.imgClass
@@ -265,10 +266,10 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => openConsent(null)}
-                  className="hero-guide z-20 mx-auto flex max-w-fit cursor-pointer items-center gap-2.5 rounded-2xl border border-white/75 bg-white/95 px-4 py-2.5 shadow-[0_18px_34px_-18px_rgba(12,10,51,0.6)] backdrop-blur-md transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[#c8bfff]"
+                  className="hero-guide z-20 mx-auto flex max-w-fit cursor-pointer items-center gap-2.5 rounded-2xl border border-[#DDD4FF] bg-[#EAE4FF]/95 px-4 py-2.5 shadow-[0_10px_24px_-14px_rgba(59,50,160,0.28)] backdrop-blur-md transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-[#C5B3FF] hover:bg-[#E4DCFF]"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F6F5FF] text-[#6B5CE7]">
-                    <Play strokeWidth={1.75} className="h-3.5 w-3.5 fill-current" />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F7F4FF] text-[#6B5CE7]">
+                    <Play strokeWidth={1.75} className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                   </span>
                   <span className="whitespace-nowrap text-[12px] font-semibold text-[#131A38] sm:text-[13px]">
                     {locale === 'es'
@@ -316,36 +317,24 @@ export default function HomePage() {
               </div>
             </RevealSection>
 
-            <div className="riwi-pillar-panel divide-y divide-[#d7d1ef] rounded-3xl border p-5 sm:p-7 lg:col-span-7">
+            <div className="riwi-pillar-panel lg:col-span-7">
               {PILLARS.map((pillar, i) => {
-                const Icon = PILLAR_ICONS[pillar.iconKey];
                 return (
                   <RevealSection
                     key={pillar.title.es}
                     delay={i * 90}
-                    className="py-4 first:pt-0 last:pb-0 sm:py-5"
+                    className="riwi-pillar-card"
                   >
-                    <div className="group flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                      <div className="flex items-center gap-4">
-                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F6F5FF] text-[#6B5CE7] transition-colors duration-300 group-hover:bg-[#6B5CE7] group-hover:text-white">
-                          <Icon strokeWidth={1.5} className="h-7 w-7" />
-                        </span>
-                        <div className="min-w-0">
-                          <h3 className="text-base font-bold text-[#131A38] sm:text-lg">
-                            <span className="mr-1.5 font-mono text-sm text-[#6B5CE7]">
-                              0{i + 1}
-                            </span>
-                            {pillar.title[locale]}
-                          </h3>
-                          <p className="mt-0.5 text-sm text-[#475569]">
-                            {pillar.description[locale]}
-                          </p>
-                        </div>
+                    <div className="riwi-pillar-card-content">
+                      <div className="riwi-pillar-art">
+                        <img src={`${import.meta.env.BASE_URL}assets/pillars/${PILLAR_IMAGES[pillar.iconKey]}`} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
                       </div>
+                      <h3><span>0{i + 1}</span> {pillar.title[locale]}</h3>
+                      <p>{pillar.description[locale]}</p>
                       <button
                         type="button"
                         onClick={() => goToSection('espacios')}
-                        className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#6B5CE7] transition-transform group-hover:translate-x-1"
+                        className="riwi-pillar-action"
                       >
                         {t.pillarsLink}
                         <ArrowRight strokeWidth={1.5} className="h-4 w-4" />
@@ -357,6 +346,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <RiwiColombiaSection locale={locale} onStartTour={() => openConsent(null)} />
 
         {/* ================= 3 — ENTRA. EXPLORA. IMAGINA TU FUTURO. ================= */}
         <section id="recorrido" className="riwi-section-tour flex w-full flex-col justify-center px-4 sm:px-8">
@@ -468,10 +459,6 @@ export default function HomePage() {
         <section id="espacios" className="riwi-section-spaces" role="region" aria-labelledby="spaces-title">
           <RevealSection className="riwi-spaces-content mx-auto w-full">
             <header className="riwi-spaces-header">
-              <span className="riwi-spaces-kicker">
-                <MapPin aria-hidden="true" />
-                {t.spacesKicker}
-              </span>
               <h2 id="spaces-title">
                 {locale === 'es' ? 'Los 5 espacios que conocerás ' : 'The 5 spaces you’ll explore '}
                 <span>{locale === 'es' ? 'por dentro' : 'inside'}</span>
@@ -511,7 +498,7 @@ export default function HomePage() {
               >
                 <img
                   className="riwi-allies-illustration"
-                  src={`${import.meta.env.BASE_URL}assets/allies/laptop.png`}
+                  src={`${import.meta.env.BASE_URL}assets/allies/laptop-natural.png`}
                   alt=""
                   width={512}
                   height={512}
@@ -543,7 +530,7 @@ export default function HomePage() {
               >
                 <img
                   className="riwi-allies-illustration"
-                  src={`${import.meta.env.BASE_URL}assets/allies/briefcase.png`}
+                  src={`${import.meta.env.BASE_URL}assets/allies/briefcase-natural.png`}
                   alt=""
                   width={512}
                   height={512}
@@ -565,7 +552,7 @@ export default function HomePage() {
       </main>
 
       {/* ================= FOOTER INSTITUCIONAL ================= */}
-      <footer id="footer" className="riwi-public-footer w-full bg-[#131A38] pb-20 pt-10 text-white sm:pt-12 md:pb-9">
+      <footer id="footer" className="riwi-public-footer w-full bg-[#131A38] pb-20 pt-8 text-white md:pb-8">
         <div className="riwi-footer-inner mx-auto w-full max-w-7xl px-5 sm:px-10 lg:px-[6vw]">
           <div className="riwi-footer-grid grid grid-cols-1 gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="riwi-footer-brand">
@@ -743,7 +730,7 @@ export default function HomePage() {
               activeSection === i ? 'bg-[#6B5CE7] text-white' : 'text-[#475569]'
             }`}
           >
-            {['Inicio', 'Pilares', '3D', 'Espacios', 'Aliados'][i]}
+            {['Inicio', 'Pilares', locale === 'es' ? 'Sedes' : 'Campuses', '3D', 'Espacios', 'Aliados'][i]}
           </button>
         ))}
       </nav>
