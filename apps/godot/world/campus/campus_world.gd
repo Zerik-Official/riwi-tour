@@ -25,6 +25,7 @@ const _SEDE: StringName = &"sede"
 @onready var _computer_focus: ComputerFocus = $ComputerFocus
 @onready var _interest_form: InterestForm = $InterestForm
 @onready var _display_director: DisplayDirector = $DisplayDirector
+@onready var _room_tracker: RoomTracker = $RoomTracker
 
 var _street_position: Vector3
 var _street_yaw: float
@@ -65,6 +66,8 @@ func _ready() -> void:
 	_computer_focus.start()
 	_setup_interest_form()
 	_debug_overlay.bind_displays(_display_director)
+	_setup_room_tracker()
+	_interest_form.submitted.connect(func(_campus: String, _ref: String) -> void: _room_tracker.notify_registration_submitted())
 	_display_director.start(BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url()))
 
 
@@ -73,6 +76,15 @@ func _on_teleport_requested(destination: StringName) -> void:
 		_visitor.place_at(_sede.spawn_position, 0.0, 0.0)
 	else:
 		_visitor.place_at(_street_position, _street_yaw, 0.0)
+
+
+func _setup_room_tracker() -> void:
+	_room_tracker.active_seconds_provider = func() -> float: return _analytics.active_seconds
+	_room_tracker.room_entered.connect(_analytics.report_room_entered)
+	_room_tracker.room_exited.connect(_analytics.report_room_exited)
+	_room_tracker.completed.connect(_analytics.report_experience_completed)
+	_room_tracker.room_changed.connect(_session.set_current_room)
+	_room_tracker.start()
 
 
 func _setup_interest_form() -> void:

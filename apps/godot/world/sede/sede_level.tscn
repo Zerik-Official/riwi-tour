@@ -21,7 +21,11 @@
 [ext_resource type="PackedScene" uid="uid://by454e100ctav" path="res://world/sede/props/tower_fan_led.glb" id="17_tower_fan_led"]
 [ext_resource type="PackedScene" uid="uid://bf0nffm61yrkg" path="res://world/sede/props/tower.glb" id="18_tower"]
 [ext_resource type="PackedScene" uid="uid://bt7y4ntuja50s" path="res://world/computer/computer.tscn" id="20_6yt1f"]
+[ext_resource type="Script" uid="uid://btm18ao468ney" path="res://world/rooms/room_zone.gd" id="23_o48by"]
 [ext_resource type="Script" uid="uid://6vjldj16p8lw" path="res://world/sede/sede_level.gd" id="99_level"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lpbdi"]
+size = Vector3(19, 3.2, 17)
 
 [node name="SedeLevel" type="Node3D" unique_id=482985146]
 script = ExtResource("99_level")
@@ -167,3 +171,11 @@ screen_id = "sala-1/monitor-02"
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.7428, 1.019, -1.272)
 device_id = "sala-1/pc-03"
 screen_id = "sala-1/monitor-03"
+
+[node name="RoomZone" type="Area3D" parent="." unique_id=1555727903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -2.4)
+script = ExtResource("23_o48by")
+room_id = "sala-1"
+
+[node name="Shape" type="CollisionShape3D" parent="RoomZone" unique_id=7654555]
+shape = SubResource("BoxShape3D_lpbdi")

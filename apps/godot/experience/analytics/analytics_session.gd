@@ -149,6 +149,23 @@ func report_computer_closed(device_id: String, seconds_open: int) -> void:
 	_context.emitter.emit("computer_closed", {"device_id": device_id, "seconds_open": seconds_open})
 
 
+## Reports that the visitor entered the room [param room_id] coming from [param from_room_id], empty when there was none.
+func report_room_entered(room_id: String, from_room_id: String) -> void:
+	_context.emitter.emit("room_entered", {"room_id": room_id, "from_room_id": from_room_id})
+
+
+## Reports that the visitor left the room [param room_id] after [param seconds_in_room] seconds of active time.
+func report_room_exited(room_id: String, seconds_in_room: int) -> void:
+	_context.emitter.emit("room_exited", {"room_id": room_id, "seconds_in_room": seconds_in_room})
+
+
+## Reports that the visitor completed the experience for [param reason].
+func report_experience_completed(reason: String, active_seconds: int, rooms_visited: int) -> void:
+	_context.emitter.emit("experience_completed", {
+		"reason": reason, "active_seconds": active_seconds, "rooms_visited": rooms_visited,
+	})
+
+
 ## Reports that the interest form was opened at the computer [param source_ref].
 func report_interest_form_opened(source_ref: String) -> void:
 	_context.emitter.emit("interest_form_opened", {"source_ref": source_ref})

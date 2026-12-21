@@ -69,7 +69,7 @@ func _capture() -> void:
 		visitor.global_position,
 		wrapf(visitor.rotation.y, -PI, PI),
 		visitor.camera_pitch,
-		VisitorProgress.NO_ROOM,
+		_context.current_room,
 		Time.get_unix_time_from_system(),
 		_context.experience_version
 	)
