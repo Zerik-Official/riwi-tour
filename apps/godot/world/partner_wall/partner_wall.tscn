@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/partner_wall/partner_wall.gd" id="1_wall"]
+[ext_resource type="Script" path="res://world/partner_wall/partner_directory.gd" id="2_directory"]
+[ext_resource type="Script" path="res://experience/remote_texture_loader.gd" id="3_loader"]
+[ext_resource type="Texture2D" path="res://world/partner_wall/default_logo.webp" id="4_default_logo"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_board"]
+albedo_color = Color(0.0901961, 0.117647, 0.290196, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_board"]
+material = SubResource("StandardMaterial3D_board")
+size = Vector3(9.6, 4.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_board"]
+size = Vector3(9.6, 4.4, 0.3)
+
+[sub_resource type="QuadMesh" id="QuadMesh_slot"]
+size = Vector2(2, 1.2)
+
+[node name="PartnerWall" type="Node3D"]
+script = ExtResource("1_wall")
+default_logos = Array[Texture2D]([ExtResource("4_default_logo")])
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+mesh = SubResource("BoxMesh_board")
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+shape = SubResource("BoxShape3D_board")
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0.16)
+pixel_size = 0.004
+text = "ALIADOS DE RIWI"
+font_size = 220
+outline_size = 0
+
+[node name="Slots" type="Node3D" parent="."]
+
+[node name="Slot1" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.48, 2.45, 0.16)
+mesh = SubResource("QuadMesh_slot")
+
+[node name="Slot2" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.16, 2.45, 0.16)
+mesh = SubResource("QuadMesh_slot")
+
+[node name="Slot3" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.16, 2.45, 0.16)
+mesh = SubResource("QuadMesh_slot")
+
+[node name="Slot4" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.48, 2.45, 0.16)
+mesh = SubResource("QuadMesh_slot")
+
+[node name="Slot5" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.48, 0.95, 0.16)
+mesh = SubResource("QuadMesh_slot")
+
+[node name="Slot6" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.16, 0.95, 0.16)
+mesh = SubResource("QuadMesh_slot")
+
+[node name="Slot7" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.16, 0.95, 0.16)
+mesh = SubResource("QuadMesh_slot")
+
+[node name="Slot8" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.48, 0.95, 0.16)
+mesh = SubResource("QuadMesh_slot")
+
+[node name="PartnerDirectory" type="Node" parent="."]
+script = ExtResource("2_directory")
+
+[node name="RemoteTextureLoader" type="Node" parent="."]
+script = ExtResource("3_loader")
+cache_directory = "user://partner_logos"
+
+[node name="PageTimer" type="Timer" parent="."]
