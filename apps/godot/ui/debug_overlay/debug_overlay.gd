@@ -88,6 +88,9 @@ func _refresh() -> void:
 		"UUID: %s" % _identifier_label(_analytics.visitor_uuid),
 		"Sesión: %s" % _identifier_label(_analytics.session_id),
 		"Conexión: %s" % _status_label(_analytics.connection_status),
+		"Sesión activa: %.0f s · reloj %.0f s · %s · latidos en cola %d" % [
+			_analytics.active_seconds, _analytics.wall_seconds, _analytics.visitor_state, _analytics.queued_heartbeats
+		],
 		"Cola: %d · ack %d · rechazados %d · descartados %d" % [
 			_analytics.queue_size, _analytics.accepted_count, _analytics.rejected_count, _analytics.dropped_count
 		],
