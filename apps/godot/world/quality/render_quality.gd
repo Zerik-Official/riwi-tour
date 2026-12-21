@@ -8,6 +8,9 @@
 ## [constant QUALITY_KEY] in the browser storage, which the visitor sets on the page and the page sets to
 ## [code]low[/code] after a WebGL context loss, and finally from the device: touch devices on the web start in
 ## [constant Tier.MEDIUM] and everything else in [constant Tier.HIGH].
+##
+## The lighter tiers also shrink the textures downloaded at run time and drop the emission of decorative surfaces,
+## see [method texture_max_size] and [method emission_scale].
 class_name RenderQuality
 extends RefCounted
 
@@ -26,6 +29,9 @@ const _FLAT_SKY_COLOR: Color = Color(0.62, 0.78, 0.95)
 const _AMBIENT_COLOR: Color = Color(0.56, 0.62, 0.72)
 const _AMBIENT_ENERGY: float = 0.9
 const _SUN_ENERGY: float = 1.4
+const _HIGH_TEXTURE_SIZE: int = 1024
+const _MEDIUM_TEXTURE_SIZE: int = 512
+const _LOW_TEXTURE_SIZE: int = 256
 
 ## Profile chosen for this device.
 var tier: Tier
@@ -38,6 +44,23 @@ func _init(storage: BrowserStorage) -> void:
 ## Returns the storage name of [member tier], as accepted by [constant QUALITY_KEY].
 func tier_name() -> String:
 	return _TIER_NAMES.find_key(tier)
+
+
+## Returns the longest side, in pixels, that textures downloaded at run time may have in the chosen [member tier].
+func texture_max_size() -> int:
+	match tier:
+		Tier.HIGH:
+			return _HIGH_TEXTURE_SIZE
+		Tier.MEDIUM:
+			return _MEDIUM_TEXTURE_SIZE
+		_:
+			return _LOW_TEXTURE_SIZE
+
+
+## Returns the multiplier of the emission of decorative surfaces: full strength in the richest tier and none in the
+## lighter ones.
+func emission_scale() -> float:
+	return 1.0 if tier == Tier.HIGH else 0.0
 
 
 ## Lightens [param world] for the chosen [member tier]. The richest tier changes nothing. The other tiers replace
