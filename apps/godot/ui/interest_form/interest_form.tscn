@@ -1,0 +1,241 @@
+[gd_scene format=3 uid="uid://d2ncip1odhqob"]
+
+[ext_resource type="Script" uid="uid://c4nde582oqrtl" path="res://ui/interest_form/interest_form.gd" id="1_v0gpg"]
+[ext_resource type="Script" uid="uid://c60jyhmbp1vcd" path="res://ui/interest_form/registration_client.gd" id="2_6nca0"]
+
+[node name="InterestForm" type="CanvasLayer" unique_id=1045801397]
+layer = 40
+script = ExtResource("1_v0gpg")
+
+[node name="Root" type="Control" parent="." unique_id=1564734460]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="Root" unique_id=1051699188]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="Root" unique_id=1155278709]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel" unique_id=248961309]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel/Margin" unique_id=83075166]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/Panel/Margin/Content" unique_id=2023277767]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Panel/Margin/Content" unique_id=1035558460]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Fields" type="VBoxContainer" parent="Root/Panel/Margin/Content/Scroll" unique_id=2102417881]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FirstNameCaption" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=599246177]
+layout_mode = 2
+
+[node name="FirstName" type="LineEdit" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=98770976]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FirstNameError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=864716411]
+layout_mode = 2
+
+[node name="LastNameCaption" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1174656288]
+layout_mode = 2
+
+[node name="LastName" type="LineEdit" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=806671151]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LastNameError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1470220675]
+layout_mode = 2
+
+[node name="EmailCaption" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=509619331]
+layout_mode = 2
+
+[node name="Email" type="LineEdit" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=982562974]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EmailError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=449138690]
+layout_mode = 2
+
+[node name="DocumentTypeCaption" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1235011967]
+layout_mode = 2
+
+[node name="DocumentType" type="OptionButton" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1283233249]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DocumentTypeError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=192641108]
+layout_mode = 2
+
+[node name="DocumentNumberCaption" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1725390251]
+layout_mode = 2
+
+[node name="DocumentNumber" type="LineEdit" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1834477104]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DocumentNumberError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1663188196]
+layout_mode = 2
+
+[node name="PhoneCaption" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1143199100]
+layout_mode = 2
+
+[node name="PhoneRow" type="HBoxContainer" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=2035102224]
+layout_mode = 2
+
+[node name="PhonePrefix" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields/PhoneRow" unique_id=1528478794]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Phone" type="LineEdit" parent="Root/Panel/Margin/Content/Scroll/Fields/PhoneRow" unique_id=1960862126]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PhoneError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=191390546]
+layout_mode = 2
+
+[node name="BirthDateCaption" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1870276626]
+layout_mode = 2
+
+[node name="BirthDateRow" type="HBoxContainer" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1208146498]
+layout_mode = 2
+
+[node name="BirthDay" type="OptionButton" parent="Root/Panel/Margin/Content/Scroll/Fields/BirthDateRow" unique_id=1107366328]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BirthMonth" type="OptionButton" parent="Root/Panel/Margin/Content/Scroll/Fields/BirthDateRow" unique_id=1843711327]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BirthYear" type="OptionButton" parent="Root/Panel/Margin/Content/Scroll/Fields/BirthDateRow" unique_id=29001664]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BirthDateError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1342803633]
+layout_mode = 2
+
+[node name="CampusCaption" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=271873303]
+layout_mode = 2
+
+[node name="Campus" type="OptionButton" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=932546056]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CampusError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1110359185]
+layout_mode = 2
+
+[node name="TermsRow" type="HBoxContainer" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1861085987]
+layout_mode = 2
+
+[node name="TermsCheck" type="CheckBox" parent="Root/Panel/Margin/Content/Scroll/Fields/TermsRow" unique_id=1437891314]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TermsLink" type="Button" parent="Root/Panel/Margin/Content/Scroll/Fields/TermsRow" unique_id=660757126]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TermsError" type="Label" parent="Root/Panel/Margin/Content/Scroll/Fields" unique_id=1650110472]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="Root/Panel/Margin/Content" unique_id=921227935]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Panel/Margin/Content" unique_id=1905323993]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CancelButton" type="Button" parent="Root/Panel/Margin/Content/Buttons" unique_id=1943318579]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SubmitButton" type="Button" parent="Root/Panel/Margin/Content/Buttons" unique_id=205532901]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Confirmation" type="VBoxContainer" parent="Root/Panel/Margin/Content" unique_id=421967186]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmationLabel" type="Label" parent="Root/Panel/Margin/Content/Confirmation" unique_id=569615920]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="Root/Panel/Margin/Content/Confirmation" unique_id=1680645218]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="TermsPanel" type="PanelContainer" parent="Root" unique_id=249398149]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+
+[node name="TermsMargin" type="MarginContainer" parent="Root/TermsPanel" unique_id=176643947]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="TermsContent" type="VBoxContainer" parent="Root/TermsPanel/TermsMargin" unique_id=1073748339]
+layout_mode = 2
+
+[node name="TermsTitle" type="Label" parent="Root/TermsPanel/TermsMargin/TermsContent" unique_id=1540243989]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TermsScroll" type="ScrollContainer" parent="Root/TermsPanel/TermsMargin/TermsContent" unique_id=1585163246]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TermsText" type="Label" parent="Root/TermsPanel/TermsMargin/TermsContent/TermsScroll" unique_id=1365410654]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="TermsBackButton" type="Button" parent="Root/TermsPanel/TermsMargin/TermsContent" unique_id=1361368558]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="Client" type="Node" parent="." unique_id=1749462897]
+script = ExtResource("2_6nca0")
