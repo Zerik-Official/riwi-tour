@@ -64,6 +64,7 @@ plugins:
             Overview: Visión general
             Progress sync: Sincronización del progreso
             Page bridge: Puente con la página
+            Analytics events: Eventos de analítica
             Services: Servicios
             Game (Godot): Juego (Godot)
             Web app: Aplicación web
@@ -80,6 +81,7 @@ nav:
       - Overview: architecture.md
       - Progress sync: progress-sync.md
       - Page bridge: page-bridge.md
+      - Analytics events: analytics-events.md
   - Services:
       - services/index.md
       - Game (Godot): services/godot.md

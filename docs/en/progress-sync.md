@@ -56,4 +56,4 @@ sequenceDiagram
 ## Notes
 
 - The UUID identifies a browser, not a person. Losing the browser storage means losing the identity and the progress.
-- The WebSocket that carries the session and the analytics of the experience is described in the analytics stories (#39, #40, #41) and in the [backend](services/backend.md) page.
+- The WebSocket that carries the session and the analytics of the experience is described in [Analytics events](analytics-events.md) and in the [backend](services/backend.md) page.
