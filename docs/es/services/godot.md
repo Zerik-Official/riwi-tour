@@ -144,6 +144,18 @@ La opción "Registro" del menú del computador abre `InterestForm` (`ui/interest
 - Eventos: `interest_form_opened`, `interest_form_submitted`, `interest_form_failed` (códigos como `email:invalid_format` o `unavailable`, nunca datos personales) y `consent_accepted`.
 - El texto y la versión de los términos viven en `TermsNotice`. Son provisionales hasta que exista la definición de consentimiento (#15); reemplazarlos es el único cambio necesario.
 
+## Salas
+
+Un `RoomZone` (`world/rooms/`) es un `Area3D` que marca una sala de la sede. Su `room_id` es el mismo texto que el progreso guarda como sala actual y que la analítica reporta como `room_id`; `is_required` indica si el recorrido la cuenta como una sala que el visitante debe pisar. El editor avisa cuando el id está vacío. La sala de la sede es `sala-1`; las calles y los pasillos no tienen zona.
+
+El `RoomTracker` del mundo del campus vigila todas las zonas y no conoce la analítica: emite `room_entered`, `room_exited` (con `seconds_in_room`), `room_changed` y `completed`, y la escena los conecta.
+
+- El tiempo en una sala se mide con los segundos activos de la visita, así que el tiempo inactivo u oculto no cuenta.
+- Pasar de una sala a otra reporta la salida de la primera antes de la entrada de la segunda.
+- La sala actual se guarda con el progreso y se muestra en el overlay F1.
+- La experiencia se completa una sola vez: cuando el visitante pisó todas las salas requeridas (`rooms_visited`) o cuando envía el formulario de interés (`registration_submitted`). Una visita que termina antes es un abandono y el evento de salida lleva la última sala.
+- Con una sola sala requerida, entrar a ella completa la experiencia. Si esa es la regla final es una decisión de producto por confirmar.
+
 ## Pantallas
 
 Los monitores y el TV de la sala de la sede muestran lo que decide el backend. Un `DisplayScreen` (`world/screens/`) es un nodo reutilizable: se pone junto a la malla de una pantalla, se le da el `screen_id` con el que la conoce el backend y el nombre de la malla, y reemplaza el material de la malla por el `screen.gdshader` compartido (textura, ajuste `cover` o `contain`, un parámetro `power` y emisión de luz). Los computadores de la sala llevan su propio `DisplayScreen`; el TV tiene uno como hijo.

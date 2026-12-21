@@ -144,6 +144,18 @@ The "Registration" option of the computer menu opens `InterestForm` (`ui/interes
 - Events: `interest_form_opened`, `interest_form_submitted`, `interest_form_failed` (codes such as `email:invalid_format` or `unavailable`, never personal data) and `consent_accepted`.
 - The text and the version of the terms live in `TermsNotice`. They are provisional until the consent definition (#15) exists; replacing them is the only change needed.
 
+## Rooms
+
+A `RoomZone` (`world/rooms/`) is an `Area3D` that marks one room of the venue. Its `room_id` is the same string the progress keeps as the current room and the analytics report as `room_id`; `is_required` tells whether the tour counts it as a room the visitor has to enter. The editor warns when the id is empty. The venue room is `sala-1`; streets and corridors have no zone.
+
+The `RoomTracker` of the campus world watches every zone and keeps no knowledge of the analytics: it emits `room_entered`, `room_exited` (with `seconds_in_room`), `room_changed` and `completed`, and the scene connects them.
+
+- Time in a room is measured with the active seconds of the visit, so idle and hidden time is not counted.
+- Moving from one room to another reports the exit of the first before the entry of the second.
+- The current room is saved with the progress and shown in the F1 overlay.
+- The experience is completed once: when the visitor has entered every required room (`rooms_visited`) or when the interest form is submitted (`registration_submitted`). A visit that ends before that is an abandonment and the exit event carries the last room.
+- With one required room, entering it completes the experience. Whether that is the final rule is a product decision still to confirm.
+
 ## Screens
 
 The monitors and the TV of the venue room show what the backend decides. A `DisplayScreen` (`world/screens/`) is a reusable node: put it next to a screen mesh, give it the `screen_id` the backend knows it by and the name of the mesh, and it replaces the material of the mesh with the shared `screen.gdshader` (texture, `cover` or `contain` fit, a `power` parameter and light emission). The computers of the room carry their own `DisplayScreen`; the TV has one as a child.
