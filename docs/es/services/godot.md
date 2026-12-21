@@ -42,6 +42,7 @@ apps/godot/
 │   ├── campus/                       # campus_world.tscn, la escena principal
 │   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
 │   ├── fabrica/                      # fabrica_level.tscn y el modelo fabrica_cultura.glb
+│   ├── sede/                         # sede_level.tscn: la sala de la sede, sus objetos y PropField
 │   ├── environment/                  # Ciclo de día y clima sincronizados con Barranquilla, y la lluvia
 │   ├── partner_wall/                 # Muro de logos de aliados alimentado por GET /experience/partners
 │   ├── quality/                      # Perfiles de render, del más rico al más ligero
@@ -105,6 +106,15 @@ El flujo de arranque, los datos y los mensajes están documentados en [Arquitect
 | `ResumePrompt` | 90 | La elección a pantalla completa **Continuar** / **Empezar de nuevo** |
 
 Todo el texto que ve el visitante está en español.
+
+## Sala de la sede
+
+`world/sede/sede_level.tscn` es la sala de la sede: el salón de 19 × 12 m con su anexo, `models/software_factory.glb` con una malla `-colonly` que Godot convierte en colisión, y todos los objetos de la sala colocados como en la sala de créditos de AlegrIA-3D (192 piezas: escritorios, sillas, monitores, teclados, mouses, torres, un tablero, un ventilador, dos tótems, un cartel, una caneca y el televisor).
+
+- **Objetos.** Un GLB por objeto en `props/`, dibujado en Blender con las medidas reales de esa sala (los modelos son cerca de 1.35 veces un objeto real y los escritorios miden unos 3.5 m). Los generan los scripts de Blender, que no hacen parte del repositorio.
+- **`PropField`.** Dibuja muchas copias de un objeto con un `MultiMesh` por cada malla del objeto, así que las 192 piezas cuestan unas pocas docenas de draws y no unos 1500. Con `solid` activo agrega una caja de colisión por copia. Las sillas, teclados y mouses no son sólidos.
+- **El televisor.** Es una instancia normal porque reproducirá video: su pantalla es la malla `Riwi_Televisor_Screen`, un plano con UV 0–1, y el monitor tiene `Riwi_Monitor_Screen`. El video en sí pertenece a la historia de las pantallas (#32).
+- **Sin conectar todavía.** El nivel no está en `campus_world.tscn`: no hay puerta entre la calle y la sala y primero hay que decidir la entrada. `Spawn` marca el centro del salón.
 
 ## Muro de aliados
 
