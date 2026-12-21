@@ -47,7 +47,7 @@
 :   La espera creciente entre intentos de reconexión: 1 segundo, que se duplica hasta 15.
 
 **Local primero**
-:   El principio de que el progreso del visitante siempre se guarda en el navegador y el backend es una copia sincronizada.
+:   El principio de que el progreso del visitante siempre se guarda en el navegador y nunca necesita al backend.
 
 ## Ingeniería
 
