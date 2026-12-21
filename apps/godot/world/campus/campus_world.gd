@@ -2,7 +2,11 @@
 ## The rendering is lightened on devices that cannot take the full sky, glow and lens flare, see [RenderQuality].
 ## The day cycle and the weather follow Barranquilla, see [EnvironmentSync].
 ## The partner wall is provisionally placed in the streets until the campus building exists.
+## The venue room stands far from the streets and is reached only from the debug overlay for now.
 extends Node3D
+
+const _STREET: StringName = &"street"
+const _SEDE: StringName = &"sede"
 
 @onready var _sky: Sky3D = $Sky3D
 @onready var _sun: DirectionalLight3D = $Sky3D/SunLight
@@ -16,6 +20,10 @@ extends Node3D
 @onready var _page_bridge: PageBridge = $PageBridge
 @onready var _analytics: AnalyticsSession = $AnalyticsSession
 @onready var _partner_wall: PartnerWall = $PartnerWall
+@onready var _sede: SedeLevel = $SedeLevel
+
+var _street_position: Vector3
+var _street_yaw: float
 
 
 func _ready() -> void:
@@ -39,3 +47,14 @@ func _ready() -> void:
 	_page_bridge.announce_state("loading")
 	_page_bridge.announce_state(_session.phase)
 	_debug_overlay.bind_partners(_partner_wall)
+	_street_position = _visitor.global_position
+	_street_yaw = _visitor.rotation.y
+	_debug_overlay.set_teleports({_STREET: "Calle", _SEDE: "Sede"})
+	_debug_overlay.teleport_requested.connect(_on_teleport_requested)
+
+
+func _on_teleport_requested(destination: StringName) -> void:
+	if destination == _SEDE:
+		_visitor.place_at(_sede.spawn_position, 0.0, 0.0)
+	else:
+		_visitor.place_at(_street_position, _street_yaw, 0.0)

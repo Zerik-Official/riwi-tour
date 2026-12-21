@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://experience/bridge/layout_controller.gd" id="26_layout"]
 [ext_resource type="Script" path="res://experience/analytics/analytics_session.gd" id="27_analytics"]
 [ext_resource type="PackedScene" path="res://world/partner_wall/partner_wall.tscn" id="25_partner_wall"]
+[ext_resource type="PackedScene" path="res://world/sede/sede_level.tscn" id="28_sede"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -167,6 +168,9 @@ current_time = 10.537950000000205
 [node name="ExteriorLevel" parent="." unique_id=791468957 instance=ExtResource("12_exterior")]
 
 [node name="FabricaLevel" parent="." unique_id=1532866041 instance=ExtResource("13_fabrica")]
+
+[node name="SedeLevel" parent="." instance=ExtResource("28_sede")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 0)
 
 [node name="SunFlare" parent="." unique_id=1675290318 node_paths=PackedStringArray("sun") instance=ExtResource("14_sun_flare")]
 sun = NodePath("../Sky3D/SunLight")
