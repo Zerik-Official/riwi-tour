@@ -23,6 +23,7 @@ const _SEDE: StringName = &"sede"
 @onready var _partner_wall: PartnerWall = $PartnerWall
 @onready var _sede: SedeLevel = $SedeLevel
 @onready var _computer_focus: ComputerFocus = $ComputerFocus
+@onready var _interest_form: InterestForm = $InterestForm
 
 var _street_position: Vector3
 var _street_yaw: float
@@ -61,6 +62,7 @@ func _ready() -> void:
 			_analytics.report_computer_closed(computer.device_id, seconds_open)
 	)
 	_computer_focus.start()
+	_setup_interest_form()
 
 
 func _on_teleport_requested(destination: StringName) -> void:
@@ -68,3 +70,22 @@ func _on_teleport_requested(destination: StringName) -> void:
 		_visitor.place_at(_sede.spawn_position, 0.0, 0.0)
 	else:
 		_visitor.place_at(_street_position, _street_yaw, 0.0)
+
+
+func _setup_interest_form() -> void:
+	_interest_form.configure(BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url()))
+	_computer_focus.menu.registration_available = _interest_form.is_available
+	_computer_focus.registration_requested.connect(
+		func(computer: Computer) -> void:
+			_computer_focus.menu.close()
+			_interest_form.open(computer.device_id, _analytics.visitor_uuid)
+	)
+	_interest_form.closed.connect(
+		func() -> void:
+			if _computer_focus.state_name == UsingState.STATE_NAME:
+				_computer_focus.menu.open()
+	)
+	_interest_form.opened.connect(_analytics.report_interest_form_opened)
+	_interest_form.consent_accepted.connect(_analytics.report_consent_accepted)
+	_interest_form.submitted.connect(_analytics.report_interest_form_submitted)
+	_interest_form.failed.connect(_analytics.report_interest_form_failed)

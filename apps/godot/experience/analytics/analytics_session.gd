@@ -149,6 +149,26 @@ func report_computer_closed(device_id: String, seconds_open: int) -> void:
 	_context.emitter.emit("computer_closed", {"device_id": device_id, "seconds_open": seconds_open})
 
 
+## Reports that the interest form was opened at the computer [param source_ref].
+func report_interest_form_opened(source_ref: String) -> void:
+	_context.emitter.emit("interest_form_opened", {"source_ref": source_ref})
+
+
+## Reports that a registration of [param campus_interest] was stored from the computer [param source_ref].
+func report_interest_form_submitted(campus_interest: String, source_ref: String) -> void:
+	_context.emitter.emit("interest_form_submitted", {"campus_interest": campus_interest, "source_ref": source_ref})
+
+
+## Reports that a submission failed. [param error_codes] must not carry personal data.
+func report_interest_form_failed(error_codes: Array) -> void:
+	_context.emitter.emit("interest_form_failed", {"error_codes": error_codes})
+
+
+## Reports that the visitor accepted the terms of version [param terms_version].
+func report_consent_accepted(terms_version: String) -> void:
+	_context.emitter.emit("consent_accepted", {"terms_version": terms_version})
+
+
 ## Tells the analytics whether the experience is running ([code]active[/code]) or waiting for the visitor to choose.
 func set_experience_phase(phase: String) -> void:
 	_heartbeat.set_experience_active(phase == "active")

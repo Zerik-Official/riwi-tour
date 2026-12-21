@@ -133,6 +133,17 @@ Un `Computer` (`world/computer/computer.tscn`) es un monitor con un `device_id` 
 
 Siempre se puede salir, así que una conexión caída nunca deja al visitante atascado. El menú muestra la opción de registro solo cuando hay un formulario disponible.
 
+## Formulario de interés
+
+La opción "Registro" del menú del computador abre `InterestForm` (`ui/interest_form/`), que envía el registro a `POST /registrations`, el mismo contrato del formulario web, con `source: "experience"`, el id del computador como `source_ref` y el UUID del visitante como `visitor_uuid` (se omite si se rechazó la analítica). El origen sale de `RIWI_BACKEND_URL`; sin él la opción se oculta.
+
+- Lo que escribe el visitante vive en un `RegistrationDraft` en memoria y se borra al cerrar el formulario o tras un envío exitoso. Nunca se escribe en disco, en el overlay de depuración ni en la consola.
+- El formulario solo revisa lo barato (campos obligatorios y la forma del correo). Los errores `422` del backend se muestran junto a cada campo en español, y un código desconocido muestra un mensaje genérico.
+- `FormFlow` es un `StateMachine`: `editing`, `sending`, `failed` y `sent`. `Guardar` está deshabilitado hasta aceptar los términos y mientras hay una petición en vuelo. Los errores de red, `429` y `503` conservan los datos y ofrecen `Reintentar` (tras `retry_after` en un `429`).
+- `Esc` y `Cancelar` cierran el formulario en cualquier momento, abandonando una petición en vuelo.
+- Eventos: `interest_form_opened`, `interest_form_submitted`, `interest_form_failed` (códigos como `email:invalid_format` o `unavailable`, nunca datos personales) y `consent_accepted`.
+- El texto y la versión de los términos viven en `TermsNotice`. Son provisionales hasta que exista la definición de consentimiento (#15); reemplazarlos es el único cambio necesario.
+
 ## Muro de aliados
 
 `world/partner_wall/partner_wall.tscn` es una escena reutilizable: un tablero con un título y un **número fijo de espacios**, ocho en dos filas de cuatro, que son los hijos de su nodo `Slots`. Cada espacio muestra el logo de una empresa aliada de RIWI. El muro está colocado de forma provisional en `campus_world.tscn`, sobre la acera contra la cerca del lote de la sede y de cara a la calle, hasta que se modele el edificio de la sede. Mover o rotar ese nodo mueve todo el muro; no hay que cambiar código.
