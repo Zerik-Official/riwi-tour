@@ -51,7 +51,8 @@ sequenceDiagram
 - **Continuar.** El juego coloca al visitante en la posición, el giro y la inclinación de cámara guardados.
 - **Empezar de nuevo.** Se borra el progreso local, el visitante arranca en el punto de respawn y el nuevo inicio se guarda de inmediato.
 - **Otra versión.** Si el progreso guardado tiene una `experience_version` distinta a la del juego en ejecución, no se ofrece continuar: la posición guardada puede no existir en el nuevo nivel, así que el aviso solo ofrece empezar de nuevo.
-- El arranque no espera a ninguna red: la elección aparece de inmediato.
+- El arranque no espera a ninguna red. Solo espera a que la página diga si el visitante aceptó la analítica.
+- **Analítica rechazada.** No se lee ni se escribe nada en el almacenamiento del navegador: el visitante arranca en el punto de respawn y el progreso no se guarda. El progreso pertenece a la identidad del visitante, así que existe solo con el consentimiento.
 
 ## Notas
 
