@@ -162,4 +162,4 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-También la construye el workflow `docs` con `mkdocs build --strict` en cada pull request y push a `dev` y `main`, y la despliega en GitHub Pages en cada push a `main`, en <https://zerik-official.github.io/riwi-tour/docs/>.
+También la construye el workflow `docs` con `mkdocs build --strict` en cada pull request y push a `dev` y `main`, y la despliega en GitHub Pages en cada push a `main`, en <https://zerik-official.github.io/riwi-tour/docs/>, y a `dev`, en <https://zerik-official.github.io/riwi-tour/docs/dev/>.
