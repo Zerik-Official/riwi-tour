@@ -133,6 +133,17 @@ A `Computer` (`world/computer/computer.tscn`) is a monitor with a stable `device
 
 Leaving is always possible, so a lost connection never leaves the visitor stuck. The menu shows the registration option only when a form is available.
 
+## Interest form
+
+The "Registration" option of the computer menu opens `InterestForm` (`ui/interest_form/`), which sends the registration to `POST /registrations`, the same contract as the web form, with `source: "experience"`, the id of the computer as `source_ref` and the visitor UUID as `visitor_uuid` (left out when the analytics were declined). The origin comes from `RIWI_BACKEND_URL`; without it the option is hidden.
+
+- What the visitor types lives in a `RegistrationDraft` in memory and is erased when the form closes or after a successful submission. It is never written to disk, to the debug overlay or to the console.
+- The form only checks what is cheap (required fields and the shape of the email). The `422` field errors of the backend are shown next to each field in Spanish, and an unknown code shows a generic message.
+- `FormFlow` is a `StateMachine`: `editing`, `sending`, `failed` and `sent`. `Guardar` is disabled until the terms are accepted and while a request is in flight. Network errors, `429` and `503` keep the data and offer `Reintentar` (after `retry_after` for a `429`).
+- `Esc` and `Cancelar` close the form at any time, abandoning a request in flight.
+- Events: `interest_form_opened`, `interest_form_submitted`, `interest_form_failed` (codes such as `email:invalid_format` or `unavailable`, never personal data) and `consent_accepted`.
+- The text and the version of the terms live in `TermsNotice`. They are provisional until the consent definition (#15) exists; replacing them is the only change needed.
+
 ## Partner wall
 
 `world/partner_wall/partner_wall.tscn` is a reusable scene: a board with a title and a **fixed number of slots**, eight in two rows of four, which are the children of its `Slots` node. Each slot shows the logo of one partner company of RIWI. The wall is placed provisionally in `campus_world.tscn`, on the sidewalk against the fence of the campus lot and facing the street, until the campus building is modelled. Moving or rotating that node moves the whole wall; no code changes.
