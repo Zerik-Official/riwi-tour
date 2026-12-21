@@ -30,6 +30,7 @@ const _FALLBACK_VERSION: String = "0.0.0"
 @export_range(0.0, 1.0, 0.001, "suffix:rad") var rotation_tolerance: float = 0.01
 
 var _experience_version: String = _FALLBACK_VERSION
+var _context: SessionContext
 var _active_state: ActiveSessionState
 var _phase: String = "loading"
 
@@ -47,7 +48,7 @@ var last_saved_at: float:
 ## Room reported in the progress snapshots; empty while no room exists.
 var current_room: String:
 	get:
-		return VisitorProgress.NO_ROOM
+		return _context.current_room if _context != null else VisitorProgress.NO_ROOM
 
 
 func _ready() -> void:
@@ -55,7 +56,8 @@ func _ready() -> void:
 	var store: ProgressStore = ProgressStore.new(storage)
 	_experience_version = str(ProjectSettings.get_setting("application/config/version", _FALLBACK_VERSION))
 
-	var context: SessionContext = SessionContext.new(visitor, store, _experience_version)
+	_context = SessionContext.new(visitor, store, _experience_version)
+	var context: SessionContext = _context
 	_active_state = ActiveSessionState.new(context, capture_interval, distance_tolerance, rotation_tolerance)
 	_active_state.progress_captured.connect(progress_captured.emit)
 	var machine: StateMachine = StateMachine.new()
@@ -69,6 +71,12 @@ func _ready() -> void:
 	machine.add_state(choosing)
 	machine.add_state(_active_state)
 	machine.start(WaitingForConsentState.STATE_NAME)
+
+
+## Sets the room the visitor is in, which is saved with the progress. An empty string means no room.
+func set_current_room(room_id: String) -> void:
+	if _context != null:
+		_context.current_room = room_id
 
 
 func _on_state_changed(state_name: StringName) -> void:
