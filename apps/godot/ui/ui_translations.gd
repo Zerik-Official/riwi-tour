@@ -9,6 +9,11 @@ const _MESSAGES: Dictionary[String, Dictionary] = {
 		&"resume.outdated": "Tu recorrido guardado es de una versión anterior de la experiencia y ya no se puede continuar.",
 		&"resume.continue": "Continuar",
 		&"resume.restart": "Empezar de nuevo",
+		&"computer.use_key": "E · Usar el computador",
+		&"computer.use": "Usar el computador",
+		&"computer.title": "Computador",
+		&"computer.registration": "Registro",
+		&"computer.exit": "Salir",
 	},
 	"en": {
 		&"resume.title": "Welcome back",
@@ -16,6 +21,11 @@ const _MESSAGES: Dictionary[String, Dictionary] = {
 		&"resume.outdated": "Your saved tour is from an older version of the experience and can no longer be continued.",
 		&"resume.continue": "Continue",
 		&"resume.restart": "Start over",
+		&"computer.use_key": "E · Use the computer",
+		&"computer.use": "Use the computer",
+		&"computer.title": "Computer",
+		&"computer.registration": "Registration",
+		&"computer.exit": "Leave",
 	},
 }
 
