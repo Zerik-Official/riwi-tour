@@ -7,7 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://clpd1xur8bj73" path="res://world/sede/props/short_table.glb" id="5_short_table"]
 [ext_resource type="PackedScene" uid="uid://dtgp0540kxupi" path="res://world/sede/props/tv.glb" id="6_tv"]
 [ext_resource type="PackedScene" uid="uid://cbev5krpoiwxj" path="res://world/sede/props/whiteboard.glb" id="7_whiteboard"]
+[ext_resource type="Script" uid="uid://8t2bhfjebxsr" path="res://world/screens/display_screen.gd" id="8_c4rcu"]
 [ext_resource type="PackedScene" uid="uid://q4g4p8otfltc" path="res://world/sede/props/fan.glb" id="8_fan"]
+[ext_resource type="Texture2D" uid="uid://cdfnfu485su7x" path="res://world/screens/default_screen.png" id="9_o48by"]
 [ext_resource type="PackedScene" uid="uid://d3fr8ailok4qn" path="res://world/sede/props/remote.glb" id="9_remote"]
 [ext_resource type="PackedScene" uid="uid://cp0oqf4nahuw" path="res://world/sede/props/chair.glb" id="10_chair"]
 [ext_resource type="PackedScene" uid="uid://dxduhrpoau6ru" path="res://world/sede/props/riwi_totem.glb" id="11_riwi_totem"]
@@ -18,7 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://yp4xbcycey3o" path="res://world/sede/props/mouse.glb" id="16_mouse"]
 [ext_resource type="PackedScene" uid="uid://by454e100ctav" path="res://world/sede/props/tower_fan_led.glb" id="17_tower_fan_led"]
 [ext_resource type="PackedScene" uid="uid://bf0nffm61yrkg" path="res://world/sede/props/tower.glb" id="18_tower"]
-[ext_resource type="PackedScene" path="res://world/computer/computer.tscn" id="20_6yt1f"]
+[ext_resource type="PackedScene" uid="uid://bt7y4ntuja50s" path="res://world/computer/computer.tscn" id="20_6yt1f"]
 [ext_resource type="Script" uid="uid://6vjldj16p8lw" path="res://world/sede/sede_level.gd" id="99_level"]
 
 [node name="SedeLevel" type="Node3D" unique_id=482985146]
@@ -48,6 +50,12 @@ solid = true
 
 [node name="Tv" parent="Props" unique_id=1970993373 instance=ExtResource("6_tv")]
 transform = Transform3D(-0.88097, 0, 0.47317, 0, 1, 0, -0.47317, 0, -0.88097, -3.6537, 0, 4.9615)
+
+[node name="Screen" type="Node" parent="Props/Tv" unique_id=1958122566]
+script = ExtResource("8_c4rcu")
+screen_id = "sala-1/tv-01"
+mesh_name = "Riwi_TV_Screen"
+default_texture = ExtResource("9_o48by")
 
 [node name="Whiteboard" type="Node3D" parent="Props" unique_id=1655741739]
 script = ExtResource("2_field")
@@ -148,11 +156,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.05, -0.5)
 [node name="Computer01" parent="." unique_id=1699729100 instance=ExtResource("20_6yt1f")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8067, 1.019, -1.9247)
 device_id = "sala-1/pc-01"
+screen_id = "sala-1/monitor-01"
 
 [node name="Computer02" parent="." unique_id=1929650859 instance=ExtResource("20_6yt1f")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.8415, 1.019, -3.4315)
 device_id = "sala-1/pc-02"
+screen_id = "sala-1/monitor-02"
 
 [node name="Computer03" parent="." unique_id=1944775413 instance=ExtResource("20_6yt1f")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.7428, 1.019, -1.272)
 device_id = "sala-1/pc-03"
+screen_id = "sala-1/monitor-03"

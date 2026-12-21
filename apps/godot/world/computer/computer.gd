@@ -8,7 +8,6 @@ class_name Computer
 extends Node3D
 
 const GROUP: StringName = &"computers"
-const _SCREEN_NODE: String = "Riwi_Monitor_Screen"
 
 ## Emitted when the visitor enters or leaves the interaction area, or when the computer is switched on or off.
 signal availability_changed(computer: Computer)
@@ -19,6 +18,8 @@ signal availability_changed(computer: Computer)
 		device_id = value
 		if is_inside_tree():
 			update_configuration_warnings()
+## Id of the screen of this computer in the catalog, see [DisplayScreen].
+@export var screen_id: String = ""
 ## Whether the computer is on. The backend decides it, see [member DisplayScreen.is_on].
 @export var is_on: bool = true:
 	set(value):
@@ -30,10 +31,10 @@ signal availability_changed(computer: Computer)
 			availability_changed.emit(self)
 
 var _visitor_is_near: bool = false
-var _off_material: StandardMaterial3D = null
 
 @onready var _area: Area3D = $InteractionArea
 @onready var _focus_point: Marker3D = $FocusPoint
+@onready var _screen: DisplayScreen = $Screen
 
 ## Where the camera stands, looking at the screen, while the visitor uses the computer.
 var focus_transform: Transform3D:
@@ -51,6 +52,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		update_configuration_warnings()
 		return
+	_screen.screen_id = screen_id
 	if _count_with_id() > 1:
 		push_error("[Computer] the id '%s' is used by more than one computer" % device_id)
 	_area.body_entered.connect(_on_body_entered)
@@ -88,14 +90,5 @@ func _on_body_exited(body: Node3D) -> void:
 
 
 func _apply_power() -> void:
-	var screen: MeshInstance3D = find_child(_SCREEN_NODE, true, false) as MeshInstance3D
-	if screen == null:
-		return
-	if is_on:
-		screen.material_override = null
-		return
-	if _off_material == null:
-		_off_material = StandardMaterial3D.new()
-		_off_material.albedo_color = Color(0.02, 0.02, 0.025)
-		_off_material.roughness = 0.25
-	screen.material_override = _off_material
+	if _screen != null and _screen.get_script() != null and not Engine.is_editor_hint():
+		_screen.set_on(is_on)

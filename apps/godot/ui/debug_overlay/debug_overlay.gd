@@ -22,6 +22,7 @@ var _session: ExperienceSession
 var _environment: EnvironmentSync
 var _analytics: AnalyticsSession
 var _partner_wall: PartnerWall
+var _displays: DisplayDirector
 var _message_callback: JavaScriptObject
 var _destinations: Array[StringName] = []
 
@@ -87,6 +88,11 @@ func bind_partners(wall: PartnerWall) -> void:
 	_partner_wall = wall
 
 
+## Adds the revision of the catalog of screens and the state of its last refresh to the overlay.
+func bind_displays(director: DisplayDirector) -> void:
+	_displays = director
+
+
 func _on_page_message(arguments: Array) -> void:
 	var event: JavaScriptObject = arguments[0]
 	var origin: String = str(JavaScriptBridge.eval("window.location.origin", true))
@@ -128,7 +134,18 @@ func _refresh() -> void:
 	]
 	if _partner_wall != null:
 		lines.append_array(_partner_lines())
+	if _displays != null:
+		lines.append(_display_line())
 	_label.text = "\n".join(lines)
+
+
+func _display_line() -> String:
+	var directory: DisplayDirectory = _displays.directory
+	var revision: String = str(directory.revision) if directory.revision >= 0 else "por defecto"
+	var state: String = str(DisplayDirectory.RefreshState.find_key(directory.state)).to_lower()
+	if not directory.last_detail.is_empty():
+		state += " (%s)" % directory.last_detail
+	return "Pantallas: revisión %s · %d en la escena · %s" % [revision, _displays.screen_count, state]
 
 
 func _partner_lines() -> Array[String]:
