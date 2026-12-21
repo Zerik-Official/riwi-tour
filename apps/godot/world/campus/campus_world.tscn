@@ -19,6 +19,9 @@
 [ext_resource type="Script" uid="uid://lrkvlde7i2ef" path="res://experience/experience_session.gd" id="21_mt3bo"]
 [ext_resource type="PackedScene" uid="uid://qovd84px6pce" path="res://ui/debug_overlay/debug_overlay.tscn" id="22_3oe1v"]
 [ext_resource type="PackedScene" uid="uid://c2y7gihvhgfg8" path="res://ui/resume_prompt/resume_prompt.tscn" id="23_rp8k2"]
+[ext_resource type="Script" path="res://experience/bridge/page_bridge.gd" id="25_page_bridge"]
+[ext_resource type="Script" path="res://experience/bridge/layout_controller.gd" id="26_layout"]
+[ext_resource type="Script" path="res://experience/analytics/analytics_session.gd" id="27_analytics"]
 [ext_resource type="PackedScene" path="res://world/partner_wall/partner_wall.tscn" id="25_partner_wall"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
@@ -182,3 +185,14 @@ visitor = NodePath("../Visitor")
 resume_prompt = NodePath("../ResumePrompt")
 
 [node name="DebugOverlay" parent="." unique_id=1148152916 instance=ExtResource("22_3oe1v")]
+
+[node name="PageBridge" type="Node" parent="." unique_id=1920486101]
+script = ExtResource("25_page_bridge")
+
+[node name="LayoutController" type="Node" parent="." unique_id=1920486102 node_paths=PackedStringArray("bridge")]
+script = ExtResource("26_layout")
+bridge = NodePath("../PageBridge")
+
+[node name="AnalyticsSession" type="Node" parent="." unique_id=1920486103 node_paths=PackedStringArray("bridge")]
+script = ExtResource("27_analytics")
+bridge = NodePath("../PageBridge")

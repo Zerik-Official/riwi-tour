@@ -17,10 +17,13 @@ apps/godot/
 │   ├── visitor_look.gd               # Mirada con ratón y táctil
 │   └── visitor_movement_settings.*   # Recurso ajustable
 ├── experience/                       # Identidad, progreso y backend
-│   ├── experience_session.gd         # Orquesta la sesión y el flujo de arranque
+│   ├── analytics/                    # AnalyticsSession: consentimiento, UUID, id de sesión y conexión al backend
+│   ├── bridge/                       # PageBridge, PageMessage y LayoutController: hablan con la página web
+│   ├── experience_session.gd         # Orquesta el progreso y el flujo de arranque
+│   ├── uuid_v4.gd                    # Genera y valida UUID v4
 │   ├── session_context.gd            # Datos compartidos por los estados de arranque
 │   ├── states/                       # choosing y active
-│   ├── visitor_identity.gd           # UUID v4
+│   ├── visitor_identity.gd           # UUID del visitante guardado en el navegador
 │   ├── visitor_progress.gd           # Instantánea inmutable del progreso
 │   ├── progress_store.gd             # Guarda el progreso
 │   ├── browser_storage.gd            # localStorage en Web, un archivo en el resto
@@ -33,7 +36,8 @@ apps/godot/
 ├── ui/
 │   ├── touch_controls/               # Joystick, área de mirada y botón de salto
 │   ├── debug_overlay/                # Overlay de F1
-│   └── resume_prompt/                # Continuar o empezar de nuevo
+│   ├── resume_prompt/                # Continuar o empezar de nuevo
+│   └── ui_translations.gd            # Textos en español e inglés
 ├── world/
 │   ├── campus/                       # campus_world.tscn, la escena principal
 │   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
@@ -44,7 +48,7 @@ apps/godot/
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
 ```
 
-La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, las calles, la Fábrica, el `SunFlare`, el `PartnerWall`, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ExperienceSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
+La escena principal, `world/campus/campus_world.tscn`, contiene el cielo, las calles, la Fábrica, el `SunFlare`, el `PartnerWall`, el `Visitor`, los `TouchControls`, el `ResumePrompt`, el `ExperienceSession`, el `PageBridge`, el `LayoutController`, el `AnalyticsSession` y el `DebugOverlay`. Su script solo los conecta entre sí.
 
 ## Visitante
 
@@ -81,7 +85,9 @@ En la web el motor calcula el arrastre de un dedo contra la posición anterior d
 
 ## Capa de experiencia
 
-`ExperienceSession` es el punto de entrada de todo lo relacionado con el visitante. Expone el UUID del visitante, la hora del último guardado y la sala actual, y emite `progress_captured`. Exporta `capture_interval` y las dos tolerancias de cambio, que son los valores descritos en [Sincronización del progreso](../progress-sync.md).
+`ExperienceSession` es el punto de entrada de todo lo relacionado con el visitante. Expone la fase del arranque, la hora del último guardado y la sala actual, y emite `progress_captured` y `phase_changed`. Exporta `capture_interval` y las dos tolerancias de cambio, que son los valores descritos en [Sincronización del progreso](../progress-sync.md).
+
+`AnalyticsSession` es dueña del UUID del visitante, del id de sesión y de la conexión al backend, y los crea solo después de que la página informa el consentimiento de analítica. La página y el juego hablan por el [Puente con la página](../page-bridge.md).
 
 El flujo de arranque, los datos y los mensajes están documentados en [Arquitectura](../architecture.md#flujo-de-arranque) y [Sincronización del progreso](../progress-sync.md).
 
