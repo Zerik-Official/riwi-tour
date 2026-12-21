@@ -42,6 +42,7 @@ apps/godot/
 │   ├── campus/                       # campus_world.tscn, the main scene
 │   ├── exterior/                     # exterior_level.tscn and the riwi_exterior.glb model
 │   ├── fabrica/                      # fabrica_level.tscn and the fabrica_cultura.glb model
+│   ├── computer/                     # Computer scene, ComputerFocus and its states, prompt and menu
 │   ├── sede/                         # sede_level.tscn: the venue room, its props and PropField
 │   ├── environment/                  # Day cycle and weather synced with Barranquilla, and the rain
 │   ├── partner_wall/                 # Wall of partner logos fed by GET /experience/partners
@@ -79,6 +80,7 @@ The movement is tuned in `visitor_movement_settings.tres`, a `VisitorMovementSet
 | `move_forward`, `move_back`, `move_left`, `move_right` | `W` `S` `A` `D`, the arrow keys, and the left stick |
 | `jump` | `Space` and the south button of a gamepad |
 | `toggle_debug` | `F1` |
+| `interact` | `E`, or the prompt button on a touchscreen |
 | `ui_cancel` | `Esc` releases the mouse cursor |
 
 On desktop, a click on the game captures the mouse for looking around. On a touchscreen the mouse is never captured and the `TouchControls` layer appears: a virtual joystick on the left half, a look area on the right half and a jump button in the corner, sized from the shortest side of the screen so they adapt to phones and tablets.
@@ -115,6 +117,21 @@ All the text shown to the visitor is in Spanish.
 - **`PropField`.** Draws many copies of one prop with one `MultiMesh` per mesh of the prop, so the 192 pieces cost a few dozen draws instead of about 1500. With `solid` on it adds a box collider per copy. The chairs, keyboards and mice are not solid.
 - **The TV.** It is a normal instance because it will play video: its screen is the mesh `Riwi_TV_Screen`, a plane with UV 0–1, and the monitor model has `Riwi_Monitor_Screen`, but the 33 monitors are drawn by a `PropField`, so their screens cannot be addressed one by one yet. The video itself belongs to the screens story (#32).
 - **Reached from the debug overlay.** `campus_world.tscn` holds the room 400 m east of the streets, and the overlay lists two buttons below its text, `F2 · Calle` and `F3 · Sede`, that teleport the visitor (the F keys work while the overlay is open). There is no door between the street and the room yet: the entrance has to be decided first. `Spawn` marks the middle of the hall. The rain also falls inside the room, as in the Fábrica.
+
+## Computers
+
+A `Computer` (`world/computer/computer.tscn`) is a monitor with a stable `device_id`, an `InteractionArea` and a `FocusPoint` where the camera stands in front of the screen. It can be placed in any room: two computers with the same id, or none, show a configuration warning in the editor and an error when the game starts. `is_on` is set by the backend (#32); a computer that is off shows a dark screen and offers no prompt. The venue room has three, `sala-1/pc-01` to `pc-03`.
+
+`ComputerFocus` runs the use of a computer as a `StateMachine`:
+
+| State | What happens |
+| --- | --- |
+| `roaming` | The visitor walks. Near a computer that is on, `InteractionPrompt` appears (`E · Usar el computador` on desktop, a touch button on mobile) and `interact` starts the use. |
+| `entering` | The visitor is frozen (`Visitor.controls_enabled`), the touch controls are hidden, the cursor is released and the camera glides to the screen. `computer_opened` is reported. |
+| `using` | `ComputerMenu` is open. `Esc` or the exit option leaves. |
+| `leaving` | The camera glides back, the visitor gets the controls and the cursor mode back and `computer_closed` is reported with `seconds_open`. |
+
+Leaving is always possible, so a lost connection never leaves the visitor stuck. The menu shows the registration option only when a form is available.
 
 ## Partner wall
 
