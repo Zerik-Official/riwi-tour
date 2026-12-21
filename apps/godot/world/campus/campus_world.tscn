@@ -30,6 +30,10 @@
 [ext_resource type="PackedScene" path="res://world/computer/interaction_prompt.tscn" id="30_prompt"]
 [ext_resource type="PackedScene" path="res://world/computer/computer_menu.tscn" id="31_menu"]
 [ext_resource type="PackedScene" path="res://ui/interest_form/interest_form.tscn" id="32_form"]
+[ext_resource type="Script" path="res://world/screens/display_director.gd" id="33_director"]
+[ext_resource type="Script" path="res://world/screens/display_directory.gd" id="34_directory"]
+[ext_resource type="Script" path="res://experience/remote_texture_loader.gd" id="35_textures"]
+[ext_resource type="Script" path="res://world/screens/screen_video_loader.gd" id="36_videos"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -213,6 +217,23 @@ prompt = NodePath("../InteractionPrompt")
 menu = NodePath("../ComputerMenu")
 
 [node name="InterestForm" parent="." instance=ExtResource("32_form")]
+
+[node name="DisplayDirector" type="Node" parent="." node_paths=PackedStringArray("directory", "textures", "videos")]
+script = ExtResource("33_director")
+directory = NodePath("Directory")
+textures = NodePath("Textures")
+videos = NodePath("Videos")
+
+[node name="Directory" type="Node" parent="DisplayDirector"]
+script = ExtResource("34_directory")
+
+[node name="Textures" type="Node" parent="DisplayDirector"]
+script = ExtResource("35_textures")
+cache_directory = "user://screen_textures"
+max_download_bytes = 2097152
+
+[node name="Videos" type="Node" parent="DisplayDirector"]
+script = ExtResource("36_videos")
 
 [node name="DebugOverlay" parent="." unique_id=1148152916 instance=ExtResource("22_3oe1v")]
 

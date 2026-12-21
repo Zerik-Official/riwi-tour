@@ -24,6 +24,7 @@ const _SEDE: StringName = &"sede"
 @onready var _sede: SedeLevel = $SedeLevel
 @onready var _computer_focus: ComputerFocus = $ComputerFocus
 @onready var _interest_form: InterestForm = $InterestForm
+@onready var _display_director: DisplayDirector = $DisplayDirector
 
 var _street_position: Vector3
 var _street_yaw: float
@@ -63,6 +64,8 @@ func _ready() -> void:
 	)
 	_computer_focus.start()
 	_setup_interest_form()
+	_debug_overlay.bind_displays(_display_director)
+	_display_director.start(BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url()))
 
 
 func _on_teleport_requested(destination: StringName) -> void:
