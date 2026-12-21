@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://bt7y4ntuja50s"]
+
+[ext_resource type="Script" uid="uid://c26kn4g2jwk75" path="res://world/computer/computer.gd" id="1_computer"]
+[ext_resource type="PackedScene" uid="uid://cj251pl14mvxh" path="res://world/sede/props/monitor.glb" id="2_monitor"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_area"]
+radius = 1.4
+
+[node name="Computer" type="Node3D" unique_id=1067586709]
+script = ExtResource("1_computer")
+
+[node name="Monitor" parent="." unique_id=1865639756 instance=ExtResource("2_monitor")]
+
+[node name="InteractionArea" type="Area3D" parent="." unique_id=1434355131]
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=394891965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 1)
+shape = SubResource("SphereShape3D_area")
+
+[node name="FocusPoint" type="Marker3D" parent="." unique_id=1244984555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.385, 0.62)
