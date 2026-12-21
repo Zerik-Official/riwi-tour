@@ -1,4 +1,4 @@
-## Orchestrates the visitor session: identity, local persistence and the startup flow.
+## Orchestrates the visitor progress: local persistence and the startup flow.
 ##
 ## The flow runs as a [StateMachine]: let the visitor resume or restart the progress saved in this browser,
 ## then track the visitor. The progress lives only in the browser storage and never leaves it.
@@ -7,6 +7,8 @@ extends Node
 
 ## Emitted after a new snapshot of the visitor has been stored locally.
 signal progress_captured(progress: VisitorProgress)
+## Emitted when the experience reaches [code]choose[/code], where the visitor decides to resume, or [code]active[/code].
+signal phase_changed(phase: String)
 
 const _FALLBACK_VERSION: String = "0.0.0"
 
@@ -21,14 +23,14 @@ const _FALLBACK_VERSION: String = "0.0.0"
 ## Minimum yaw or camera pitch change in radians for a turn to be saved.
 @export_range(0.0, 1.0, 0.001, "suffix:rad") var rotation_tolerance: float = 0.01
 
-var _identity: VisitorIdentity
 var _experience_version: String = _FALLBACK_VERSION
 var _active_state: ActiveSessionState
+var _phase: String = "loading"
 
-## UUID of the current visitor.
-var visitor_uuid: String:
+## Where the startup is: [code]loading[/code], [code]choose[/code] while the visitor decides, or [code]active[/code].
+var phase: String:
 	get:
-		return _identity.uuid
+		return _phase
 
 ## Unix time of the last local save, or zero when nothing was saved yet.
 var last_saved_at: float:
@@ -44,11 +46,7 @@ var current_room: String:
 func _ready() -> void:
 	var storage: BrowserStorage = BrowserStorage.new()
 	var store: ProgressStore = ProgressStore.new(storage)
-	_identity = VisitorIdentity.load_or_create(storage)
-	if _identity.is_new:
-		store.clear()
 	_experience_version = str(ProjectSettings.get_setting("application/config/version", _FALLBACK_VERSION))
-	print("[Experience] visitor uuid=%s (%s)" % [_identity.uuid, "new" if _identity.is_new else "returning"])
 
 	var context: SessionContext = SessionContext.new(visitor, store, _experience_version, store.load_progress())
 	_active_state = ActiveSessionState.new(context, capture_interval, distance_tolerance, rotation_tolerance)
@@ -56,6 +54,12 @@ func _ready() -> void:
 	var machine: StateMachine = StateMachine.new()
 	machine.name = "StartupFlow"
 	add_child(machine)
+	machine.state_changed.connect(_on_state_changed)
 	machine.add_state(ChoosingProgressState.new(context, resume_prompt))
 	machine.add_state(_active_state)
 	machine.start(ChoosingProgressState.STATE_NAME)
+
+
+func _on_state_changed(state_name: StringName) -> void:
+	_phase = "choose" if state_name == ChoosingProgressState.STATE_NAME else "active"
+	phase_changed.emit(_phase)
