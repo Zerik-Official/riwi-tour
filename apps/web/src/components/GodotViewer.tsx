@@ -4,6 +4,7 @@ import QualitySelector from './QualitySelector';
 import RiwiLogo from './RiwiLogo';
 import { OFFICIAL, UI } from '../data/riwiContent';
 import { type GraphicsQuality, useGraphicsQuality } from '../hooks/useGraphicsQuality';
+import { useExperienceBridge } from '../hooks/useExperienceBridge';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { buildGodotUrl, trackEvent } from '../services/api';
 import type { Locale, UtmParams } from '../types/analytics';
@@ -87,6 +88,12 @@ export default function GodotViewer({
   const settingsOpenRef = useRef(settingsOpen);
   const t = UI[locale];
   const src = useMemo(() => buildGodotUrl(utm), [utm]);
+  useExperienceBridge(iframeRef, {
+    analytics: true,
+    layout: expanded ? 'expanded' : 'collapsed',
+    locale,
+    onCollapseRequested: onCollapse,
+  });
 
   useEffect(() => {
     onCollapseRef.current = onCollapse;

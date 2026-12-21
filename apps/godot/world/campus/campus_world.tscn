@@ -19,9 +19,12 @@
 [ext_resource type="Script" uid="uid://lrkvlde7i2ef" path="res://experience/experience_session.gd" id="21_mt3bo"]
 [ext_resource type="PackedScene" uid="uid://qovd84px6pce" path="res://ui/debug_overlay/debug_overlay.tscn" id="22_3oe1v"]
 [ext_resource type="PackedScene" uid="uid://c2y7gihvhgfg8" path="res://ui/resume_prompt/resume_prompt.tscn" id="23_rp8k2"]
-[ext_resource type="PackedScene" uid="uid://cc0mdi84o6qwy" path="res://ui/connection_indicator/connection_indicator.tscn" id="24_ci5m7"]
 [ext_resource type="Script" path="res://world/environment/environment_sync.gd" id="25_env_sync"]
 [ext_resource type="Script" path="res://world/environment/rain_effect.gd" id="26_rain"]
+[ext_resource type="Script" path="res://experience/bridge/page_bridge.gd" id="25_page_bridge"]
+[ext_resource type="Script" path="res://experience/bridge/layout_controller.gd" id="26_layout"]
+[ext_resource type="Script" path="res://experience/analytics/analytics_session.gd" id="27_analytics"]
+[ext_resource type="PackedScene" path="res://world/partner_wall/partner_wall.tscn" id="25_partner_wall"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -168,14 +171,15 @@ current_time = 10.537950000000205
 [node name="SunFlare" parent="." unique_id=1675290318 node_paths=PackedStringArray("sun") instance=ExtResource("14_sun_flare")]
 sun = NodePath("../Sky3D/SunLight")
 
+[node name="PartnerWall" parent="." instance=ExtResource("25_partner_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, 27)
+
 [node name="Visitor" parent="." unique_id=1896449229 instance=ExtResource("19_06i42")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
 
 [node name="TouchControls" parent="." unique_id=711961466 instance=ExtResource("20_r02hc")]
 
 [node name="ResumePrompt" parent="." unique_id=1503391822 instance=ExtResource("23_rp8k2")]
-
-[node name="ConnectionIndicator" parent="." unique_id=1703352419 instance=ExtResource("24_ci5m7")]
 
 [node name="ExperienceSession" type="Node" parent="." unique_id=1874169286 node_paths=PackedStringArray("visitor", "resume_prompt")]
 script = ExtResource("21_mt3bo")
@@ -189,3 +193,14 @@ script = ExtResource("25_env_sync")
 script = ExtResource("26_rain")
 
 [node name="DebugOverlay" parent="." unique_id=1148152916 instance=ExtResource("22_3oe1v")]
+
+[node name="PageBridge" type="Node" parent="." unique_id=1920486101]
+script = ExtResource("25_page_bridge")
+
+[node name="LayoutController" type="Node" parent="." unique_id=1920486102 node_paths=PackedStringArray("bridge")]
+script = ExtResource("26_layout")
+bridge = NodePath("../PageBridge")
+
+[node name="AnalyticsSession" type="Node" parent="." unique_id=1920486103 node_paths=PackedStringArray("bridge")]
+script = ExtResource("27_analytics")
+bridge = NodePath("../PageBridge")

@@ -44,13 +44,7 @@ theme_override_font_sizes/font_size = 26
 text = "Bienvenido de nuevo"
 horizontal_alignment = 1
 
-[node name="LoadingLabel" type="Label" parent="Root/Center/Panel/Margin/Content" unique_id=1241189530]
-layout_mode = 2
-text = "Cargando tu recorrido…"
-horizontal_alignment = 1
-
 [node name="ChoiceBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/Content" unique_id=1166867248]
-visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 
