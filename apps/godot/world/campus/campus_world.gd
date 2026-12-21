@@ -26,6 +26,12 @@ func _ready() -> void:
 	_touch_controls.look_dragged.connect(_visitor.apply_touch_look)
 	_debug_overlay.bind(_visitor, _session, _environment_sync)
 	_debug_overlay.bind_analytics(_analytics)
+	_analytics.set_room_provider(func() -> String: return _session.current_room)
+	_session.phase_changed.connect(_analytics.set_experience_phase)
+	_analytics.set_experience_phase(_session.phase)
+	_page_bridge.layout_changed.connect(
+		func(layout: PageBridge.Layout) -> void: _analytics.set_collapsed(layout == PageBridge.Layout.COLLAPSED)
+	)
 	_session.resumed.connect(_analytics.report_resumed)
 	_session.restarted.connect(_analytics.report_restarted)
 	_page_bridge.locale_changed.connect(UiTranslations.set_locale)

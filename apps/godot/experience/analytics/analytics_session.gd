@@ -11,6 +11,8 @@ const _FALLBACK_VERSION: String = "0.0.0"
 @export var bridge: PageBridge
 
 var _context: AnalyticsContext
+var _heartbeat: HeartbeatSender
+var _exit_reporter: ExitReporter
 var _machine: StateMachine
 
 ## UUID of the visitor, empty while the analytics consent is not granted.
@@ -27,6 +29,26 @@ var session_id: String:
 var state_name: StringName:
 	get:
 		return _machine.current_state_name
+
+## Seconds of play counted in this visit.
+var active_seconds: float:
+	get:
+		return _heartbeat.total_active_seconds
+
+## Seconds since the visit started.
+var wall_seconds: float:
+	get:
+		return _heartbeat.wall_seconds
+
+## State of the visitor: [code]active[/code], [code]idle[/code] or [code]hidden[/code].
+var visitor_state: String:
+	get:
+		return _heartbeat.state_name
+
+## Heartbeats waiting for a connection.
+var queued_heartbeats: int:
+	get:
+		return _heartbeat.queued_count
 
 ## Events waiting for the backend.
 var queue_size: int:
@@ -63,9 +85,18 @@ func _ready() -> void:
 	emitter.name = "AnalyticsEmitter"
 	add_child(emitter)
 	var storage: BrowserStorage = BrowserStorage.new()
-	emitter.setup(connection, storage, ServerClock.new())
+	var clock: ServerClock = ServerClock.new()
+	emitter.setup(connection, storage, clock)
+	_heartbeat = HeartbeatSender.new()
+	_heartbeat.name = "HeartbeatSender"
+	add_child(_heartbeat)
+	_heartbeat.setup(connection, clock)
+	_exit_reporter = ExitReporter.new()
+	_exit_reporter.name = "ExitReporter"
+	add_child(_exit_reporter)
+	_exit_reporter.setup(emitter, connection, _heartbeat)
 	var version: String = str(ProjectSettings.get_setting("application/config/version", _FALLBACK_VERSION))
-	_context = AnalyticsContext.new(bridge, connection, emitter, storage, version)
+	_context = AnalyticsContext.new(bridge, connection, emitter, _heartbeat, _exit_reporter, storage, version)
 	_machine = StateMachine.new()
 	_machine.name = "ConsentFlow"
 	add_child(_machine)
@@ -86,3 +117,23 @@ func report_resumed(progress: VisitorProgress) -> void:
 ## Reports that the visitor chose to start again and discard the saved progress.
 func report_restarted() -> void:
 	_context.emitter.emit("experience_restarted", {"had_progress": true})
+
+
+## Tells the analytics whether the experience is running ([code]active[/code]) or waiting for the visitor to choose.
+func set_experience_phase(phase: String) -> void:
+	_heartbeat.set_experience_active(phase == "active")
+
+
+## Tells the analytics whether the page collapsed the experience.
+func set_collapsed(is_collapsed: bool) -> void:
+	_heartbeat.set_collapsed(is_collapsed)
+
+
+## Reports that the visit ended, with [param reason]. Only the first report has an effect.
+func report_exit(reason: String) -> void:
+	_exit_reporter.report_exit(reason)
+
+
+## Sets the function that returns the [code]room_id[/code] the visitor is in, used when the visit ends.
+func set_room_provider(provider: Callable) -> void:
+	_exit_reporter.room_provider = provider

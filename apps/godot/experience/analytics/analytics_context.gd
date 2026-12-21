@@ -9,6 +9,10 @@ var bridge: PageBridge
 var connection: BackendConnection
 ## Collects the events and delivers them to the backend.
 var emitter: AnalyticsEmitter
+## Measures the play time and sends the heartbeats.
+var heartbeat: HeartbeatSender
+## Reports the end of the visit.
+var exit_reporter: ExitReporter
 ## Browser storage that holds the visitor identity.
 var storage: BrowserStorage
 ## Version of the running experience.
@@ -23,11 +27,15 @@ func _init(
 	bridge_value: PageBridge,
 	connection_value: BackendConnection,
 	emitter_value: AnalyticsEmitter,
+	heartbeat_value: HeartbeatSender,
+	exit_reporter_value: ExitReporter,
 	storage_value: BrowserStorage,
 	version_value: String
 ) -> void:
 	bridge = bridge_value
 	connection = connection_value
 	emitter = emitter_value
+	heartbeat = heartbeat_value
+	exit_reporter = exit_reporter_value
 	storage = storage_value
 	experience_version = version_value

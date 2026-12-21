@@ -25,6 +25,10 @@ func enter() -> void:
 		_context.identity.uuid, "new" if _context.identity.is_new else "returning", _context.session_id
 	])
 	_context.emitter.start(not _backend_url.is_empty())
+	_context.heartbeat.begin(Time.get_ticks_msec() / 1000.0)
+	_context.exit_reporter.begin(
+		_context.identity.uuid, _context.session_id, _context.experience_version, _backend_url
+	)
 	_context.emitter.emit("experience_started", {
 		"is_new_visitor": _context.identity.is_new,
 		"load_ms": Time.get_ticks_msec(),
