@@ -144,6 +144,17 @@ The "Registration" option of the computer menu opens `InterestForm` (`ui/interes
 - Events: `interest_form_opened`, `interest_form_submitted`, `interest_form_failed` (codes such as `email:invalid_format` or `unavailable`, never personal data) and `consent_accepted`.
 - The text and the version of the terms live in `TermsNotice`. They are provisional until the consent definition (#15) exists; replacing them is the only change needed.
 
+## Screens
+
+The monitors and the TV of the venue room show what the backend decides. A `DisplayScreen` (`world/screens/`) is a reusable node: put it next to a screen mesh, give it the `screen_id` the backend knows it by and the name of the mesh, and it replaces the material of the mesh with the shared `screen.gdshader` (texture, `cover` or `contain` fit, a `power` parameter and light emission). The computers of the room carry their own `DisplayScreen`; the TV has one as a child.
+
+- `DisplayDirectory` requests `GET /experience/displays` at start and every minute with `If-None-Match`, keeps the last catalog when an attempt fails and logs one warning per failed attempt.
+- `DisplayDirector` applies the catalog: `effective_power` fades each screen on or off, `Computer.is_on` follows the power of its computer (a computer that is off shows a dark screen and offers no prompt), and a screen with `content: null` shows the default picture shipped in the build. The scene never waits for the backend.
+- Images go through `RemoteTextureLoader` (hash check, size limits, cache in `user://screen_textures` keyed by `sha256`). Videos are Ogg Theora files fetched by `ScreenVideoLoader` into `user://screen_videos` and played by a `VideoStreamPlayer` inside a `SubViewport`, only while the visitor is within `video_range` meters and with at most two videos playing at once; far away the screen shows the default picture again.
+- A download that fails, is corrupt, is too heavy or does not hash to the declared value is discarded and the previous content stays. A screen or computer id that the catalog does not know is reported once and keeps the default.
+- The F1 overlay shows the revision of the catalog, the number of screens in the scene and the state of the last refresh.
+- The `displays_updated` message of the WebSocket is not used yet: a change reaches the experience within the refresh interval.
+
 ## Partner wall
 
 `world/partner_wall/partner_wall.tscn` is a reusable scene: a board with a title and a **fixed number of slots**, eight in two rows of four, which are the children of its `Slots` node. Each slot shows the logo of one partner company of RIWI. The wall is placed provisionally in `campus_world.tscn`, on the sidewalk against the fence of the campus lot and facing the street, until the campus building is modelled. Moving or rotating that node moves the whole wall; no code changes.

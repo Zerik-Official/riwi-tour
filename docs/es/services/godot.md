@@ -144,6 +144,17 @@ La opción "Registro" del menú del computador abre `InterestForm` (`ui/interest
 - Eventos: `interest_form_opened`, `interest_form_submitted`, `interest_form_failed` (códigos como `email:invalid_format` o `unavailable`, nunca datos personales) y `consent_accepted`.
 - El texto y la versión de los términos viven en `TermsNotice`. Son provisionales hasta que exista la definición de consentimiento (#15); reemplazarlos es el único cambio necesario.
 
+## Pantallas
+
+Los monitores y el TV de la sala de la sede muestran lo que decide el backend. Un `DisplayScreen` (`world/screens/`) es un nodo reutilizable: se pone junto a la malla de una pantalla, se le da el `screen_id` con el que la conoce el backend y el nombre de la malla, y reemplaza el material de la malla por el `screen.gdshader` compartido (textura, ajuste `cover` o `contain`, un parámetro `power` y emisión de luz). Los computadores de la sala llevan su propio `DisplayScreen`; el TV tiene uno como hijo.
+
+- `DisplayDirectory` pide `GET /experience/displays` al iniciar y cada minuto con `If-None-Match`, conserva el último catálogo cuando un intento falla y registra una advertencia por intento fallido.
+- `DisplayDirector` aplica el catálogo: `effective_power` enciende o apaga cada pantalla con un fundido, `Computer.is_on` sigue el estado de su computador (un computador apagado muestra la pantalla oscura y no ofrece el aviso), y una pantalla con `content: null` muestra la imagen por defecto incluida en el build. La escena nunca espera al backend.
+- Las imágenes pasan por `RemoteTextureLoader` (verificación de hash, límites de tamaño, caché en `user://screen_textures` por `sha256`). Los videos son archivos Ogg Theora que baja `ScreenVideoLoader` a `user://screen_videos` y reproduce un `VideoStreamPlayer` dentro de un `SubViewport`, solo mientras el visitante está a menos de `video_range` metros y con máximo dos videos a la vez; lejos, la pantalla vuelve a mostrar la imagen por defecto.
+- Una descarga que falla, está corrupta, pesa de más o no tiene el hash declarado se descarta y se conserva el contenido anterior. Un id de pantalla o de computador que el catálogo no conoce se reporta una vez y se queda con lo predeterminado.
+- El overlay F1 muestra la revisión del catálogo, el número de pantallas de la escena y el estado del último refresco.
+- El mensaje `displays_updated` del WebSocket aún no se usa: un cambio llega a la experiencia dentro del intervalo de refresco.
+
 ## Muro de aliados
 
 `world/partner_wall/partner_wall.tscn` es una escena reutilizable: un tablero con un título y un **número fijo de espacios**, ocho en dos filas de cuatro, que son los hijos de su nodo `Slots`. Cada espacio muestra el logo de una empresa aliada de RIWI. El muro está colocado de forma provisional en `campus_world.tscn`, sobre la acera contra la cerca del lote de la sede y de cara a la calle, hasta que se modele el edificio de la sede. Mover o rotar ese nodo mueve todo el muro; no hay que cambiar código.
