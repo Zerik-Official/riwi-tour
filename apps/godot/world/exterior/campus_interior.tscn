@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/exterior/models/riwi_campus_interior.gltf" id="1_model"]
+
+[node name="CampusInterior" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="WestLight1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.95, 32.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="WestLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 4.95, 32)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="WestLight3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 4.95, 38.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="WestLight4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.95, 26.1)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="WestLight5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 4.95, 18.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="WestLight6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 4.95, 14)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="WestLight7" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 4.95, 26)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="WestLight8" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 4.95, 34.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="HallLight1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 4.95, 16.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="HallLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 4.95, 16.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="HallLight3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 4.95, 16.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="HallLight4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 4.95, 16.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="EastLight1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 4.95, 19.1)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="EastLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 4.95, 14.3)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="EastLight3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.2, 4.95, 14.1)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="EastLight4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 4.95, 16.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="EastLight5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.7, 4.95, 17.5)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.2
+omni_range = 8.0
