@@ -151,8 +151,11 @@ wind_direction = 2.35619451204804
 [node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=2114622944]
 transform = Transform3D(0.89106286, -0.32908165, 0.31258956, 0, 0.68870544, 0.7250413, -0.4538799, -0.64605737, 0.6136798, 0.31258956, 0.7250413, 0.6136798)
 shadow_enabled = true
+shadow_normal_bias = 3.0
 directional_shadow_mode = 1
-directional_shadow_max_distance = 60.0
+directional_shadow_split_1 = 0.3
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 50.0
 
 [node name="MoonLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1439472050]
 transform = Transform3D(0, -0.82167387, 0.569958, 0.7309071, 0.38898322, 0.5607735, -0.682477, 0.4165863, 0.6005672, 0.569958, 0.5607735, 0.6005672)
