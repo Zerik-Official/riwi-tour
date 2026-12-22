@@ -10,8 +10,9 @@
 ## [code]low[/code] after a WebGL context loss, and finally from the device: touch devices on the web start in
 ## [constant Tier.MEDIUM] and everything else in [constant Tier.HIGH].
 ##
-## The lighter tiers also shrink the textures downloaded at run time and drop the emission of decorative surfaces,
-## see [method texture_max_size] and [method emission_scale].
+## The lighter tiers also shrink the textures downloaded at run time, drop the emission of decorative surfaces, draw
+## the street furniture over a shorter distance and leave the windows without local reflections, see
+## [method texture_max_size], [method emission_scale], [method props_draw_distance] and [method local_reflections].
 class_name RenderQuality
 extends RefCounted
 
@@ -24,6 +25,7 @@ const QUALITY_KEY: String = "riwi_graphics_quality"
 const _TIER_NAMES: Dictionary[String, Tier] = {"high": Tier.HIGH, "medium": Tier.MEDIUM, "low": Tier.LOW}
 const _QUALITY_QUERY: String = "new URLSearchParams(window.location.search).get('quality') || ''"
 const _RAIN_PARTICLES: Dictionary[Tier, int] = {Tier.HIGH: 2400, Tier.MEDIUM: 700, Tier.LOW: 220}
+const _PROPS_DRAW_DISTANCE: Dictionary[Tier, float] = {Tier.HIGH: 170.0, Tier.MEDIUM: 120.0, Tier.LOW: 85.0}
 const _HIGH_TEXTURE_SIZE: int = 1024
 const _MEDIUM_TEXTURE_SIZE: int = 512
 const _LOW_TEXTURE_SIZE: int = 256
@@ -44,6 +46,18 @@ func tier_name() -> String:
 ## Returns how many rain particles the chosen [member tier] may draw at the heaviest rain.
 func rain_particles() -> int:
 	return _RAIN_PARTICLES[tier]
+
+
+## Returns the distance, in metres, from the camera to the centre of a chunk of street furniture beyond which the
+## chunk is not drawn in the chosen [member tier].
+func props_draw_distance() -> float:
+	return _PROPS_DRAW_DISTANCE[tier]
+
+
+## Returns whether the windows may reflect the nearby streets through reflection probes in the chosen [member tier].
+## Without them they reflect only the sky.
+func local_reflections() -> bool:
+	return tier == Tier.HIGH
 
 
 ## Returns the longest side, in pixels, that textures downloaded at run time may have in the chosen [member tier].
