@@ -1,7 +1,8 @@
 ## Main level: the streets around the RIWI Barranquilla campus with the visitor, touch controls and local progress.
 ## The rendering is lightened on devices that cannot take the full sky, glow and lens flare, see [RenderQuality].
 ## The day cycle and the weather follow Barranquilla, see [EnvironmentSync].
-## The partner wall is provisionally placed in the streets until the campus building exists.
+## The trees of the streets and of the Fábrica sway in the wind, see [FoliageWind].
+## The partner wall is hidden and disabled, with its collision, until it gets a place that does not block the campus.
 ## The computers of the venue room are used through [ComputerFocus].
 ## The venue room stands far from the streets and is reached only from the debug overlay for now.
 extends Node3D
@@ -12,6 +13,8 @@ const _SEDE: StringName = &"sede"
 @onready var _sky: Sky3D = $Sky3D
 @onready var _sun: DirectionalLight3D = $Sky3D/SunLight
 @onready var _sun_flare: SunFlare = $SunFlare
+@onready var _exterior: ExteriorLevel = $ExteriorLevel
+@onready var _fabrica: Node3D = $FabricaLevel
 @onready var _visitor: Visitor = $Visitor
 @onready var _touch_controls: TouchControls = $TouchControls
 @onready var _session: ExperienceSession = $ExperienceSession
@@ -34,6 +37,8 @@ var _street_yaw: float
 func _ready() -> void:
 	var quality: RenderQuality = RenderQuality.new(BrowserStorage.new())
 	var world_environment: WorldEnvironment = quality.apply(self, _sky, _sun, _sun_flare)
+	_exterior.start(quality)
+	FoliageWind.apply(_fabrica)
 	_partner_wall.start(quality)
 	_environment_sync.start(quality, world_environment, _sun, _sun_flare, _rain)
 	_touch_controls.look_dragged.connect(_visitor.apply_touch_look)

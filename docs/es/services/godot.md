@@ -40,7 +40,7 @@ apps/godot/
 │   └── ui_translations.gd            # Textos en español e inglés
 ├── world/
 │   ├── campus/                       # campus_world.tscn, la escena principal
-│   ├── exterior/                     # exterior_level.tscn y el modelo riwi_exterior.glb
+│   ├── exterior/                     # exterior_level.tscn y los modelos riwi_exterior*.gltf; los del este cargan por distancia
 │   ├── fabrica/                      # fabrica_level.tscn y el modelo fabrica_cultura.glb
 │   ├── computer/                     # Escena Computer, ComputerFocus y sus estados, aviso y menú
 │   ├── sede/                         # sede_level.tscn: la sala de la sede, sus objetos y PropField

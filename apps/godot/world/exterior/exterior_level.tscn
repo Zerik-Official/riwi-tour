@@ -1,7 +1,43 @@
 [gd_scene format=3 uid="uid://05pygrmbmkop"]
 
-[ext_resource type="PackedScene" uid="uid://wer4ma08dxa8" path="res://world/exterior/models/riwi_exterior.glb" id="1_model"]
+[ext_resource type="Script" uid="uid://vi7ntt536f4y" path="res://world/exterior/exterior_level.gd" id="1_almqr"]
+[ext_resource type="PackedScene" uid="uid://wer4ma08dxa8" path="res://world/exterior/models/riwi_exterior.gltf" id="1_model"]
+[ext_resource type="Script" uid="uid://y1hdcx02mijl" path="res://world/exterior/reflection_zone.gd" id="3_jyb3j"]
+[ext_resource type="Script" uid="uid://dceyfgft3rmso" path="res://world/exterior/exterior_region.gd" id="4_region"]
+
+[sub_resource type="Resource" id="Resource_east_north"]
+script = ExtResource("4_region")
+scene_path = "res://world/exterior/models/riwi_exterior_east_north.gltf"
+bounds = AABB(17, -1, -127, 202, 17, 173)
+load_distance = 120.0
+unload_distance = 150.0
+
+[sub_resource type="Resource" id="Resource_east_south"]
+script = ExtResource("4_region")
+scene_path = "res://world/exterior/models/riwi_exterior_east_south.gltf"
+bounds = AABB(34.5, -1, -122, 206, 13, 334)
+load_distance = 120.0
+unload_distance = 150.0
+
+[sub_resource type="Resource" id="Resource_campus_interior"]
+script = ExtResource("4_region")
+scene_path = "res://world/exterior/campus_interior.tscn"
+bounds = AABB(-62.8, -1, 11.5, 56.8, 13, 29.2)
+load_distance = 50.0
+unload_distance = 70.0
 
 [node name="ExteriorLevel" type="Node3D" unique_id=199304506]
+script = ExtResource("1_almqr")
+regions = Array[ExtResource("4_region")]([SubResource("Resource_east_north"), SubResource("Resource_east_south"), SubResource("Resource_campus_interior")])
 
 [node name="RiwiExterior" parent="." unique_id=1730452291 instance=ExtResource("1_model")]
+
+[node name="Calle40Reflections" type="Node3D" parent="." unique_id=1756526246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 26.1)
+script = ExtResource("3_jyb3j")
+size = Vector3(16, 10, 31)
+
+[node name="CourtyardReflections" type="Node3D" parent="." unique_id=232962837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.2, 6, 31.15)
+script = ExtResource("3_jyb3j")
+size = Vector3(43.2, 12, 19.1)
