@@ -39,7 +39,7 @@ def test_default_fake_returns_unknown_fallback_in_page_language(make_client):
     assert body["language"] == "en"
     assert body["action"] == "open_official_channel"
     assert body["kb_ids"] == []
-    assert body["text"].startswith("I don't have confirmed information")
+    assert body["text"].startswith("Good question! I don't have that information confirmed")
 
 
 def test_out_of_scope_uses_fixed_message(make_client):
@@ -101,8 +101,7 @@ def test_unsupported_language_gets_bilingual_message(make_client):
         ("unknown kb id", reply_json(kb_ids=["KB-999"])),
         ("no kb ids", reply_json(kb_ids=[])),
         ("link outside allow-list", reply_json(text="Visita https://evil.example.com para inscribirte")),
-        ("other emoji", reply_json(text="RIWI forma talento 🎉")),
-        ("too many emojis", reply_json(text="RIWI forma talento 🦊🦊")),
+        ("emoji", reply_json(text="RIWI forma talento 🦊")),
         ("too long", reply_json(text="palabra " * 200)),
         ("unsupported language", reply_json(language="fr")),
         ("empty text", reply_json(text="  ")),
@@ -113,7 +112,7 @@ def test_reply_failing_a_check_becomes_fallback(make_client, label, reply):
     body = client.post("/assistant/chat", json={"message": "¿Qué se aprende?", "locale": "es"}).json()
     assert body["outcome"] == "fallback", label
     assert body["kb_ids"] == []
-    assert body["text"].startswith("No tengo información confirmada")
+    assert body["text"].startswith("¡Buena pregunta! Todavía no tengo esa información confirmada")
 
 
 def test_canary_leak_is_blocked(make_client):

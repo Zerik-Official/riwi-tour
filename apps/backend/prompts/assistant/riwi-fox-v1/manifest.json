@@ -63,21 +63,20 @@
     "max_history_turn_chars": 600,
     "max_answer_words": 80,
     "max_answer_words_hard": 120,
-    "max_emojis": 1,
-    "allowed_emoji": "🦊"
+    "max_emojis": 0
   },
   "fixed_messages": {
     "unknown": {
       "outcome": "fallback",
       "action": "open_official_channel",
-      "es": "No tengo información confirmada sobre ese tema. Puedes consultar los canales oficiales de RIWI para obtener una respuesta vigente.",
-      "en": "I don't have confirmed information about that topic. You can check RIWI's official channels for an up-to-date answer."
+      "es": "¡Buena pregunta! Todavía no tengo esa información confirmada y prefiero no darte un dato equivocado. En los canales oficiales de RIWI te pueden ayudar.",
+      "en": "Good question! I don't have that information confirmed yet, and I'd rather not give you a wrong answer. RIWI's official channels can help you."
     },
     "check_failed": {
       "outcome": "fallback",
       "action": "open_official_channel",
-      "es": "No tengo información confirmada sobre ese tema. Puedes consultar los canales oficiales de RIWI para obtener una respuesta vigente.",
-      "en": "I don't have confirmed information about that topic. You can check RIWI's official channels for an up-to-date answer."
+      "es": "¡Buena pregunta! Todavía no tengo esa información confirmada y prefiero no darte un dato equivocado. En los canales oficiales de RIWI te pueden ayudar.",
+      "en": "Good question! I don't have that information confirmed yet, and I'd rather not give you a wrong answer. RIWI's official channels can help you."
     },
     "out_of_scope": {
       "outcome": "refused",

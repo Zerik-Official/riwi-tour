@@ -33,7 +33,7 @@ def reply_json(**overrides: object) -> str:
         "outcome": "answered",
         "reason": None,
         "language": "es",
-        "text": "RIWI forma talento en desarrollo de software, inglés y habilidades para la vida 🦊",
+        "text": "RIWI forma talento en desarrollo de software, inglés y habilidades para la vida",
         "kb_ids": ["KB-003"],
         "action": None,
     }

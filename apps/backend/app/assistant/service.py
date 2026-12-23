@@ -181,7 +181,6 @@ class AssistantService:
             or (reply.action is not None and reply.action not in self._prompt.manifest.allowed_actions)
             or len(text.split()) > limits.max_answer_words_hard
             or len(emojis) > limits.max_emojis
-            or any(emoji != limits.allowed_emoji for emoji in emojis)
             or any(_clean_url(url) not in allowed_urls for url in _URL_PATTERN.findall(text))
         )
         return reply, Reason.CHECK_FAILED if failed else None

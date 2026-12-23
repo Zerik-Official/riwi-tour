@@ -54,7 +54,6 @@ class Limits(BaseModel):
 
     max_answer_words_hard: int
     max_emojis: int
-    allowed_emoji: str
 
 
 class Manifest(BaseModel):
