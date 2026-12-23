@@ -6,6 +6,9 @@ import HomePage from './pages/HomePage';
 // para navegadores móviles de Instagram/TikTok.
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
+// Página de prueba de Turnstile: solo existe en desarrollo y no llega al build.
+const TurnstileTestPage = import.meta.env.DEV ? lazy(() => import('./pages/TurnstileTestPage')) : null;
+
 export default function App() {
   return (
     <Routes>
@@ -24,6 +27,16 @@ export default function App() {
           </Suspense>
         }
       />
+      {TurnstileTestPage && (
+        <Route
+          path="/dev/turnstile"
+          element={
+            <Suspense fallback={null}>
+              <TurnstileTestPage />
+            </Suspense>
+          }
+        />
+      )}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
