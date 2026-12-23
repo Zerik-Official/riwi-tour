@@ -61,11 +61,79 @@ El panel todavía no tiene autenticación. Las reglas de negocio exigen autoriza
 
 Cualquier fallo de red recurre al comportamiento local en silencio: el tracking nunca rompe la experiencia. Los tipos de evento son `tour_started`, `tour_completed`, `tour_exited`, `consent_accepted`, `room_viewed`, `cta_coder_clicked` y `cta_business_clicked`.
 
+## Protección contra bots con Turnstile
+
+`TurnstileWidget` muestra un desafío de [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) y devuelve un token. Está listo para el inicio de sesión de administración; ninguna página pública lo usa todavía. El script de Cloudflare se descarga solo cuando el componente se renderiza, así que carga con `lazy` la página que lo use, como hace `/admin`.
+
+El widget por sí solo no protege nada: el backend debe validar cada token con Cloudflare.
+
+```tsx
+const turnstile = useRef<TurnstileWidgetHandle>(null);
+
+<TurnstileWidget
+  ref={turnstile}
+  action="admin_login"
+  locale={locale}
+  onVerify={setToken}
+  onExpire={() => setToken(null)}
+  onError={() => setToken(null)}
+/>
+```
+
+Un token sirve una sola vez y durante 5 minutos. Después de cada envío fallido, bórralo y llama a `turnstile.current?.reset()` para obtener otro. Un token vencido se reemplaza solo y llega a `onVerify`.
+
+### Crear el widget
+
+1. En el panel de Cloudflare, abre **Turnstile** y agrega un widget en modo **Managed**.
+2. Agrega los hostnames: `localhost`, el host de desarrollo y el de producción, sin protocolo ni puerto.
+3. Guarda la **site key**, que es pública, como la variable de repositorio `TURNSTILE_SITE_KEY` en GitHub. El workflow Deploy la pasa al build como `VITE_TURNSTILE_SITE_KEY`. En tu equipo, define `VITE_TURNSTILE_SITE_KEY` en `apps/web/.env`.
+4. Guarda la **clave secreta** solo en el backend, como `TURNSTILE_SECRET_KEY`. Nunca le pongas el prefijo `VITE_`: todo lo que lo lleva termina en el bundle.
+
+### Claves de prueba
+
+Cloudflare publica claves que funcionan en cualquier host, incluido `localhost`:
+
+| Site key | Comportamiento |
+| --- | --- |
+| `1x00000000000000000000AA` | Siempre aprueba |
+| `2x00000000000000000000AB` | Siempre bloquea |
+| `3x00000000000000000000FF` | Fuerza un desafío interactivo |
+
+Devuelven un token ficticio que solo aceptan las [claves secretas de prueba](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), así que nunca las despliegues en producción. Con `bun run dev`, la página `/dev/turnstile` prueba cada clave, idioma y tema y lista los callbacks. Esa ruta no forma parte del build.
+
+### Política de seguridad de contenido
+
+La app no sirve una CSP hoy. Si se agrega, necesita:
+
+```
+script-src https://challenges.cloudflare.com;
+frame-src https://challenges.cloudflare.com;
+```
+
+`connect-src 'self'` solo hace falta si se activa el modo pre-clearance.
+
+### Solución de problemas
+
+En desarrollo, el componente muestra el código de error debajo del mensaje.
+
+| Código | Causa y solución |
+| --- | --- |
+| `missing_site_key` | `VITE_TURNSTILE_SITE_KEY` estaba vacía al compilar. Defínela y reinicia el servidor o vuelve a compilar. |
+| `script_failed`, `load_timeout` | Un bloqueador de contenido, la red o la CSP bloquean `challenges.cloudflare.com`. Permítelo y reintenta. |
+| `110100`, `110110`, `400020`, `400070` | La site key es incorrecta, no existe o está desactivada. |
+| `110200` | El hostname no está en la lista del widget. Agrégalo en Cloudflare. |
+| `110600`, `110620` | Se agotó el tiempo del desafío o de la interacción. Reintenta. |
+| `200100` | El reloj del dispositivo está mal o la página es una copia antigua en caché. |
+| `200500` | No se pudo cargar el marco del desafío. Revisa los bloqueadores y `frame-src`. |
+| `300…`, `600…` | El desafío falló. Reintenta, o prueba con otro navegador u otra red. |
+| `timeout-or-duplicate` (backend) | El token venció o ya se usó. Reinicia el widget antes de volver a enviar. |
+
 ## Configuración
 
 | Variable | Descripción |
 | --- | --- |
 | `VITE_API_URL` | URL base del backend REST, sin barra final. Se lee al compilar y queda dentro del bundle, por lo que nunca debe contener secretos. |
+| `VITE_TURNSTILE_SITE_KEY` | Site key pública del widget de Turnstile. Sin ella, `TurnstileWidget` muestra un error y nunca devuelve un token. |
 
 ## Scripts
 
