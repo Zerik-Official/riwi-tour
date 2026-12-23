@@ -57,15 +57,16 @@ The dashboard has no authentication yet. The business rules require authorizatio
 | --- | --- | --- |
 | `trackEvent` | Sends `POST /analytics/events` and also keeps the last 200 events in `sessionStorage` | Keeps them in `sessionStorage` only |
 | `fetchMetrics` | `GET /analytics/metrics?range=7d`, `30d` or `all` | Returns mock metrics after a short simulated delay |
-| `askRiwiAssistant` | `POST /assistant/chat` with a 5 second timeout | Answers with local replies by keyword |
+| `askRiwiAssistant` | `POST /assistant/chat` with a 30 second timeout | Shows the safe "unavailable" message, or local demo replies when `VITE_ASSISTANT_DEMO=true` |
 
-Any network failure falls back silently: tracking never breaks the experience. The event types are `tour_started`, `tour_completed`, `tour_exited`, `consent_accepted`, `room_viewed`, `cta_coder_clicked` and `cta_business_clicked`.
+A tracking or metrics failure is silent and never breaks the experience. An assistant failure shows a safe message with a button to try again. The event types are `tour_started`, `tour_completed`, `tour_exited`, `consent_accepted`, `room_viewed`, `cta_coder_clicked` and `cta_business_clicked`.
 
 ## Configuration
 
 | Variable | Description |
 | --- | --- |
 | `VITE_API_URL` | Base URL of the REST backend, without a trailing slash. Read at build time and embedded in the bundle, so it never holds secrets. |
+| `VITE_ASSISTANT_DEMO` | `true` enables the local keyword replies of the assistant when there is no `VITE_API_URL`. They are not validated, so it is for demos only. |
 
 ## Scripts
 

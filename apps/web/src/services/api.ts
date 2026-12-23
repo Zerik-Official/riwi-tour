@@ -5,10 +5,8 @@ const STORAGE_KEY = 'riwi_utm_params';
 const EVENTS_KEY = 'riwi_analytics_events';
 
 /**
- * Capa de servicios HTTP lista para conectar el Backend REST de RIWI.
- * Si se define VITE_API_URL en el entorno, los eventos y métricas se
- * consultan contra ese backend; en caso contrario se usan datos mock
- * locales (útiles para demostración y desarrollo sin backend).
+ * Base URL of the RIWI REST backend. Without `VITE_API_URL`, metrics are mocked
+ * and events stay in the browser.
  */
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
@@ -82,11 +80,51 @@ export async function fetchMetrics(range: DateRange): Promise<MetricsDataset> {
   return getMockMetrics(range);
 }
 
-export interface AssistantReply {
+const ASSISTANT_ACTIONS = ['start_tour', 'go_spaces', 'go_aliados', 'open_official_channel'] as const;
+const ASSISTANT_TIMEOUT_MS = 30_000;
+const DEFAULT_RETRY_SECONDS = 10;
+const MAX_HISTORY_TURNS = 6;
+const MAX_HISTORY_TURN_CHARS = 600;
+
+/** Longest visitor message accepted by `POST /assistant/chat`. */
+export const ASSISTANT_MAX_MESSAGE_CHARS = 500;
+
+/** Whether the chat answers with the unvalidated local demo replies when there is no backend. */
+export const ASSISTANT_DEMO_MODE = !API_BASE && import.meta.env.VITE_ASSISTANT_DEMO === 'true';
+
+export type AssistantAction = (typeof ASSISTANT_ACTIONS)[number];
+
+/** One previous turn of the conversation, sent as context. */
+export interface AssistantTurn {
+  role: 'user' | 'assistant';
   text: string;
-  action?: 'start_tour' | 'go_spaces' | 'go_aliados';
 }
 
+export interface AssistantReply {
+  text: string;
+  action?: AssistantAction;
+}
+
+/**
+ * Result of a question. `reply` covers answers, fallbacks and refusals, which
+ * are all normal messages; the other kinds let the visitor try again.
+ */
+export type AssistantResult =
+  | ({ kind: 'reply' } & AssistantReply)
+  | ({ kind: 'unavailable' } & AssistantReply)
+  | { kind: 'rate_limited'; text: string; retryAfterSeconds: number };
+
+const UNAVAILABLE_TEXT = {
+  es: 'Ahora mismo no puedo responder. Inténtalo de nuevo en unos minutos o consulta los canales oficiales de RIWI.',
+  en: "I can't answer right now. Please try again in a few minutes or check RIWI's official channels.",
+};
+
+const RATE_LIMITED_TEXT = {
+  es: 'Estás preguntando muy rápido 🦊. Espera unos segundos e inténtalo de nuevo.',
+  en: "You're asking very fast 🦊. Please wait a few seconds and try again.",
+};
+
+/** Demo-only keyword replies. They state facts the team has not validated (issue #5). */
 function buildLocalAssistantReply(query: string, locale: 'es' | 'en'): AssistantReply {
   const q = query.toLowerCase();
 
@@ -158,33 +196,75 @@ function buildLocalAssistantReply(query: string, locale: 'es' | 'en'): Assistant
   };
 }
 
+function parseAction(value: unknown): AssistantAction | undefined {
+  return ASSISTANT_ACTIONS.find((action) => action === value);
+}
+
+function parseText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value : undefined;
+}
+
+/**
+ * Sends a visitor question to `POST /assistant/chat`.
+ *
+ * Never rejects: a network failure, a timeout or an unexpected response becomes
+ * an `unavailable` result with a safe text.
+ *
+ * @param params.history Previous turns, oldest first. Only the last ones are sent.
+ */
 export async function askRiwiAssistant(params: {
   message: string;
   sectionId: string;
   locale: 'es' | 'en';
-}): Promise<AssistantReply> {
-  if (API_BASE) {
-    try {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(`${API_BASE}/assistant/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(params),
-        signal: controller.signal,
-      });
-      window.clearTimeout(timer);
-      if (res.ok) {
-        const data = (await res.json()) as Partial<AssistantReply>;
-        if (typeof data.text === 'string' && data.text.trim()) {
-          return { text: data.text, action: data.action };
-        }
-      }
-    } catch {
-      /* fallback local si no hay backend de IA disponible */
-    }
-  }
+  history: AssistantTurn[];
+}): Promise<AssistantResult> {
+  const { message, sectionId, locale, history } = params;
+  const unavailable: AssistantResult = {
+    kind: 'unavailable',
+    text: UNAVAILABLE_TEXT[locale],
+    action: 'open_official_channel',
+  };
 
-  await new Promise((resolve) => setTimeout(resolve, 280));
-  return buildLocalAssistantReply(params.message, params.locale);
+  if (ASSISTANT_DEMO_MODE) {
+    await new Promise((resolve) => setTimeout(resolve, 280));
+    return { kind: 'reply', ...buildLocalAssistantReply(message, locale) };
+  }
+  if (!API_BASE) return unavailable;
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), ASSISTANT_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${API_BASE}/assistant/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message,
+        locale,
+        section_id: sectionId,
+        history: history.slice(-MAX_HISTORY_TURNS).map(({ role, text }) => ({
+          role,
+          text: Array.from(text).slice(0, MAX_HISTORY_TURN_CHARS).join(''),
+        })),
+      }),
+      signal: controller.signal,
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+
+    if (res.status === 429) {
+      const seconds = Number(data.retry_after ?? res.headers.get('Retry-After'));
+      return {
+        kind: 'rate_limited',
+        text: RATE_LIMITED_TEXT[locale],
+        retryAfterSeconds: Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : DEFAULT_RETRY_SECONDS,
+      };
+    }
+
+    const text = parseText(data.text);
+    if (res.ok && text) return { kind: 'reply', text, action: parseAction(data.action) };
+    return text ? { ...unavailable, text } : unavailable;
+  } catch {
+    return unavailable;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }

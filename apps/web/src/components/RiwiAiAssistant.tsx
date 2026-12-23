@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Play, RotateCcw, Send, Sparkles, X } from 'lucide-react';
-import { askRiwiAssistant, type AssistantReply } from '../services/api';
+import { ArrowRight, ExternalLink, Play, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import {
+  ASSISTANT_DEMO_MODE,
+  ASSISTANT_MAX_MESSAGE_CHARS,
+  askRiwiAssistant,
+  type AssistantAction,
+  type AssistantTurn,
+} from '../services/api';
+import { OFFICIAL } from '../data/riwiContent';
 import type { Locale } from '../types/analytics';
 
 const FOX_IMG = '/assets/figma/riwi-fox-astronaut.png';
-const CHAT_STORAGE_KEY = 'riwi_ai_assistant_history_v1';
+const CHAT_STORAGE_KEY = 'riwi_ai_assistant_history_v2';
+const OPEN_STORAGE_KEY = 'riwi_ai_assistant_open';
 
 export type LandingSectionId = 'inicio' | 'pilares' | 'recorrido' | 'espacios' | 'aliados' | 'sedes';
 
@@ -12,7 +20,9 @@ interface ChatMessage {
   id: string;
   role: 'assistant' | 'user';
   text: string;
-  action?: AssistantReply['action'];
+  action?: AssistantAction;
+  /** Greetings and errors are shown but never sent to the backend as history. */
+  kind?: 'greeting' | 'error';
 }
 
 interface RiwiAiAssistantProps {
@@ -70,6 +80,7 @@ function getInitialMessages(locale: Locale): ChatMessage[] {
   return [
     {
       id: 'welcome',
+      kind: 'greeting',
       role: 'assistant',
       text:
         locale === 'es'
@@ -79,10 +90,22 @@ function getInitialMessages(locale: Locale): ChatMessage[] {
   ];
 }
 
+function getInitialOpen(): boolean {
+  try {
+    return sessionStorage.getItem(OPEN_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function toHistory(messages: ChatMessage[]): AssistantTurn[] {
+  return messages.filter((m) => !m.kind).map(({ role, text }) => ({ role, text }));
+}
+
 /**
- * Asistente contextual del Zorro Astronauta en la esquina inferior derecha.
- * Se oculta cuando GodotViewer está abierto y protege el scroll interno
- * frente al stepper mediante [data-riwi-assistant].
+ * Contextual chat of the RIWI astronaut fox in the bottom right corner.
+ * It hides while GodotViewer is open and protects its inner scroll from the
+ * section stepper through `[data-riwi-assistant]`.
  */
 export default function RiwiAiAssistant({
   activeSectionId,
@@ -91,11 +114,13 @@ export default function RiwiAiAssistant({
   onStartTour,
   onNavigate,
 }: RiwiAiAssistantProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(getInitialOpen);
   const [dismissedSection, setDismissedSection] = useState<LandingSectionId | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>(() => getInitialMessages(locale));
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [retryAt, setRetryAt] = useState<number | null>(null);
+  const [waitSeconds, setWaitSeconds] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -105,6 +130,26 @@ export default function RiwiAiAssistant({
       /* ignorar fallo de almacenamiento */
     }
   }, [messages]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(OPEN_STORAGE_KEY, String(open));
+    } catch {
+      /* storage unavailable: the chat keeps working in memory */
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (retryAt === null) return;
+    const update = () => {
+      const seconds = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
+      setWaitSeconds(seconds);
+      if (seconds === 0) setRetryAt(null);
+    };
+    update();
+    const timer = window.setInterval(update, 500);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
 
   useEffect(() => {
     // Al cambiar de sección, volvemos a mostrar la burbuja contextual si el chat está cerrado
@@ -121,27 +166,17 @@ export default function RiwiAiAssistant({
   const contextualPrompt = CONTEXT_BUBBLES[locale][activeSectionId];
   const showContextualBubble = !open && dismissedSection !== activeSectionId;
 
-  const sendMessage = async (rawText: string, triggerTourIfAsked = false) => {
-    const trimmed = rawText.trim();
-    if (!trimmed || loading) return;
+  const blocked = loading || retryAt !== null;
 
-    const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      text: trimmed,
-    };
-    setMessages((prev) => [...prev, userMsg]);
-    setInput('');
+  const requestReply = async (question: ChatMessage, previous: ChatMessage[]) => {
+    setMessages([...previous, question]);
     setLoading(true);
 
-    if (triggerTourIfAsked) {
-      onStartTour();
-    }
-
-    const reply = await askRiwiAssistant({
-      message: trimmed,
+    const result = await askRiwiAssistant({
+      message: question.text,
       sectionId: activeSectionId,
       locale,
+      history: toHistory(previous),
     });
 
     setMessages((prev) => [
@@ -149,17 +184,38 @@ export default function RiwiAiAssistant({
       {
         id: `a-${Date.now()}`,
         role: 'assistant',
-        text: reply.text,
-        action: reply.action,
+        text: result.text,
+        action: result.kind === 'rate_limited' ? undefined : result.action,
+        kind: result.kind === 'reply' ? undefined : 'error',
       },
     ]);
+    if (result.kind === 'rate_limited') {
+      setWaitSeconds(result.retryAfterSeconds);
+      setRetryAt(Date.now() + result.retryAfterSeconds * 1000);
+    }
     setLoading(false);
+  };
+
+  const sendMessage = async (rawText: string, triggerTourIfAsked = false) => {
+    const trimmed = rawText.trim();
+    if (!trimmed || blocked) return;
+
+    setInput('');
+    if (triggerTourIfAsked) onStartTour();
+    await requestReply({ id: `u-${Date.now()}`, role: 'user', text: trimmed }, messages);
+  };
+
+  const retryLast = async () => {
+    const question = messages[messages.length - 2];
+    if (blocked || question?.role !== 'user') return;
+    await requestReply(question, messages.slice(0, -2));
   };
 
   const resetChat = () => {
     const initial: ChatMessage[] = [
       {
         id: `welcome-${Date.now()}`,
+        kind: 'greeting',
         role: 'assistant',
         text:
           locale === 'es'
@@ -206,7 +262,13 @@ export default function RiwiAiAssistant({
                 </div>
                 <p className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
                   <span className="animate-live-dot h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {locale === 'es' ? 'IA en línea' : 'AI online'}
+                  {ASSISTANT_DEMO_MODE
+                    ? locale === 'es'
+                      ? 'Modo demo: información sin validar'
+                      : 'Demo mode: unvalidated information'
+                    : locale === 'es'
+                      ? 'IA en línea'
+                      : 'AI online'}
                 </p>
               </div>
             </div>
@@ -215,6 +277,7 @@ export default function RiwiAiAssistant({
               <button
                 type="button"
                 onClick={resetChat}
+                disabled={loading}
                 title={locale === 'es' ? 'Nueva conversación' : 'Reset chat'}
                 aria-label={locale === 'es' ? 'Nueva conversación' : 'Reset chat'}
                 className="flex h-8 w-8 items-center justify-center rounded-full text-[#64748B] transition hover:bg-slate-100 hover:text-[#131A38]"
@@ -235,9 +298,11 @@ export default function RiwiAiAssistant({
           {/* Historial de mensajes */}
           <div
             ref={listRef}
+            role="log"
+            aria-live="polite"
             className="flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC] px-3.5 py-3"
           >
-            {messages.map((m) => (
+            {messages.map((m, index) => (
               <div
                 key={m.id}
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
@@ -246,10 +311,12 @@ export default function RiwiAiAssistant({
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
                     m.role === 'user'
                       ? 'rounded-br-sm bg-[#6B5CE7] text-white shadow-sm'
-                      : 'rounded-bl-sm border border-slate-200/80 bg-white text-[#131A38] shadow-xs'
+                      : m.kind === 'error'
+                        ? 'rounded-bl-sm border border-amber-300 bg-amber-50 text-[#131A38] shadow-xs'
+                        : 'rounded-bl-sm border border-slate-200/80 bg-white text-[#131A38] shadow-xs'
                   }`}
                 >
-                  <p>{m.text}</p>
+                  <p className="whitespace-pre-line break-words">{m.text}</p>
 
                   {m.role === 'assistant' && m.action === 'start_tour' && (
                     <button
@@ -283,6 +350,31 @@ export default function RiwiAiAssistant({
                       <ArrowRight className="h-3 w-3" />
                     </button>
                   )}
+
+                  {m.role === 'assistant' && m.action === 'open_official_channel' && (
+                    <a
+                      href={OFFICIAL.riwiUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mr-1.5 mt-2.5 inline-flex items-center gap-1 rounded-full bg-[#F6F5FF] px-3 py-1.5 text-[11px] font-semibold text-[#6B5CE7] transition hover:bg-[#EAE7FF]"
+                    >
+                      {locale === 'es' ? 'Ir al canal oficial' : 'Go to the official channel'}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+
+                  {m.kind === 'error' && index === messages.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={() => void retryLast()}
+                      disabled={blocked}
+                      className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#131A38] transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      {locale === 'es' ? 'Reintentar' : 'Try again'}
+                      {waitSeconds > 0 && ` (${waitSeconds} s)`}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -304,7 +396,8 @@ export default function RiwiAiAssistant({
                 key={chip.label}
                 type="button"
                 onClick={() => void sendMessage(chip.label, chip.isTour)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                disabled={blocked}
+                className={`rounded-full disabled:cursor-not-allowed disabled:opacity-50 px-2.5 py-1 text-[11px] font-medium transition ${
                   chip.isTour
                     ? 'bg-[#6B5CE7] text-white hover:bg-[#5B4CD6]'
                     : 'border border-slate-200 bg-[#F8FAFC] text-[#475569] hover:border-[#6B5CE7] hover:text-[#6B5CE7]'
@@ -327,20 +420,40 @@ export default function RiwiAiAssistant({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              maxLength={ASSISTANT_MAX_MESSAGE_CHARS}
+              disabled={retryAt !== null}
+              aria-label={locale === 'es' ? 'Tu pregunta' : 'Your question'}
+              aria-describedby="riwi-assistant-notice"
               placeholder={
-                locale === 'es' ? 'Pregúntale al Zorro de RIWI…' : 'Ask RIWI Fox…'
+                retryAt !== null
+                  ? locale === 'es'
+                    ? `Espera ${waitSeconds} s…`
+                    : `Wait ${waitSeconds} s…`
+                  : locale === 'es'
+                    ? 'Pregúntale al Zorro de RIWI…'
+                    : 'Ask RIWI Fox…'
               }
               className="h-9 flex-1 rounded-full border border-slate-200 bg-[#F8FAFC] px-3.5 text-[13px] text-[#131A38] outline-none transition placeholder:text-slate-400 focus:border-[#6B5CE7] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B5CE7]"
             />
             <button
               type="submit"
-              disabled={!input.trim() || loading}
+              disabled={!input.trim() || blocked}
               aria-label={locale === 'es' ? 'Enviar mensaje' : 'Send message'}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#6B5CE7] text-white transition hover:bg-[#5B4CD6] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Send className="h-4 w-4" />
             </button>
           </form>
+          <div className="flex items-end justify-between gap-3 bg-white px-4 pb-2.5 text-[10px] leading-snug text-[#64748B]">
+            <p id="riwi-assistant-notice">
+              {locale === 'es'
+                ? 'Un proveedor externo de IA procesa tus preguntas. No escribas datos personales.'
+                : 'An external AI provider processes your questions. Do not write personal data.'}
+            </p>
+            <span className="shrink-0 tabular-nums">
+              {input.length}/{ASSISTANT_MAX_MESSAGE_CHARS}
+            </span>
+          </div>
         </section>
       )}
 

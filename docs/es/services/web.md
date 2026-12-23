@@ -57,15 +57,16 @@ El panel todavía no tiene autenticación. Las reglas de negocio exigen autoriza
 | --- | --- | --- |
 | `trackEvent` | Envía `POST /analytics/events` y además guarda los últimos 200 eventos en `sessionStorage` | Los guarda solo en `sessionStorage` |
 | `fetchMetrics` | `GET /analytics/metrics?range=7d`, `30d` o `all` | Devuelve métricas simuladas tras una breve demora simulada |
-| `askRiwiAssistant` | `POST /assistant/chat` con un timeout de 5 segundos | Responde con respuestas locales por palabra clave |
+| `askRiwiAssistant` | `POST /assistant/chat` con un timeout de 30 segundos | Muestra el mensaje seguro de "no disponible", o respuestas locales de demo con `VITE_ASSISTANT_DEMO=true` |
 
-Cualquier fallo de red recurre al comportamiento local en silencio: el tracking nunca rompe la experiencia. Los tipos de evento son `tour_started`, `tour_completed`, `tour_exited`, `consent_accepted`, `room_viewed`, `cta_coder_clicked` y `cta_business_clicked`.
+Un fallo del tracking o de las métricas es silencioso y nunca rompe la experiencia. Un fallo del asistente muestra un mensaje seguro con un botón para reintentar. Los tipos de evento son `tour_started`, `tour_completed`, `tour_exited`, `consent_accepted`, `room_viewed`, `cta_coder_clicked` y `cta_business_clicked`.
 
 ## Configuración
 
 | Variable | Descripción |
 | --- | --- |
 | `VITE_API_URL` | URL base del backend REST, sin barra final. Se lee al compilar y queda dentro del bundle, por lo que nunca debe contener secretos. |
+| `VITE_ASSISTANT_DEMO` | `true` activa las respuestas locales por palabra clave del asistente cuando no hay `VITE_API_URL`. No están validadas, así que es solo para demos. |
 
 ## Scripts
 
