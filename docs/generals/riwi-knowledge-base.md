@@ -1,6 +1,6 @@
 # Base de conocimiento del asistente de RIWI Tour
 
-> Estado del documento: borrador pendiente de validación por el equipo de desarrollo.
+> Estado del documento: contenido aprobado por RIWI el 2026-12-23. KB-007, KB-008 y KB-009 siguen en `draft` hasta que el producto coincida con ellas.
 
 Esta base contiene información que el zorrito puede utilizar para orientar a los visitantes de la experiencia web inmersiva RIWI Tour. Cada entrada debe conservar su fuente, estado y fecha de revisión antes de publicarse. El equipo decide qué información es válida y publicable; no se requiere aprobación externa.
 
@@ -41,14 +41,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | RIWI es un Centro de Entrenamiento en Desarrollo de Software que forma personas para convertirse en developers y prepararse para el mundo laboral en el sector tecnológico. Su lema es "Be a coder, change your world". |
 | `approved_answer_en` | RIWI is a Software Development Training Center that prepares people to become developers and enter the job market in the technology sector. Its motto is "Be a coder, change your world". |
 | `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | https://riwi.io/ |
-
-**Revisión requerida:** Confirmar la redacción final.
 
 ### KB-002 — Sede Barranquilla
 
@@ -61,14 +59,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | RIWI Tour muestra RIWI Sede Barranquilla, ubicada en la Calle 40 #46-223, en Barrio Abajo, al lado de la Fábrica de Cultura. |
 | `approved_answer_en` | RIWI Tour shows the RIWI Barranquilla campus, located at Calle 40 #46-223, in the Barrio Abajo neighborhood, next to the Fábrica de Cultura. |
 | `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
-
-**Revisión requerida:** Confirmar la redacción final.
 
 ### KB-003 — Pilares de formación
 
@@ -81,14 +77,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | La formación de RIWI tiene tres pilares: desarrollo de software e inteligencia artificial, inglés y habilidades para la vida. |
 | `approved_answer_en` | RIWI's training has three pillars: software development and artificial intelligence, English and life skills. |
 | `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS`. Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
-
-**Revisión requerida:** Confirmar la redacción final.
 
 ### KB-004 — Desarrollo de software e IA
 
@@ -101,14 +95,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | Se aprende de forma práctica: los coders programan, trabajan en retos reales y usan inteligencia artificial como parte de su formación. |
 | `approved_answer_en` | Learning is hands-on: coders write code, work on real challenges and use artificial intelligence as part of their training. |
 | `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS` (`code`), `ROOMS` (`aula-desarrollo`) |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
-
-**Revisión requerida:** Las notas de RIWI no confirman expresamente el pilar de software e inteligencia artificial. Confirmarlo junto con la redacción final.
 
 ### KB-005 — Inglés
 
@@ -121,14 +113,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | El inglés forma parte de la rutina de aprendizaje y ayuda a los coders a conectar con oportunidades del mercado global. |
 | `approved_answer_en` | English is part of the learning routine and helps coders connect with opportunities in the global market. |
 | `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS` (`globe`), `ROOMS` (`aula-ingles`). Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
-
-**Revisión requerida:** El pilar está confirmado. Confirmar la redacción final. La respuesta no menciona intensidad ni nivel requerido porque la fuente no los respalda.
 
 ### KB-006 — Habilidades para la vida
 
@@ -141,14 +131,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | Son el pilar de RIWI dedicado a la formación socioemocional y al trabajo en equipo. |
 | `approved_answer_en` | They are the RIWI pillar focused on socio-emotional learning and teamwork. |
 | `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS` (`users`), `ROOMS` (`socioemocional`). Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
-
-**Revisión requerida:** El pilar está confirmado. Confirmar la redacción final.
 
 ### KB-007 — Espacios del recorrido
 
@@ -221,14 +209,14 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | El proceso oficial de inscripción se realiza por los canales oficiales de RIWI. En RIWI Tour puedes manifestar tu interés, pero enviar el formulario no garantiza admisión ni cupo. |
 | `approved_answer_en` | The official application process takes place through RIWI's official channels. In RIWI Tour you can express your interest, but submitting the form does not guarantee admission or a spot. |
 | `source` | `docs/generals/product-scope.md`: reglas de negocio; `apps/web/src/data/riwiContent.ts`: `OFFICIAL.riwiUrl` |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | Por definir |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | https://riwi.io/ |
 
-**Revisión requerida:** Confirmar que el formulario de interés esté publicado y la URL oficial de inscripción (RIWI Join o riwi.io).
+**Nota:** Revisar la respuesta cuando se defina la URL oficial de inscripción (RIWI Join o riwi.io).
 
 ### KB-011 — Becas y convocatorias
 
@@ -261,14 +249,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | La formación de RIWI es 100% presencial, de lunes a viernes. |
 | `approved_answer_en` | RIWI's training is 100% in person, Monday to Friday. |
 | `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
-
-**Revisión requerida:** Confirmar la redacción final. La respuesta no menciona horarios porque la fuente no los indica.
 
 ### KB-013 — Duración
 
@@ -281,14 +267,14 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | La formación dura 10 meses, y hay 2 meses para la vinculación laboral. |
 | `approved_answer_en` | The training lasts 10 months, and there are 2 months for job placement. |
 | `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
 
-**Revisión requerida:** Confirmar la redacción final y si los 2 meses son adicionales a los 10. La respuesta no debe dar a entender que se garantiza un empleo.
+**Nota:** No dar a entender que la vinculación laboral está garantizada.
 
 ### KB-014 — Metodología
 
@@ -301,14 +287,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | El 30% del aprendizaje lo guía el team leader y el 70% es trabajo del coder. |
 | `approved_answer_en` | 30% of the learning is guided by the team leader and 70% is work done by the coder. |
 | `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
-
-**Revisión requerida:** Confirmar la redacción final.
 
 ### KB-015 — Tecnologías
 
@@ -321,14 +305,12 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | Según el módulo, se trabaja con Python, HTML, JavaScript y bases de datos. Después hay rutas avanzadas con otras tecnologías. |
 | `approved_answer_en` | Depending on the module, coders work with Python, HTML, JavaScript and databases. After that, there are advanced routes with other technologies. |
 | `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
-| `status` | `draft` |
+| `status` | `approved` |
 | `valid_from` | — |
 | `valid_until` | — |
-| `reviewed_at` | — |
-| `reviewed_by` | — |
+| `reviewed_at` | 2026-12-23 |
+| `reviewed_by` | Maria Alejandra |
 | `links` | — |
-
-**Revisión requerida:** Confirmar la redacción final y las tecnologías de las rutas avanzadas.
 
 ## Registro de validación
 
@@ -336,7 +318,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | --- | --- |
 | Responsable de validación | Maria Alejandra o Danitza. Becas y convocatorias: Jenny |
 | Contenido aprobado | Notas de contenido de RIWI. Aprobación de Maria Alejandra, comunicada por Aleja el 2026-12-23 |
-| Validación de la redacción de cada entrada | Pendiente |
+| Validación de la redacción de cada entrada | Aprobada, comunicada por Aleja el 2026-12-23 |
 | Versión de la política de datos | Por definir |
 | Versión de los términos de convocatoria | Por definir |
 | URL oficial de inscripción | Por definir |
