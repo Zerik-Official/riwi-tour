@@ -61,12 +61,80 @@ The dashboard has no authentication yet. The business rules require authorizatio
 
 A tracking or metrics failure is silent and never breaks the experience. An assistant failure shows a safe message with a button to try again. The event types are `tour_started`, `tour_completed`, `tour_exited`, `consent_accepted`, `room_viewed`, `cta_coder_clicked` and `cta_business_clicked`.
 
+## Bot protection with Turnstile
+
+`TurnstileWidget` shows a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) challenge and returns a token. It is ready for the admin login; no public page uses it yet. The Cloudflare script is downloaded only when the component is rendered, so load the page that uses it with `lazy`, as `/admin` does.
+
+The widget alone protects nothing: the backend must validate every token with Cloudflare.
+
+```tsx
+const turnstile = useRef<TurnstileWidgetHandle>(null);
+
+<TurnstileWidget
+  ref={turnstile}
+  action="admin_login"
+  locale={locale}
+  onVerify={setToken}
+  onExpire={() => setToken(null)}
+  onError={() => setToken(null)}
+/>
+```
+
+A token is valid once and for 5 minutes. After every failed submit, clear it and call `turnstile.current?.reset()` to get another one. An expired token is replaced automatically and reaches `onVerify`.
+
+### Create the widget
+
+1. In the Cloudflare dashboard, open **Turnstile** and add a widget in **Managed** mode.
+2. Add the hostnames: `localhost`, the development host and the production host, without protocol or port.
+3. Save the **site key**, which is public, as the `TURNSTILE_SITE_KEY` repository variable in GitHub. The Deploy workflow passes it to the build as `VITE_TURNSTILE_SITE_KEY`. On your machine, set `VITE_TURNSTILE_SITE_KEY` in `apps/web/.env`.
+4. Store the **secret key** only in the backend, as `TURNSTILE_SECRET_KEY`. Never use the `VITE_` prefix for it: everything with that prefix ends up in the bundle.
+
+### Test keys
+
+Cloudflare publishes keys that work on any host, including `localhost`:
+
+| Site key | Behavior |
+| --- | --- |
+| `1x00000000000000000000AA` | Always passes |
+| `2x00000000000000000000AB` | Always blocks |
+| `3x00000000000000000000FF` | Forces an interactive challenge |
+
+They return a dummy token that only the [test secret keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) accept, so never deploy them to production. With `bun run dev`, the page `/dev/turnstile` tries each key, language and theme and lists the callbacks. That route is not part of the build.
+
+### Content security policy
+
+The app does not serve a CSP today. If one is added, it needs:
+
+```
+script-src https://challenges.cloudflare.com;
+frame-src https://challenges.cloudflare.com;
+```
+
+`connect-src 'self'` is needed only if the pre-clearance mode is turned on.
+
+### Troubleshooting
+
+In development the component shows the error code under the message.
+
+| Code | Cause and solution |
+| --- | --- |
+| `missing_site_key` | `VITE_TURNSTILE_SITE_KEY` was empty at build time. Set it and restart the server or build again. |
+| `script_failed`, `load_timeout` | A content blocker, the network or the CSP blocks `challenges.cloudflare.com`. Allow it and retry. |
+| `110100`, `110110`, `400020`, `400070` | The site key is wrong, does not exist or is disabled. |
+| `110200` | The hostname is not in the list of the widget. Add it in Cloudflare. |
+| `110600`, `110620` | The challenge or the interaction timed out. Retry. |
+| `200100` | The clock of the device is wrong, or the page is an old cached copy. |
+| `200500` | The challenge frame could not load. Check blockers and `frame-src`. |
+| `300…`, `600…` | The challenge failed. Retry, or try another browser or network. |
+| `timeout-or-duplicate` (backend) | The token expired or was already used. Reset the widget before submitting again. |
+
 ## Configuration
 
 | Variable | Description |
 | --- | --- |
 | `VITE_API_URL` | Base URL of the REST backend, without a trailing slash. Read at build time and embedded in the bundle, so it never holds secrets. |
 | `VITE_ASSISTANT_DEMO` | `true` enables the local keyword replies of the assistant when there is no `VITE_API_URL`. They are not validated, so it is for demos only. The `dev` deployment turns it on; production never does. |
+| `VITE_TURNSTILE_SITE_KEY` | Public site key of the Turnstile widget. Without it, `TurnstileWidget` shows an error and never returns a token. |
 
 ## Scripts
 

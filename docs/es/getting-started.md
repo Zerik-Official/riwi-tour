@@ -99,6 +99,7 @@ Con el proyecto abierto, comprueba que **Proyecto → Configuración del proyect
    | Variable | Obligatoria | Descripción |
    | --- | --- | --- |
    | `VITE_API_URL` | No | URL base del backend REST. Sin ella, las métricas son simuladas en local y los eventos se quedan en `sessionStorage`. |
+   | `VITE_TURNSTILE_SITE_KEY` | No | Site key pública de Cloudflare Turnstile. Consulta las claves de prueba en [Aplicación web](services/web.md#claves-de-prueba). |
 
    ```bash
    cp apps/web/.env.example apps/web/.env

@@ -140,6 +140,7 @@ jobs:
         env:
           VITE_DEBUG_TOOLS: ${{ env.DEPLOY_BRANCH != 'main' }}
           VITE_ASSISTANT_DEMO: ${{ env.DEPLOY_BRANCH == 'dev' }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
         run: bun run build
 
       - name: Check the build output
