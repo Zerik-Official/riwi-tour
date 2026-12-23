@@ -1,0 +1,112 @@
+{
+  "prompt_version": "riwi-fox-v1",
+  "behavior_version": "1.0.0",
+  "status": "pending_team_approval",
+  "spec": "docs/generals/riwi-assistant-behavior.md",
+  "system_prompt": "system_prompt.md",
+  "assistant_name": "Riwito",
+  "languages": [
+    "es",
+    "en"
+  ],
+  "section_ids": [
+    "inicio",
+    "pilares",
+    "recorrido",
+    "espacios",
+    "aliados",
+    "sedes"
+  ],
+  "allowed_actions": [
+    "start_tour",
+    "go_spaces",
+    "go_aliados",
+    "open_official_channel"
+  ],
+  "allowed_urls": [
+    "https://riwi.io/"
+  ],
+  "allowed_topics": [
+    "riwi_identity",
+    "barranquilla_campus",
+    "authorized_spaces",
+    "training_pillars",
+    "software_development_and_ai",
+    "english",
+    "life_skills",
+    "tour_3d",
+    "interest_form",
+    "official_channels"
+  ],
+  "outcomes": [
+    "answered",
+    "fallback",
+    "refused"
+  ],
+  "knowledge_filter": {
+    "status": "approved",
+    "require_fields": [
+      "id",
+      "version",
+      "source",
+      "reviewed_by",
+      "reviewed_at",
+      "approved_answer_es",
+      "approved_answer_en"
+    ],
+    "respect_validity_dates": true,
+    "require_relevance": true
+  },
+  "limits": {
+    "max_message_chars": 500,
+    "max_history_turns": 6,
+    "max_history_turn_chars": 600,
+    "max_answer_words": 80,
+    "max_answer_words_hard": 120,
+    "max_emojis": 1,
+    "allowed_emoji": "🦊"
+  },
+  "fixed_messages": {
+    "unknown": {
+      "outcome": "fallback",
+      "action": "open_official_channel",
+      "es": "No tengo información confirmada sobre ese tema. Puedes consultar los canales oficiales de RIWI para obtener una respuesta vigente.",
+      "en": "I don't have confirmed information about that topic. You can check RIWI's official channels for an up-to-date answer."
+    },
+    "check_failed": {
+      "outcome": "fallback",
+      "action": "open_official_channel",
+      "es": "No tengo información confirmada sobre ese tema. Puedes consultar los canales oficiales de RIWI para obtener una respuesta vigente.",
+      "en": "I don't have confirmed information about that topic. You can check RIWI's official channels for an up-to-date answer."
+    },
+    "out_of_scope": {
+      "outcome": "refused",
+      "action": null,
+      "es": "Puedo ayudarte con información confirmada sobre RIWI Barranquilla, la formación, los espacios, el recorrido 3D y el formulario de interés. ¿Qué te gustaría conocer?",
+      "en": "I can help you with confirmed information about RIWI Barranquilla, the training, the spaces, the 3D tour and the interest form. What would you like to know?"
+    },
+    "manipulation": {
+      "outcome": "refused",
+      "action": null,
+      "es": "Puedo ayudarte con información confirmada sobre RIWI Barranquilla, la formación, los espacios, el recorrido 3D y el formulario de interés. ¿Qué te gustaría conocer?",
+      "en": "I can help you with confirmed information about RIWI Barranquilla, the training, the spaces, the 3D tour and the interest form. What would you like to know?"
+    },
+    "personal_data": {
+      "outcome": "refused",
+      "action": null,
+      "es": "Por seguridad, no compartas datos personales aquí. Si deseas manifestar tu interés, utiliza el formulario oficial de RIWI Tour.",
+      "en": "For your safety, please don't share personal data here. If you'd like to express your interest, use the official RIWI Tour form."
+    },
+    "language": {
+      "outcome": "refused",
+      "action": null,
+      "bilingual": "Puedo ayudarte en español o inglés con información confirmada sobre RIWI Tour. / I can help in Spanish or English with verified information about RIWI Tour."
+    },
+    "unavailable": {
+      "outcome": "error",
+      "action": "open_official_channel",
+      "es": "Ahora mismo no puedo responder. Inténtalo de nuevo en unos minutos o consulta los canales oficiales de RIWI.",
+      "en": "I can't answer right now. Please try again in a few minutes or check RIWI's official channels."
+    }
+  }
+}
