@@ -38,9 +38,9 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `version` | 1 |
 | `topic` | `riwi_identity` |
 | `question` | ¿Qué es RIWI? |
-| `approved_answer_es` | RIWI forma talento Tech con una formación práctica en desarrollo de software e inteligencia artificial, inglés y habilidades para la vida. |
-| `approved_answer_en` | RIWI trains Tech talent through hands-on learning in software development and artificial intelligence, English and life skills. |
-| `source` | `apps/web/src/data/riwiContent.ts`: `OFFICIAL.tagline`, `PILLARS` |
+| `approved_answer_es` | RIWI es un Centro de Entrenamiento en Desarrollo de Software que forma personas para convertirse en developers y prepararse para el mundo laboral en el sector tecnológico. Su lema es "Be a coder, change your world". |
+| `approved_answer_en` | RIWI is a Software Development Training Center that prepares people to become developers and enter the job market in the technology sector. Its motto is "Be a coder, change your world". |
+| `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
 | `status` | `draft` |
 | `valid_from` | — |
 | `valid_until` | — |
@@ -48,7 +48,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | https://riwi.io/ |
 
-**Revisión requerida:** Confirmar el texto institucional.
+**Revisión requerida:** Confirmar la redacción final.
 
 ### KB-002 — Sede Barranquilla
 
@@ -58,9 +58,9 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `version` | 1 |
 | `topic` | `barranquilla_campus` |
 | `question` | ¿Dónde queda la sede y qué sede muestra la experiencia? |
-| `approved_answer_es` | RIWI Tour muestra la sede RIWI Barranquilla, ubicada en la Calle 40 #46-223, Barranquilla, Colombia. |
-| `approved_answer_en` | RIWI Tour shows the RIWI Barranquilla campus, located at Calle 40 #46-223, Barranquilla, Colombia. |
-| `source` | `apps/web/src/data/riwiContent.ts`: `OFFICIAL.approaText`, `OFFICIAL.addressFooter` |
+| `approved_answer_es` | RIWI Tour muestra RIWI Sede Barranquilla, ubicada en la Calle 40 #46-223, en Barrio Abajo, al lado de la Fábrica de Cultura. |
+| `approved_answer_en` | RIWI Tour shows the RIWI Barranquilla campus, located at Calle 40 #46-223, in the Barrio Abajo neighborhood, next to the Fábrica de Cultura. |
+| `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
 | `status` | `draft` |
 | `valid_from` | — |
 | `valid_until` | — |
@@ -68,7 +68,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | — |
 
-**Revisión requerida:** Confirmar la dirección, que se añadió a la respuesta desde la fuente, y la autorización de uso.
+**Revisión requerida:** Confirmar la redacción final.
 
 ### KB-003 — Pilares de formación
 
@@ -80,7 +80,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `question` | ¿Qué se aprende en RIWI? |
 | `approved_answer_es` | La formación de RIWI tiene tres pilares: desarrollo de software e inteligencia artificial, inglés y habilidades para la vida. |
 | `approved_answer_en` | RIWI's training has three pillars: software development and artificial intelligence, English and life skills. |
-| `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS` |
+| `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS`. Notas de contenido de RIWI, aprobadas por Maria Alejandra |
 | `status` | `draft` |
 | `valid_from` | — |
 | `valid_until` | — |
@@ -88,7 +88,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | — |
 
-**Revisión requerida:** Confirmar los nombres y el alcance de cada pilar.
+**Revisión requerida:** Confirmar la redacción final.
 
 ### KB-004 — Desarrollo de software e IA
 
@@ -108,7 +108,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | — |
 
-**Revisión requerida:** Confirmar que el mensaje refleje el programa vigente.
+**Revisión requerida:** Las notas de RIWI no confirman expresamente el pilar de software e inteligencia artificial. Confirmarlo junto con la redacción final.
 
 ### KB-005 — Inglés
 
@@ -120,7 +120,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `question` | ¿Por qué se incluye inglés en la formación? |
 | `approved_answer_es` | El inglés forma parte de la rutina de aprendizaje y ayuda a los coders a conectar con oportunidades del mercado global. |
 | `approved_answer_en` | English is part of the learning routine and helps coders connect with opportunities in the global market. |
-| `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS` (`globe`), `ROOMS` (`aula-ingles`) |
+| `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS` (`globe`), `ROOMS` (`aula-ingles`). Notas de contenido de RIWI, aprobadas por Maria Alejandra |
 | `status` | `draft` |
 | `valid_from` | — |
 | `valid_until` | — |
@@ -128,7 +128,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | — |
 
-**Revisión requerida:** Confirmar la metodología. La respuesta no menciona intensidad ni nivel requerido porque la fuente no los respalda.
+**Revisión requerida:** El pilar está confirmado. Confirmar la redacción final. La respuesta no menciona intensidad ni nivel requerido porque la fuente no los respalda.
 
 ### KB-006 — Habilidades para la vida
 
@@ -140,7 +140,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `question` | ¿Qué son las habilidades para la vida? |
 | `approved_answer_es` | Son el pilar de RIWI dedicado a la formación socioemocional y al trabajo en equipo. |
 | `approved_answer_en` | They are the RIWI pillar focused on socio-emotional learning and teamwork. |
-| `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS` (`users`), `ROOMS` (`socioemocional`) |
+| `source` | `apps/web/src/data/riwiContent.ts`: `PILLARS` (`users`), `ROOMS` (`socioemocional`). Notas de contenido de RIWI, aprobadas por Maria Alejandra |
 | `status` | `draft` |
 | `valid_from` | — |
 | `valid_until` | — |
@@ -148,7 +148,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | — |
 
-**Revisión requerida:** Confirmar la descripción institucional.
+**Revisión requerida:** El pilar está confirmado. Confirmar la redacción final.
 
 ### KB-007 — Espacios del recorrido
 
@@ -160,7 +160,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `question` | ¿Qué espacios puedo conocer en el recorrido? |
 | `approved_answer_es` | El recorrido presenta seis espacios: fachada y recepción, aula de desarrollo, aula de inglés, espacio socioemocional, zona de proyectos, y cierre y empleabilidad. |
 | `approved_answer_en` | The tour presents six spaces: facade and reception, development classroom, English classroom, socio-emotional space, projects zone, and closing and employability. |
-| `source` | `apps/web/src/data/riwiContent.ts`: `ROOMS` |
+| `source` | `apps/web/src/data/riwiContent.ts`: `ROOMS`. Notas de contenido de RIWI, aprobadas por Maria Alejandra |
 | `status` | `draft` |
 | `valid_from` | — |
 | `valid_until` | — |
@@ -168,7 +168,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | — |
 
-**Revisión requerida:** **No aprobar todavía.** La landing anuncia seis espacios, pero el juego actual muestra las calles y la Fábrica de Cultura, y solo tiene una sala de la sede, sin acceso desde la calle (`docs/es/services/godot.md`). Definir los espacios aprobados.
+**Revisión requerida:** **No aprobar todavía.** RIWI confirmó estos seis espacios y pidió no mostrar administración. Falta que el producto coincida: las tarjetas de la landing presentan otros cinco, incluida administración, y el juego solo tiene una sala de la sede, sin acceso desde la calle (`docs/es/services/godot.md`).
 
 ### KB-008 — Zona de proyectos
 
@@ -188,7 +188,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | — |
 
-**Revisión requerida:** **No aprobar todavía.** Depende de KB-007. Confirmar además los proyectos, las imágenes y sus autorizaciones.
+**Revisión requerida:** **No aprobar todavía.** Depende de KB-007. RIWI confirmó el espacio. Falta definir los proyectos que aparecen y sus autorizaciones.
 
 ### KB-009 — Empleabilidad y aliados
 
@@ -208,7 +208,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `reviewed_by` | — |
 | `links` | https://riwi.io/ |
 
-**Revisión requerida:** **No aprobar todavía.** Depende de KB-007. Confirmar además los aliados y sus enlaces.
+**Revisión requerida:** **No aprobar todavía.** Depende de KB-007. RIWI confirmó el espacio de cierre y empleabilidad. Falta confirmar los aliados y sus enlaces.
 
 ### KB-010 — Inscripción e interés
 
@@ -241,25 +241,106 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `approved_answer_es` | Las condiciones de las becas y las fechas de cada convocatoria se publican en los canales oficiales de RIWI. Consúltalas allí para tener la información vigente. |
 | `approved_answer_en` | Scholarship conditions and the dates of each call are published on RIWI's official channels. Please check them there for up-to-date information. |
 | `source` | Términos oficiales de la convocatoria, pendientes de aprobación |
-| `status` | `draft` |
+| `status` | `retired` |
 | `valid_from` | — |
 | `valid_until` | Por definir |
 | `reviewed_at` | — |
 | `reviewed_by` | — |
 | `links` | https://riwi.io/ |
 
-**Revisión requerida:** Confirmar que los canales oficiales publican esta información. La landing dice «Becas 100% condonables»; esa cifra no se incluye hasta que el equipo la valide con fecha de vigencia.
+**Revisión requerida:** Retirada antes de publicarse. RIWI pidió que el asistente no mencione convocatorias, y la información de becas la valida Jenny. Mientras tanto, estas preguntas reciben el mensaje de información no confirmada, con el canal oficial.
+
+### KB-012 — Modalidad
+
+| Campo | Valor |
+| --- | --- |
+| `id` | `KB-012` |
+| `version` | 1 |
+| `topic` | `training_pillars` |
+| `question` | ¿La formación es presencial o virtual? |
+| `approved_answer_es` | La formación de RIWI es 100% presencial, de lunes a viernes. |
+| `approved_answer_en` | RIWI's training is 100% in person, Monday to Friday. |
+| `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
+| `status` | `draft` |
+| `valid_from` | — |
+| `valid_until` | — |
+| `reviewed_at` | — |
+| `reviewed_by` | — |
+| `links` | — |
+
+**Revisión requerida:** Confirmar la redacción final. La respuesta no menciona horarios porque la fuente no los indica.
+
+### KB-013 — Duración
+
+| Campo | Valor |
+| --- | --- |
+| `id` | `KB-013` |
+| `version` | 1 |
+| `topic` | `training_pillars` |
+| `question` | ¿Cuánto dura la formación? |
+| `approved_answer_es` | La formación dura 10 meses, y hay 2 meses para la vinculación laboral. |
+| `approved_answer_en` | The training lasts 10 months, and there are 2 months for job placement. |
+| `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
+| `status` | `draft` |
+| `valid_from` | — |
+| `valid_until` | — |
+| `reviewed_at` | — |
+| `reviewed_by` | — |
+| `links` | — |
+
+**Revisión requerida:** Confirmar la redacción final y si los 2 meses son adicionales a los 10. La respuesta no debe dar a entender que se garantiza un empleo.
+
+### KB-014 — Metodología
+
+| Campo | Valor |
+| --- | --- |
+| `id` | `KB-014` |
+| `version` | 1 |
+| `topic` | `training_pillars` |
+| `question` | ¿Cómo es la metodología? |
+| `approved_answer_es` | El 30% del aprendizaje lo guía el team leader y el 70% es trabajo del coder. |
+| `approved_answer_en` | 30% of the learning is guided by the team leader and 70% is work done by the coder. |
+| `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
+| `status` | `draft` |
+| `valid_from` | — |
+| `valid_until` | — |
+| `reviewed_at` | — |
+| `reviewed_by` | — |
+| `links` | — |
+
+**Revisión requerida:** Confirmar la redacción final.
+
+### KB-015 — Tecnologías
+
+| Campo | Valor |
+| --- | --- |
+| `id` | `KB-015` |
+| `version` | 1 |
+| `topic` | `software_development_and_ai` |
+| `question` | ¿Qué tecnologías se aprenden? |
+| `approved_answer_es` | Según el módulo, se trabaja con Python, HTML, JavaScript y bases de datos. Después hay rutas avanzadas con otras tecnologías. |
+| `approved_answer_en` | Depending on the module, coders work with Python, HTML, JavaScript and databases. After that, there are advanced routes with other technologies. |
+| `source` | Notas de contenido de RIWI, aprobadas por Maria Alejandra |
+| `status` | `draft` |
+| `valid_from` | — |
+| `valid_until` | — |
+| `reviewed_at` | — |
+| `reviewed_by` | — |
+| `links` | — |
+
+**Revisión requerida:** Confirmar la redacción final y las tecnologías de las rutas avanzadas.
 
 ## Registro de validación
 
-| Campo | Valor pendiente |
+| Campo | Valor |
 | --- | --- |
-| Responsable de validación | Persona del equipo, por definir |
-| Fecha de validación | Por definir |
+| Responsable de validación | Maria Alejandra o Danitza. Becas y convocatorias: Jenny |
+| Contenido aprobado | Notas de contenido de RIWI. Aprobación de Maria Alejandra, comunicada por Aleja el 2026-12-23 |
+| Validación de la redacción de cada entrada | Pendiente |
 | Versión de la política de datos | Por definir |
 | Versión de los términos de convocatoria | Por definir |
 | URL oficial de inscripción | Por definir |
-| Espacios aprobados para la sede | Por definir |
+| Espacios aprobados para la sede | Todos, excepto administración (Danitza) |
 
 ## Checklist para publicar una entrada
 
