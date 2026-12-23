@@ -35,6 +35,11 @@ class KnowledgeEntry(BaseModel):
     reviewed_by: str | None = None
     links: tuple[str, ...] = ()
 
+    @property
+    def ref(self) -> str:
+        """The id and version that trace a reply to the approved content, as `KB-003@2`."""
+        return f"{self.id}@{self.version}"
+
     def is_eligible(self, today: date) -> bool:
         """Return whether the entry is approved, reviewed and valid on `today`."""
         return (

@@ -127,12 +127,13 @@ class AssistantService:
         else:
             response = self._fixed_reply(reason or Reason.CHECK_FAILED, language)
 
+        used_ids = set(response.kb_ids)
         logger.info(
-            "assistant_reply outcome=%s reason=%s language=%s kb_ids=%s prompt_version=%s latency_ms=%d",
+            "assistant_reply outcome=%s reason=%s language=%s kb_refs=%s prompt_version=%s latency_ms=%d",
             response.outcome.value,
             reason.value if reason else None,
             response.language.value,
-            ",".join(response.kb_ids),
+            ",".join(entry.ref for entry in entries if entry.id in used_ids),
             response.prompt_version,
             (time.perf_counter() - started) * 1000,
         )

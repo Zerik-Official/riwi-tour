@@ -13,6 +13,7 @@ from app.assistant.router import router as assistant_router
 from app.assistant.service import AssistantService
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
+from app.core.logs import configure_logging
 
 
 def create_app(
@@ -25,6 +26,7 @@ def create_app(
     The prompt is loaded and validated here, so a broken prompt stops the
     service at startup instead of failing on the first question.
     """
+    configure_logging()
     settings = settings or get_settings()
     prompt = load_prompt_bundle(settings.prompts_dir, settings.prompt_version)
 

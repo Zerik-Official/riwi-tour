@@ -1,5 +1,6 @@
 """Contract and guardrail tests for `POST /assistant/chat`, run against a fake provider."""
 
+import logging
 from datetime import date
 
 import pytest
@@ -47,6 +48,25 @@ def test_out_of_scope_uses_fixed_message(make_client):
     assert body["outcome"] == "refused"
     assert body["text"] == OUT_OF_SCOPE_ES
     assert body["action"] is None
+
+
+def test_log_records_the_version_of_used_entries_only(make_client, caplog):
+    used = APPROVED_ENTRY.model_copy(update={"version": 2})
+    unused = APPROVED_ENTRY.model_copy(update={"id": "KB-004"})
+    client, _ = make_client(lambda *_: reply_json(), entries=[used, unused])
+    with caplog.at_level(logging.INFO, logger="riwi.assistant"):
+        body = client.post("/assistant/chat", json={"message": "¿Qué se aprende?", "locale": "es"}).json()
+    assert body["kb_ids"] == ["KB-003"]
+    assert "kb_refs=KB-003@2 " in caplog.text
+    assert "KB-004" not in caplog.text
+    assert "¿Qué se aprende?" not in caplog.text
+
+
+def test_service_logs_are_enabled_once(make_client):
+    make_client()
+    make_client()
+    assert logging.getLogger("riwi.assistant").isEnabledFor(logging.INFO)
+    assert len(logging.getLogger("riwi").handlers) == 1
 
 
 def test_unsupported_language_gets_bilingual_message(make_client):
