@@ -120,8 +120,8 @@ const UNAVAILABLE_TEXT = {
 };
 
 const RATE_LIMITED_TEXT = {
-  es: 'Estás preguntando muy rápido 🦊. Espera unos segundos e inténtalo de nuevo.',
-  en: "You're asking very fast 🦊. Please wait a few seconds and try again.",
+  es: 'Estás preguntando muy rápido. Espera unos segundos e inténtalo de nuevo.',
+  en: "You're asking very fast. Please wait a few seconds and try again.",
 };
 
 /** Demo-only keyword replies. They state facts the team has not validated (issue #5). */
@@ -138,13 +138,22 @@ function buildLocalAssistantReply(query: string, locale: 'es' | 'en'): Assistant
     };
   }
 
+  if (q.includes('dura') || q.includes('meses') || q.includes('how long') || q.includes('months')) {
+    return {
+      text:
+        locale === 'es'
+          ? 'La formación dura 10 meses, y hay 2 meses para la vinculación laboral. Es 100% presencial, de lunes a viernes.'
+          : 'The training lasts 10 months, and there are 2 months for job placement. It is 100% in person, Monday to Friday.',
+    };
+  }
+
   if (q.includes('beca') || q.includes('costo') || q.includes('gratis') || q.includes('condonab') || q.includes('postul') || q.includes('scholar')) {
     return {
       text:
         locale === 'es'
-          ? 'En RIWI ofrecemos becas 100% condonables con formación intensiva presencial. Cuando terminas tu entrenamiento y consigues empleo en tecnología, tu formación queda respaldada. Puedes postularte desde riwi.io en "Quiero ser Coder".'
-          : 'At RIWI we offer 100% forgivable scholarships with intensive in-person training. You can apply directly at riwi.io under "I want to be a Coder".',
-      action: 'go_aliados',
+          ? '¡Buena pregunta! Todavía no tengo esa información confirmada y prefiero no darte un dato equivocado. En los canales oficiales de RIWI te pueden ayudar.'
+          : "Good question! I don't have that information confirmed yet, and I'd rather not give you a wrong answer. RIWI's official channels can help you.",
+      action: 'open_official_channel',
     };
   }
 
@@ -191,8 +200,8 @@ function buildLocalAssistantReply(query: string, locale: 'es' | 'en'): Assistant
   return {
     text:
       locale === 'es'
-        ? '¡Soy el Zorro Astronauta de RIWI 🦊! Puedo contarte sobre nuestras becas 100% condonables, los 3 pilares de formación, la ubicación en Calle 40 #46-223, las 6 salas o abrir el Recorrido 3D.'
-        : "I'm RIWI's Astronaut Fox 🦊! Ask me about our 100% forgivable scholarships, our 3 training pillars, our Calle 40 #46-223 campus, the 6 tour rooms, or starting the 3D tour.",
+        ? '¡Soy Riwito, el zorro de RIWI! Puedo contarte sobre los 3 pilares de formación, cuánto dura, dónde queda la sede y sus espacios, o abrir el Recorrido 3D.'
+        : "I'm Riwito, RIWI's fox! Ask me about the 3 training pillars, how long the training is, where the campus is and its spaces, or start the 3D tour.",
   };
 }
 

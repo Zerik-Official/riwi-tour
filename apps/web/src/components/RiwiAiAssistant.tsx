@@ -35,18 +35,18 @@ interface RiwiAiAssistantProps {
 
 const CONTEXT_BUBBLES: Record<Locale, Record<LandingSectionId, string>> = {
   es: {
-    inicio: '¡Hola! Soy el Zorro de RIWI 🦊. ¿Quieres que te guíe por Barranquilla o entramos directo al 3D?',
+    inicio: '¡Hola! Soy Riwito, el zorro de RIWI. ¿Quieres que te guíe por Barranquilla o entramos directo al 3D?',
     pilares: 'Aquí formamos talento Tech con IA, inglés diario y habilidades para la vida.',
     recorrido: 'En esta ventana puedes abrir el recorrido 3D sin instalar nada. ¿Listo?',
-    espacios: 'Estas son las 6 salas de la Calle 40 #46-223. Pregúntame por cualquiera.',
+    espacios: 'Estos son los espacios de la sede. Pregúntame por cualquiera.',
     sedes: '¡Hola! ¿Quieres conocer nuestras sedes en Colombia?',
     aliados: 'Empresas líderes contratan a nuestros coders. ¿Quieres postularte?',
   },
   en: {
-    inicio: "Hi! I'm RIWI's Fox 🦊. Want a tour around Barranquilla or jump straight into 3D?",
+    inicio: "Hi! I'm Riwito, RIWI's fox. Want a tour around Barranquilla or jump straight into 3D?",
     pilares: 'Here we train Tech talent with AI, daily English, and life skills.',
     recorrido: 'In this window you can launch the 3D tour with zero installs. Ready?',
-    espacios: 'These are the 6 rooms at Calle 40 #46-223. Ask me about any of them!',
+    espacios: 'These are the campus spaces. Ask me about any of them!',
     sedes: 'Hi! Would you like to discover our campuses in Colombia?',
     aliados: 'Leading companies hire our coders. Ready to apply?',
   },
@@ -54,13 +54,13 @@ const CONTEXT_BUBBLES: Record<Locale, Record<LandingSectionId, string>> = {
 
 const QUICK_CHIPS: Record<Locale, { label: string; isTour?: boolean }[]> = {
   es: [
-    { label: '¿Cómo funcionan las becas?' },
+    { label: '¿Cuánto dura la formación?' },
     { label: '¿Dónde queda la sede?' },
     { label: '¿Qué se aprende?' },
     { label: 'Iniciar Recorrido 3D', isTour: true },
   ],
   en: [
-    { label: 'How do scholarships work?' },
+    { label: 'How long is the training?' },
     { label: 'Where is the campus?' },
     { label: 'What will I learn?' },
     { label: 'Start 3D Tour', isTour: true },
@@ -84,8 +84,8 @@ function getInitialMessages(locale: Locale): ChatMessage[] {
       role: 'assistant',
       text:
         locale === 'es'
-          ? '¡Hola! Soy el Zorro Astronauta de RIWI 🦊. Pregúntame sobre becas, la sede Barranquilla, las 6 salas o inicia el Recorrido 3D.'
-          : "Hi! I'm RIWI's Astronaut Fox 🦊. Ask me about scholarships, the Barranquilla campus, the 6 rooms, or start the 3D Tour.",
+          ? '¡Hola! Soy Riwito, el zorro de RIWI. Pregúntame sobre la formación, la sede Barranquilla o sus espacios, o inicia el Recorrido 3D.'
+          : "Hi! I'm Riwito, RIWI's fox. Ask me about the training, the Barranquilla campus or its spaces, or start the 3D Tour.",
     },
   ];
 }
@@ -219,8 +219,8 @@ export default function RiwiAiAssistant({
         role: 'assistant',
         text:
           locale === 'es'
-            ? '¡Listo, reiniciamos el chat! 🦊 ¿Qué te gustaría saber de la sede RIWI Barranquilla?'
-            : 'Chat cleared! 🦊 What would you like to know about the RIWI Barranquilla campus?',
+            ? '¡Listo, reiniciamos el chat! ¿Qué te gustaría saber de la sede RIWI Barranquilla?'
+            : 'Chat cleared! What would you like to know about the RIWI Barranquilla campus?',
       },
     ];
     setMessages(initial);
@@ -234,7 +234,7 @@ export default function RiwiAiAssistant({
       {/* Panel de Chat */}
       {open && (
         <section
-          aria-label={locale === 'es' ? 'Asistente IA Zorro RIWI' : 'RIWI Fox AI Assistant'}
+          aria-label={locale === 'es' ? 'Riwito, asistente de IA de RIWI' : 'Riwito, RIWI AI assistant'}
           className="animate-fade-up flex h-[480px] max-h-[75dvh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:w-[360px]"
         >
           {/* Header del chat */}
@@ -254,7 +254,7 @@ export default function RiwiAiAssistant({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <strong className="truncate text-[13px] font-bold text-[#131A38]">
-                    Zorro RIWI
+                    Riwito
                   </strong>
                   <span className="rounded bg-[#131A38] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#AAA2FF]">
                     &lt;/Riwi&gt;
@@ -430,8 +430,8 @@ export default function RiwiAiAssistant({
                     ? `Espera ${waitSeconds} s…`
                     : `Wait ${waitSeconds} s…`
                   : locale === 'es'
-                    ? 'Pregúntale al Zorro de RIWI…'
-                    : 'Ask RIWI Fox…'
+                    ? 'Pregúntale a Riwito…'
+                    : 'Ask Riwito…'
               }
               className="h-9 flex-1 rounded-full border border-slate-200 bg-[#F8FAFC] px-3.5 text-[13px] text-[#131A38] outline-none transition placeholder:text-slate-400 focus:border-[#6B5CE7] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B5CE7]"
             />
@@ -493,8 +493,8 @@ export default function RiwiAiAssistant({
               ? 'Minimizar asistente IA'
               : 'Minimize AI assistant'
             : locale === 'es'
-              ? 'Abrir asistente IA del Zorro RIWI'
-              : 'Open RIWI Fox AI assistant'
+              ? 'Abrir el chat con Riwito, asistente de IA'
+              : 'Open the chat with Riwito, AI assistant'
         }
         className="group relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#6B5CE7] bg-white shadow-lg transition duration-300 hover:scale-105 hover:shadow-[0_12px_30px_rgba(107,92,231,0.35)] sm:h-16 sm:w-16"
       >
