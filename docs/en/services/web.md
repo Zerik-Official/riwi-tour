@@ -66,7 +66,7 @@ A tracking or metrics failure is silent and never breaks the experience. An assi
 | Variable | Description |
 | --- | --- |
 | `VITE_API_URL` | Base URL of the REST backend, without a trailing slash. Read at build time and embedded in the bundle, so it never holds secrets. |
-| `VITE_ASSISTANT_DEMO` | `true` enables the local keyword replies of the assistant when there is no `VITE_API_URL`. They are not validated, so it is for demos only. |
+| `VITE_ASSISTANT_DEMO` | `true` enables the local keyword replies of the assistant when there is no `VITE_API_URL`. They are not validated, so it is for demos only. The `dev` deployment turns it on; production never does. |
 
 ## Scripts
 

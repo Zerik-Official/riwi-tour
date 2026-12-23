@@ -139,6 +139,7 @@ jobs:
         working-directory: apps/web
         env:
           VITE_DEBUG_TOOLS: ${{ env.DEPLOY_BRANCH != 'main' }}
+          VITE_ASSISTANT_DEMO: ${{ env.DEPLOY_BRANCH == 'dev' }}
         run: bun run build
 
       - name: Check the build output

@@ -66,7 +66,7 @@ Un fallo del tracking o de las métricas es silencioso y nunca rompe la experien
 | Variable | Descripción |
 | --- | --- |
 | `VITE_API_URL` | URL base del backend REST, sin barra final. Se lee al compilar y queda dentro del bundle, por lo que nunca debe contener secretos. |
-| `VITE_ASSISTANT_DEMO` | `true` activa las respuestas locales por palabra clave del asistente cuando no hay `VITE_API_URL`. No están validadas, así que es solo para demos. |
+| `VITE_ASSISTANT_DEMO` | `true` activa las respuestas locales por palabra clave del asistente cuando no hay `VITE_API_URL`. No están validadas, así que es solo para demos. El despliegue de `dev` lo activa; producción nunca. |
 
 ## Scripts
 
