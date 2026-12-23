@@ -236,6 +236,11 @@ export interface UiStrings {
   qualityLowHint: string;
   qualityAdvice: string;
   qualityReloadNote: string;
+  turnstileUnavailable: string;
+  turnstileBlocked: string;
+  turnstileFailed: string;
+  turnstileUnsupported: string;
+  turnstileRetry: string;
   conversionTitle: string;
   conversionSubtitle: string;
   conversionContinue: string;
@@ -350,6 +355,11 @@ export const UI: Record<Locale, UiStrings> = {
     qualityLowHint: 'La más liviana',
     qualityAdvice: 'Si la experiencia se cierra, se ve en negro o va lenta, baja la calidad.',
     qualityReloadNote: 'Al cambiarla la experiencia se recarga y puedes continuar donde ibas.',
+    turnstileUnavailable: 'La verificación de seguridad no está disponible en este momento.',
+    turnstileBlocked: 'No se pudo cargar la verificación de seguridad. Revisa tu conexión o desactiva el bloqueador de contenido en esta página.',
+    turnstileFailed: 'No se pudo completar la verificación de seguridad. Inténtalo de nuevo.',
+    turnstileUnsupported: 'Tu navegador no es compatible con la verificación de seguridad. Actualízalo o usa otro.',
+    turnstileRetry: 'Reintentar',
     conversionTitle: '¡Gracias por recorrer RIWI Barranquilla con nuestro Zorro Astronauta!',
     conversionSubtitle: 'Completaste el recorrido por la sede. Elige cómo quieres continuar tu historia con RIWI.',
     conversionContinue: 'Seguir explorando la sede',
@@ -462,6 +472,11 @@ export const UI: Record<Locale, UiStrings> = {
     qualityLowHint: 'The lightest',
     qualityAdvice: 'If the experience closes, turns black or runs slowly, lower the quality.',
     qualityReloadNote: 'Changing it reloads the experience and you can continue where you were.',
+    turnstileUnavailable: 'The security check is not available right now.',
+    turnstileBlocked: 'The security check could not load. Check your connection or turn off the content blocker on this page.',
+    turnstileFailed: 'The security check could not be completed. Try again.',
+    turnstileUnsupported: 'Your browser does not support the security check. Update it or use another one.',
+    turnstileRetry: 'Try again',
     conversionTitle: 'Thanks for touring RIWI Barranquilla with our Astronaut Fox!',
     conversionSubtitle: 'You completed the campus tour. Choose how to continue your RIWI story.',
     conversionContinue: 'Keep exploring the campus',

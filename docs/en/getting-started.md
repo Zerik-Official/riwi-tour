@@ -99,6 +99,7 @@ With the project open, check that **Project → Project Settings → Plugins →
    | Variable | Required | Description |
    | --- | --- | --- |
    | `VITE_API_URL` | No | Base URL of the REST backend. Without it, the metrics are mocked locally and the events stay in `sessionStorage`. |
+   | `VITE_TURNSTILE_SITE_KEY` | No | Public site key of Cloudflare Turnstile. See [Web app](services/web.md#test-keys) for the test keys. |
 
    ```bash
    cp apps/web/.env.example apps/web/.env

@@ -139,6 +139,7 @@ jobs:
         working-directory: apps/web
         env:
           VITE_DEBUG_TOOLS: ${{ env.DEPLOY_BRANCH != 'main' }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
         run: bun run build
 
       - name: Check the build output
