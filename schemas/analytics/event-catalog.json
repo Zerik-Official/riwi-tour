@@ -47,7 +47,7 @@
       "sources": ["server"],
       "required": ["reason"],
       "properties": {
-        "reason": { "type": "string", "enum": ["unknown", "out_of_scope", "language", "manipulation", "check_failed"] }
+        "reason": { "type": "string", "enum": ["unknown", "out_of_scope", "language", "manipulation", "personal_data", "check_failed"] }
       }
     },
     "assistant_error": {
