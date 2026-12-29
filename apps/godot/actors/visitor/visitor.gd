@@ -1,14 +1,35 @@
 ## First-person visitor that walks through the experience with gravity and collisions.
 ## Reads the [code]move_*[/code] and [code]jump[/code] actions, which are fed by keyboard, gamepad or the touch controls.
+##
+## While [member is_flying] the visitor moves towards where the camera looks, through everything, goes up with
+## [code]jump[/code] and down with Shift.
 class_name Visitor
 extends CharacterBody3D
 
 @export var settings: VisitorMovementSettings
 
+const _LOWEST_FLIGHT: float = 0.2
+
 @onready var _look: VisitorLook = $VisitorLook
 @onready var _head: Node3D = $Head
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _solid_mask: int = 0
+
+## Whether the visitor flies, free from the gravity and the walls. When it ends the visitor falls to the ground.
+var is_flying: bool = false:
+	set(value):
+		if value == is_flying:
+			return
+		is_flying = value
+		velocity = Vector3.ZERO
+		if value:
+			_solid_mask = collision_mask
+		collision_mask = 0 if value else _solid_mask
+		motion_mode = MOTION_MODE_FLOATING if value else MOTION_MODE_GROUNDED
+
+## Speed of the flight, in metres per second.
+var fly_speed: float = 12.0
 
 ## Camera of the visitor's eyes.
 var camera: Camera3D:
@@ -30,9 +51,13 @@ var camera_pitch: float:
 
 func _ready() -> void:
 	_look.setup(self, _head, settings)
+	fly_speed = settings.fly_speed
 
 
 func _physics_process(delta: float) -> void:
+	if is_flying:
+		_fly(delta)
+		return
 	if not is_on_floor():
 		velocity.y -= _gravity * settings.gravity_scale * delta
 	elif controls_enabled and Input.is_action_just_pressed(&"jump"):
@@ -61,9 +86,26 @@ func apply_touch_look(drag: Vector2) -> void:
 		_look.apply_touch_drag(drag)
 
 
+func _fly(delta: float) -> void:
+	var target: Vector3 = _read_flight_direction() * fly_speed if controls_enabled else Vector3.ZERO
+	velocity = velocity.move_toward(target, fly_speed * delta / settings.fly_smoothing)
+	move_and_slide()
+	global_position.y = maxf(global_position.y, _LOWEST_FLIGHT)
+
+
+func _read_flight_direction() -> Vector3:
+	var input: Vector2 = _read_move_input()
+	var rise: float = Input.get_action_strength(&"jump") - float(Input.is_physical_key_pressed(KEY_SHIFT))
+	return (transform.basis * _head.basis * Vector3(input.x, 0.0, input.y) + Vector3.UP * rise).limit_length(1.0)
+
+
 func _read_move_direction() -> Vector3:
-	var input: Vector2 = Vector2(
+	var input: Vector2 = _read_move_input()
+	return transform.basis * Vector3(input.x, 0.0, input.y)
+
+
+func _read_move_input() -> Vector2:
+	return Vector2(
 		Input.get_axis(&"move_left", &"move_right"),
 		Input.get_axis(&"move_forward", &"move_back")
 	).limit_length(1.0)
-	return transform.basis * Vector3(input.x, 0.0, input.y)
