@@ -1,0 +1,14 @@
+@import "tailwindcss" source(none);
+@source "./sprites.tsx";
+
+/* The colours of RIWI, the same as in src/index.css. */
+@theme {
+  --color-riwi: #6b5cff;
+  --color-riwi-hover: #5849eb;
+  --color-lavender: #e1deff;
+  --color-lavender-mid: #aaa2ff;
+  --color-riwi-ink: #131a38;
+  --color-riwi-night: #211a61;
+  --color-riwi-indigo: #3b32a0;
+  --color-riwi-coral: #ff9a83;
+}

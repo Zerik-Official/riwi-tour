@@ -38,6 +38,12 @@ const SAFE_AREA = {
   paddingRight: 'env(safe-area-inset-right)',
 } as const;
 
+/** Keeps a menu of the game, which cannot see the notch of the phone, out from under it. */
+const SIDE_SAFE_AREA = {
+  paddingLeft: SAFE_AREA.paddingLeft,
+  paddingRight: SAFE_AREA.paddingRight,
+} as const;
+
 type LockableOrientation = ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> };
 
 /** Asks the browser to keep the screen in landscape. It is ignored where the browser does not allow it. */
@@ -88,7 +94,7 @@ export default function GodotViewer({
   const settingsOpenRef = useRef(settingsOpen);
   const t = UI[locale];
   const src = useMemo(() => buildGodotUrl(utm), [utm]);
-  useExperienceBridge(iframeRef, {
+  const { menuOpen } = useExperienceBridge(iframeRef, {
     analytics: true,
     layout: expanded ? 'expanded' : 'collapsed',
     locale,
@@ -165,6 +171,7 @@ export default function GodotViewer({
 
   if (!open) return null;
 
+  const showHud = expanded && !menuOpen;
   const showRotation = expanded && isTouch && isPortrait && !portraitAccepted;
 
   const handleFinish = () => {
@@ -185,6 +192,7 @@ export default function GodotViewer({
   };
 
   const toggleDebug = () => {
+    setSettingsOpen(false);
     iframeRef.current?.contentWindow?.postMessage(TOGGLE_DEBUG_MESSAGE, window.location.origin);
     iframeRef.current?.focus();
   };
@@ -202,12 +210,12 @@ export default function GodotViewer({
           ? 'fixed inset-0 z-[60] flex flex-col bg-[#171e4a]'
           : 'absolute inset-0 z-10 flex flex-col bg-[#171e4a]'
       }
-      style={expanded ? { height: '100dvh' } : undefined}
+      style={expanded ? { height: '100dvh', ...(menuOpen && SIDE_SAFE_AREA) } : undefined}
       role={expanded ? 'dialog' : 'region'}
       aria-modal={expanded || undefined}
       aria-label="Recorrido 3D RIWI Barranquilla"
     >
-      {expanded ? (
+      {showHud && (
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20" style={SAFE_AREA}>
           <div className={`flex items-start justify-between gap-2 ${isTouch ? 'p-2' : 'gap-3 p-4 sm:p-5'}`}>
             <div className="flex items-center gap-3">
@@ -271,7 +279,9 @@ export default function GodotViewer({
             </div>
           </div>
         </div>
-      ) : (
+      )}
+
+      {!expanded && (
         <div className="absolute right-3 top-3 z-20 flex items-center gap-2">
           <button
             type="button"
@@ -303,7 +313,7 @@ export default function GodotViewer({
         allowFullScreen
       />
 
-      {expanded && settingsOpen && (
+      {showHud && settingsOpen && (
         <div
           className="animate-fade-up absolute z-30 w-[min(22rem,calc(100%-1rem))] rounded-2xl border border-white/20 bg-[#101521]/90 p-4 shadow-[0_18px_40px_rgba(0,0,0,0.4)] backdrop-blur-md"
           style={{
@@ -315,7 +325,7 @@ export default function GodotViewer({
         </div>
       )}
 
-      {expanded && isTouch && guideVisible && !showRotation && !settingsOpen && (
+      {showHud && isTouch && guideVisible && !showRotation && !settingsOpen && (
         <div
           className="pointer-events-auto absolute z-20 flex max-w-[16rem] items-center gap-2 rounded-xl bg-white/95 p-2 shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-md"
           style={{ top: 'calc(env(safe-area-inset-top) + 3.5rem)', left: 'max(0.5rem, env(safe-area-inset-left))' }}
@@ -335,7 +345,7 @@ export default function GodotViewer({
         </div>
       )}
 
-      {expanded && !isTouch && (
+      {showHud && !isTouch && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 p-4 sm:p-5">
           <div className="flex max-w-[400px] items-center gap-3 rounded-xl bg-white/95 p-3 shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
             <span className="h-[52px] w-[52px] shrink-0 overflow-hidden rounded-lg bg-[#e4ecff]">

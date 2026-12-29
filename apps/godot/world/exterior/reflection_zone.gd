@@ -8,6 +8,7 @@ class_name ReflectionZone
 extends Node3D
 
 ## Size of the box, in metres, centred on the node. The probe affects the meshes inside it and captures from its centre.
+## No side may lie on the ground or on a wall: its pixels would fall in and out of the box and flicker.
 @export var size: Vector3 = Vector3(20.0, 12.0, 20.0)
 ## Shortest time, in seconds, between two captures of the probe.
 @export_range(10.0, 3600.0, 1.0, "suffix:s") var refresh_interval: float = 120.0

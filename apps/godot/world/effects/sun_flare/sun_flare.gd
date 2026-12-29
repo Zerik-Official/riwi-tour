@@ -1,6 +1,6 @@
-## Lens flare drawn over the screen while the visitor looks towards the sun: a glow and a starburst on the sun and
-## a chain of aperture-shaped ghosts mirrored through the middle of the screen. It fades out when a building,
-## the visitor or the horizon hides the sun.
+## Glare drawn over the screen while the visitor looks towards the sun: a blinding centre with fine uneven rays and a
+## faint halo, and some soft reflections mirrored through the middle of the screen. It fades out when a building,
+## the visitor or the horizon hides the sun, little by little as the edge of the building crosses it.
 class_name SunFlare
 extends CanvasLayer
 
@@ -17,9 +17,15 @@ extends CanvasLayer
 
 const _SCREEN_MARGIN: float = 0.15
 const _HORIZON_FADE: float = 0.12
+## How much of the colour of the light is lost in the glare.
+const _WHITENING: float = 0.35
+## Points of the sun and of its glow that are looked at, in radians away from its middle.
+const _SAMPLES: Array[Vector2] = [
+	Vector2.ZERO, Vector2(0.02, 0.0), Vector2(-0.02, 0.0), Vector2(0.0, 0.02), Vector2(0.0, -0.02),
+]
 
 var _visibility: float = 0.0
-var _occluded: bool = true
+var _exposure: float = 0.0
 
 @onready var _overlay: ColorRect = $Overlay
 @onready var _material: ShaderMaterial = _overlay.material as ShaderMaterial
@@ -32,12 +38,21 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null or sun == null:
-		_occluded = true
+		_exposure = 0.0
 		return
 	var origin: Vector3 = camera.global_position
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + _sun_direction() * occlusion_distance,
-		occlusion_mask, _bodies_holding(camera))
-	_occluded = not camera.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	var space: PhysicsDirectSpaceState3D = camera.get_world_3d().direct_space_state
+	var basis: Basis = sun.global_transform.basis.orthonormalized()
+	var bodies: Array[RID] = _bodies_holding(camera)
+	var free: int = 0
+	for sample: Vector2 in _SAMPLES:
+		var target: Vector3 = origin + (basis * Vector3(sample.x, sample.y, 1.0)).normalized() * occlusion_distance
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(origin, target, occlusion_mask, bodies)).is_empty():
+			free += 1
+		elif sample == Vector2.ZERO:
+			free = 0
+			break
+	_exposure = float(free) / _SAMPLES.size()
 
 
 func _process(delta: float) -> void:
@@ -49,7 +64,7 @@ func _process(delta: float) -> void:
 
 func _target_visibility() -> float:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null or sun == null or not sun.visible or sun.light_energy <= 0.0 or _occluded:
+	if camera == null or sun == null or not sun.visible or sun.light_energy <= 0.0 or _exposure <= 0.0:
 		return 0.0
 	var to_sun: Vector3 = _sun_direction()
 	var far_point: Vector3 = camera.global_position + to_sun * occlusion_distance
@@ -59,13 +74,19 @@ func _target_visibility() -> float:
 	var uv: Vector2 = camera.unproject_position(far_point) / size
 	_material.set_shader_parameter("sun_position", uv)
 	_material.set_shader_parameter("aspect", size.x / size.y)
+	_material.set_shader_parameter("sun_color", _tint())
 	var outside: float = maxf(maxf(-uv.x, uv.x - 1.0), maxf(-uv.y, uv.y - 1.0))
 	var on_screen: float = 1.0 - clampf(outside / _SCREEN_MARGIN, 0.0, 1.0)
-	return on_screen * smoothstep(0.0, _HORIZON_FADE, to_sun.y)
+	return _exposure * on_screen * smoothstep(0.0, _HORIZON_FADE, to_sun.y)
 
 
 func _sun_direction() -> Vector3:
 	return sun.global_transform.basis.z.normalized()
+
+
+func _tint() -> Vector3:
+	var color: Color = sun.light_color.lerp(Color.WHITE, _WHITENING)
+	return Vector3(color.r, color.g, color.b) / maxf(maxf(color.r, color.g), maxf(color.b, 0.001))
 
 
 func _bodies_holding(camera: Camera3D) -> Array[RID]:

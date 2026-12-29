@@ -26,6 +26,13 @@ const _TIER_NAMES: Dictionary[String, Tier] = {"high": Tier.HIGH, "medium": Tier
 const _QUALITY_QUERY: String = "new URLSearchParams(window.location.search).get('quality') || ''"
 const _RAIN_PARTICLES: Dictionary[Tier, int] = {Tier.HIGH: 2400, Tier.MEDIUM: 700, Tier.LOW: 220}
 const _PROPS_DRAW_DISTANCE: Dictionary[Tier, float] = {Tier.HIGH: 170.0, Tier.MEDIUM: 120.0, Tier.LOW: 85.0}
+const _LEAVES_DRAW_DISTANCE: Dictionary[Tier, float] = {Tier.HIGH: 45.0, Tier.MEDIUM: 28.0, Tier.LOW: 12.0}
+const _STREET_LIGHTS: Dictionary[Tier, int] = {Tier.HIGH: 5, Tier.MEDIUM: 2, Tier.LOW: 0}
+const _MSAA: Dictionary[Tier, Viewport.MSAA] = {
+	Tier.HIGH: Viewport.MSAA_4X, Tier.MEDIUM: Viewport.MSAA_2X, Tier.LOW: Viewport.MSAA_DISABLED,
+}
+const _TONEMAP_EXPOSURE: float = 0.72
+const _TONEMAP_WHITE: float = 3.0
 const _HIGH_TEXTURE_SIZE: int = 1024
 const _MEDIUM_TEXTURE_SIZE: int = 512
 const _LOW_TEXTURE_SIZE: int = 256
@@ -54,6 +61,27 @@ func props_draw_distance() -> float:
 	return _PROPS_DRAW_DISTANCE[tier]
 
 
+## Returns the distance, in metres, beyond which the trees show their light crown, in the chosen [member tier].
+func leaves_draw_distance() -> float:
+	return _LEAVES_DRAW_DISTANCE[tier]
+
+
+## Returns how many street lamps near the camera may be real lights at night in the chosen [member tier]. The others
+## only show their glow, see [NightLights].
+func street_lights() -> int:
+	return _STREET_LIGHTS[tier]
+
+
+## Returns whether the ground may use the shader that hides its tiling and gives it relief, see [GroundDetail].
+func ground_detail() -> bool:
+	return tier == Tier.HIGH
+
+
+## Returns whether the rain may leave puddles on the streets, see [Puddles].
+func puddles() -> bool:
+	return tier != Tier.LOW
+
+
 ## Returns whether the windows may reflect the nearby streets through reflection probes in the chosen [member tier].
 ## Without them they reflect only the sky.
 func local_reflections() -> bool:
@@ -78,9 +106,10 @@ func emission_scale() -> float:
 
 
 ## Lightens [param world] for the chosen [member tier] and returns the node that holds its sky. The richest tier
-## changes nothing and returns [param sky]. The other tiers replace [param sky] with a lighter background, keep
+## keeps everything and returns [param sky]. The other tiers replace [param sky] with a lighter background, keep
 ## [param sun] as the only light and hide [param flare].
 func apply(world: Node3D, sky: Sky3D, sun: DirectionalLight3D, flare: SunFlare) -> WorldEnvironment:
+	world.get_viewport().msaa_3d = _MSAA[tier]
 	if tier == Tier.HIGH:
 		return sky
 	flare.visible = false
@@ -90,7 +119,9 @@ func apply(world: Node3D, sky: Sky3D, sun: DirectionalLight3D, flare: SunFlare) 
 	environment.ambient_light_color = SkyPalette.day().ambient
 	environment.ambient_light_energy = SkyPalette.DAY_AMBIENT_ENERGY
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = _TONEMAP_EXPOSURE
+	environment.tonemap_white = _TONEMAP_WHITE
 	var background: WorldEnvironment = WorldEnvironment.new()
 	background.environment = environment
 	sun.reparent(world)

@@ -12,7 +12,7 @@ const DAY_BLEND_HOURS: float = 1.5
 ## Hours before the sunrise at which the night palette ends, and after the sunset at which it is complete.
 const NIGHT_BLEND_HOURS: float = 1.0
 ## Peak energy of the sun light on a clear day.
-const SUN_ENERGY: float = 1.4
+const SUN_ENERGY: float = 2.0
 ## Peak energy of the moon light on a clear night.
 const MOON_ENERGY: float = 0.3
 ## Ambient light energy on a clear day.

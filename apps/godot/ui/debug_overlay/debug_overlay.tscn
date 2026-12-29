@@ -1,28 +1,215 @@
 [gd_scene format=3 uid="uid://qovd84px6pce"]
 
 [ext_resource type="Script" path="res://ui/debug_overlay/debug_overlay.gd" id="1_38iuu"]
+[ext_resource type="Script" path="res://ui/debug_overlay/debug_sky_panel.gd" id="2_sky"]
+[ext_resource type="Script" path="res://ui/debug_overlay/debug_flight_panel.gd" id="3_flight"]
+[ext_resource type="Texture2D" path="res://ui/theme/textures/icon_close.png" id="4_close"]
+[ext_resource type="Texture2D" path="res://ui/theme/textures/icon_fly.png" id="5_fly"]
+[ext_resource type="Texture2D" path="res://ui/theme/textures/icon_live.png" id="6_live"]
+[ext_resource type="Theme" path="res://ui/theme/riwi_theme.tres" id="9_theme"]
 
 [node name="DebugOverlay" type="CanvasLayer" unique_id=1148152916]
 layer = 100
 script = ExtResource("1_38iuu")
 
-[node name="Panel" type="PanelContainer" parent="." unique_id=1347715255]
-offset_left = 12.0
-offset_top = 12.0
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("9_theme")
 
-[node name="Margin" type="MarginContainer" parent="Panel" unique_id=23044155]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
+[node name="Panel" type="PanelContainer" parent="Root" unique_id=1347715255]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 420.0
+offset_bottom = 634.0
 
-[node name="Content" type="VBoxContainer" parent="Panel/Margin" unique_id=1347715256]
+[node name="Layout" type="VBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Root/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Panel/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+text = "debug.title"
+
+[node name="Fps" type="Label" parent="Root/Panel/Layout/Header"]
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+auto_translate_mode = 2
+text = "60 FPS"
+
+[node name="Close" type="Button" parent="Root/Panel/Layout/Header"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+tooltip_text = "debug.close"
+focus_mode = 0
+theme_override_constants/icon_max_width = 16
+icon = ExtResource("4_close")
+icon_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Panel/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel/Layout/Scroll" unique_id=1347715256]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="Sky" type="VBoxContainer" parent="Root/Panel/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 7
+script = ExtResource("2_sky")
+
+[node name="Weather" type="PanelContainer" parent="Root/Panel/Layout/Scroll/Content/Sky"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+mouse_filter = 1
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel/Layout/Scroll/Content/Sky/Weather"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Heading" type="Label" parent="Root/Panel/Layout/Scroll/Content/Sky/Weather/Content"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "debug.weather"
+
+[node name="Grid" type="GridContainer" parent="Root/Panel/Layout/Scroll/Content/Sky/Weather/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="Time" type="PanelContainer" parent="Root/Panel/Layout/Scroll/Content/Sky"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+mouse_filter = 1
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel/Layout/Scroll/Content/Sky/Time"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Root/Panel/Layout/Scroll/Content/Sky/Time/Content"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Content" unique_id=270059704]
+[node name="Heading" type="Label" parent="Root/Panel/Layout/Scroll/Content/Sky/Time/Content/Header"]
 layout_mode = 2
-text = "Debug"
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+text = "debug.time"
 
-[node name="Teleports" type="HBoxContainer" parent="Panel/Margin/Content" unique_id=1347715257]
+[node name="Live" type="Button" parent="Root/Panel/Layout/Scroll/Content/Sky/Time/Content/Header"]
 layout_mode = 2
+tooltip_text = "debug.live_hint"
+focus_mode = 0
+theme_type_variation = &"ToggleButton"
+theme_override_constants/icon_max_width = 16
+toggle_mode = true
+text = "debug.live"
+icon = ExtResource("6_live")
+
+[node name="Grid" type="GridContainer" parent="Root/Panel/Layout/Scroll/Content/Sky/Time/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="Flight" type="PanelContainer" parent="Root/Panel/Layout/Scroll/Content"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+mouse_filter = 1
+script = ExtResource("3_flight")
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel/Layout/Scroll/Content/Flight"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Toggle" type="Button" parent="Root/Panel/Layout/Scroll/Content/Flight/Content"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ToggleButton"
+theme_override_constants/icon_max_width = 20
+theme_override_font_sizes/font_size = 15
+toggle_mode = true
+text = "debug.fly"
+icon = ExtResource("5_fly")
+
+[node name="Speed" type="HBoxContainer" parent="Root/Panel/Layout/Scroll/Content/Flight/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Name" type="Label" parent="Root/Panel/Layout/Scroll/Content/Flight/Content/Speed"]
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "debug.speed"
+
+[node name="Slider" type="HSlider" parent="Root/Panel/Layout/Scroll/Content/Flight/Content/Speed"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+min_value = 2.0
+max_value = 60.0
+value = 12.0
+
+[node name="Value" type="Label" parent="Root/Panel/Layout/Scroll/Content/Flight/Content/Speed"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+auto_translate_mode = 2
+text = "12 m/s"
+horizontal_alignment = 2
+
+[node name="Hint" type="Label" parent="Root/Panel/Layout/Scroll/Content/Flight/Content"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+text = "debug.fly_hint"
+autowrap_mode = 3
+
+[node name="Places" type="PanelContainer" parent="Root/Panel/Layout/Scroll/Content"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+mouse_filter = 1
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel/Layout/Scroll/Content/Places"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Heading" type="Label" parent="Root/Panel/Layout/Scroll/Content/Places/Content"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "debug.places"
+
+[node name="Teleports" type="HBoxContainer" parent="Root/Panel/Layout/Scroll/Content/Places/Content" unique_id=1347715257]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StatusToggle" type="Button" parent="Root/Panel/Layout/Scroll/Content"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ToggleButton"
+toggle_mode = true
+text = "debug.status"
+
+[node name="Status" type="Label" parent="Root/Panel/Layout/Scroll/Content" unique_id=270059704]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+auto_translate_mode = 2
+autowrap_mode = 3

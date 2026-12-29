@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://c5ytihs257mr" path="res://actors/visitor/visitor_look.gd" id="3_fa27f"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ex0hb"]
-radius = 0.35
+radius = 0.28
 height = 1.75
 
 [node name="Visitor" type="CharacterBody3D" unique_id=1896449229]
@@ -23,6 +23,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=885995482]
 current = true
 fov = 72.0
+near = 0.12
 
 [node name="VisitorLook" type="Node" parent="." unique_id=99063908]
 script = ExtResource("3_fa27f")

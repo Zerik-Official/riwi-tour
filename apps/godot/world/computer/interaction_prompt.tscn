@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://g2hr6gse5ntb"]
 
 [ext_resource type="Script" uid="uid://bmv320ghsem13" path="res://world/computer/interaction_prompt.gd" id="1_prompt"]
+[ext_resource type="Texture2D" path="res://ui/theme/textures/icon_computer.png" id="2_icon"]
+[ext_resource type="Theme" path="res://ui/theme/riwi_theme.tres" id="9_theme"]
 
 [node name="InteractionPrompt" type="CanvasLayer" unique_id=1701593180]
 layer = 20
@@ -14,19 +16,53 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("9_theme")
 
-[node name="Button" type="Button" parent="Root" unique_id=240966123]
+[node name="Anchor" type="CenterContainer" parent="Root"]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 12
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -150.0
 offset_top = -150.0
-offset_right = 150.0
-offset_bottom = -90.0
+offset_bottom = -88.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 22
-text = "E · Usar el computador"
+mouse_filter = 2
+
+[node name="Button" type="Button" parent="Root/Anchor" unique_id=240966123]
+layout_mode = 2
+theme_type_variation = &"PromptButton"
+
+[node name="Content" type="HBoxContainer" parent="Root/Anchor/Button"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Key" type="Label" parent="Root/Anchor/Button/Content"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"KeyLabel"
+auto_translate_mode = 2
+text = "E"
+
+[node name="Text" type="Label" parent="Root/Anchor/Button/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Usar el computador"
+
+[node name="Icon" type="TextureRect" parent="Root/Anchor/Button/Content"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5

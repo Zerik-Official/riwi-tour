@@ -1,6 +1,8 @@
 @tool
 extends McpTestSuite
 
+const _LiveScene: GDScript = preload("res://tests/live_scene.gd")
+
 var _overlay: DebugOverlay = null
 var _requests: Array[StringName] = []
 var _added_toggle_action: bool = false
@@ -15,22 +17,10 @@ func setup() -> void:
 	_added_toggle_action = not InputMap.has_action(&"toggle_debug")
 	if _added_toggle_action:
 		InputMap.add_action(&"toggle_debug")
-	_overlay = DebugOverlay.new()
-	var parent: Node = _overlay
-	for node_name: String in ["Panel", "Margin", "Content"]:
-		var child: Node = Control.new()
-		child.name = node_name
-		parent.add_child(child)
-		parent = child
-	var label: Label = Label.new()
-	label.name = "Label"
-	parent.add_child(label)
-	var teleports: HBoxContainer = HBoxContainer.new()
-	teleports.name = "Teleports"
-	parent.add_child(teleports)
+	_overlay = _LiveScene.instantiate("res://ui/debug_overlay/debug_overlay.tscn")
 	(Engine.get_main_loop() as SceneTree).root.add_child(_overlay)
 	_overlay.teleport_requested.connect(func(destination: StringName) -> void: _requests.append(destination))
-	_overlay.set_teleports({&"street": "Calle", &"sede": "Sede"})
+	_overlay.set_teleports({&"street": &"Calle", &"sede": &"Sede"})
 
 
 func teardown() -> void:
@@ -41,7 +31,7 @@ func teardown() -> void:
 
 
 func _buttons() -> Array[Node]:
-	return _overlay.get_node("Panel/Margin/Content/Teleports").get_children()
+	return _overlay.get_node("Root/Panel/Layout/Scroll/Content/Places/Content/Teleports").get_children()
 
 
 func test_one_button_per_destination_numbered_from_f2() -> void:
@@ -62,7 +52,7 @@ func test_buttons_do_not_take_the_keyboard_focus() -> void:
 
 
 func test_setting_the_teleports_again_replaces_the_buttons() -> void:
-	_overlay.set_teleports({&"sede": "Sede"})
+	_overlay.set_teleports({&"sede": &"Sede"})
 	assert_eq(_buttons().size(), 1)
 
 

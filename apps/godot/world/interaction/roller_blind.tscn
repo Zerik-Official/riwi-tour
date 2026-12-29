@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://73any3pwbaqx"]
+
+[ext_resource type="Script" uid="uid://d1sg7irsy7sgl" path="res://world/interaction/roller_blind.gd" id="1_adm4h"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o0kxj"]
+albedo_color = Color(0.16862746, 0.1882353, 0.20784314, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_koktb"]
+material = SubResource("StandardMaterial3D_o0kxj")
+size = Vector3(1, 1, 0.004)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nqj40"]
+albedo_color = Color(0.2901961, 0.30980393, 0.33333334, 1)
+metallic = 0.6
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_aydb8"]
+material = SubResource("StandardMaterial3D_nqj40")
+size = Vector3(1, 0.025, 0.016)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_16r65"]
+albedo_color = Color(0.7882353, 0.8, 0.8117647, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_6huqa"]
+material = SubResource("StandardMaterial3D_16r65")
+size = Vector3(0.012, 2, 0.004)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n6k1c"]
+albedo_color = Color(0.7882353, 0.8, 0.8117647, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_l4o7h"]
+material = SubResource("StandardMaterial3D_n6k1c")
+size = Vector3(0.028, 0.028, 0.01)
+
+[node name="RollerBlind" type="Node3D" unique_id=375316068]
+script = ExtResource("1_adm4h")
+reach = 3.5
+
+[node name="Cloth" type="MeshInstance3D" parent="." unique_id=756710195]
+mesh = SubResource("BoxMesh_koktb")
+
+[node name="Bar" type="MeshInstance3D" parent="." unique_id=1668074439]
+mesh = SubResource("BoxMesh_aydb8")
+
+[node name="Chain" type="Node3D" parent="." unique_id=732935732]
+
+[node name="Beads" type="MeshInstance3D" parent="Chain" unique_id=433238991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0.032)
+mesh = SubResource("BoxMesh_6huqa")
+
+[node name="Weight" type="MeshInstance3D" parent="Chain" unique_id=1989520529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.01, 0.032)
+mesh = SubResource("BoxMesh_l4o7h")

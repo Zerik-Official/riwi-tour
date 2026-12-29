@@ -1,14 +1,23 @@
 ## Main level: the streets around the RIWI Barranquilla campus with the visitor, touch controls and local progress.
 ## The rendering is lightened on devices that cannot take the full sky, glow and lens flare, see [RenderQuality].
 ## The day cycle and the weather follow Barranquilla, see [EnvironmentSync].
+## The rain wets the streets and leaves puddles, see [WetGround].
 ## The trees of the streets and of the Fábrica sway in the wind, see [FoliageWind].
+## The streets light up at night, see [NightLights], and sound, see [Soundscape], [RainSounds], [Footsteps] and
+## [InteractionSounds].
 ## The partner wall is hidden and disabled, with its collision, until it gets a place that does not block the campus.
-## The computers of the venue room are used through [ComputerFocus].
-## The venue room stands far from the streets and is reached only from the debug overlay for now.
+## The computers of the software factory are used through [ComputerFocus].
+## The debug overlay changes the weather and the time, and takes the visitor to the software factory or up in the air over
+## the campus.
 extends Node3D
 
 const _STREET: StringName = &"street"
 const _SEDE: StringName = &"sede"
+const _AERIAL: StringName = &"aerial"
+const _AERIAL_POSITION: Vector3 = Vector3(24.0, 44.0, -16.0)
+const _AERIAL_TARGET: Vector3 = Vector3(-24.0, 0.0, 24.0)
+const _STREET_SHADOW_DISTANCE: float = 90.0
+const _INDOOR_SHADOW_DISTANCE: float = 25.0
 
 @onready var _sky: Sky3D = $Sky3D
 @onready var _sun: DirectionalLight3D = $Sky3D/SunLight
@@ -21,6 +30,7 @@ const _SEDE: StringName = &"sede"
 @onready var _debug_overlay: DebugOverlay = $DebugOverlay
 @onready var _environment_sync: EnvironmentSync = $EnvironmentSync
 @onready var _rain: RainEffect = $RainEffect
+@onready var _wet_ground: WetGround = $WetGround
 @onready var _page_bridge: PageBridge = $PageBridge
 @onready var _analytics: AnalyticsSession = $AnalyticsSession
 @onready var _partner_wall: PartnerWall = $PartnerWall
@@ -29,20 +39,38 @@ const _SEDE: StringName = &"sede"
 @onready var _interest_form: InterestForm = $InterestForm
 @onready var _display_director: DisplayDirector = $DisplayDirector
 @onready var _room_tracker: RoomTracker = $RoomTracker
+@onready var _night_lights: NightLights = $NightLights
+@onready var _soundscape: Soundscape = $Soundscape
+@onready var _rain_sounds: RainSounds = $RainSounds
+@onready var _footsteps: Footsteps = $Footsteps
+@onready var _interaction_sounds: InteractionSounds = $InteractionSounds
 
 var _street_position: Vector3
 var _street_yaw: float
 
 
 func _ready() -> void:
+	TouchScale.follow(get_window())
 	var quality: RenderQuality = RenderQuality.new(BrowserStorage.new())
 	var world_environment: WorldEnvironment = quality.apply(self, _sky, _sun, _sun_flare)
+	_night_lights.start(quality)
+	_exterior.model_added.connect(_night_lights.add_model)
+	_exterior.model_added.connect(_interaction_sounds.add_model)
+	_exterior.model_added.connect(_rain_sounds.add_model)
+	_exterior.model_added.connect(_wet_ground.add_model)
+	_environment_sync.night_level_changed.connect(_night_lights.set_level)
+	_exterior.indoors_changed.connect(_on_indoors_changed)
 	_exterior.start(quality)
 	FoliageWind.apply(_fabrica)
 	_partner_wall.start(quality)
 	_environment_sync.start(quality, world_environment, _sun, _sun_flare, _rain)
+	_wet_ground.start(_environment_sync, quality)
+	_soundscape.start(_visitor, _environment_sync)
+	_rain_sounds.start(_visitor, _environment_sync)
+	_footsteps.start(_visitor)
 	_touch_controls.look_dragged.connect(_visitor.apply_touch_look)
 	_debug_overlay.bind(_visitor, _session, _environment_sync)
+	_debug_overlay.visibility_changed.connect(_on_debug_menu_toggled)
 	_debug_overlay.bind_analytics(_analytics)
 	_analytics.set_room_provider(func() -> String: return _session.current_room)
 	_session.phase_changed.connect(_analytics.set_experience_phase)
@@ -59,11 +87,12 @@ func _ready() -> void:
 	_debug_overlay.bind_partners(_partner_wall)
 	_street_position = _visitor.global_position
 	_street_yaw = _visitor.rotation.y
-	_debug_overlay.set_teleports({_STREET: "Calle", _SEDE: "Sede"})
+	_debug_overlay.set_teleports({_STREET: &"debug.street", _SEDE: &"debug.sede", _AERIAL: &"debug.aerial"})
 	_debug_overlay.teleport_requested.connect(_on_teleport_requested)
 	_computer_focus.computer_opened.connect(
 		func(computer: Computer) -> void: _analytics.report_computer_opened(computer.device_id)
 	)
+	_computer_focus.computer_opened.connect(_interaction_sounds.play_computer)
 	_computer_focus.computer_closed.connect(
 		func(computer: Computer, seconds_open: int) -> void:
 			_analytics.report_computer_closed(computer.device_id, seconds_open)
@@ -76,8 +105,22 @@ func _ready() -> void:
 	_display_director.start(BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url()))
 
 
+func _on_indoors_changed(is_inside: bool) -> void:
+	_sun.directional_shadow_max_distance = _INDOOR_SHADOW_DISTANCE if is_inside else _STREET_SHADOW_DISTANCE
+
+
+func _on_debug_menu_toggled() -> void:
+	_page_bridge.announce_menu(_debug_overlay.visible)
+	_touch_controls.set_controls_visible(not _debug_overlay.visible and _visitor.controls_enabled)
+
+
 func _on_teleport_requested(destination: StringName) -> void:
-	if destination == _SEDE:
+	_visitor.is_flying = destination == _AERIAL
+	if destination == _AERIAL:
+		var towards: Vector3 = _AERIAL_TARGET - _AERIAL_POSITION
+		_visitor.place_at(_AERIAL_POSITION, atan2(-towards.x, -towards.z),
+			atan2(towards.y, Vector2(towards.x, towards.z).length()))
+	elif destination == _SEDE:
 		_visitor.place_at(_sede.spawn_position, 0.0, 0.0)
 	else:
 		_visitor.place_at(_street_position, _street_yaw, 0.0)

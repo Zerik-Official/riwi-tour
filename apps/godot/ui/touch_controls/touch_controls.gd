@@ -29,6 +29,7 @@ func _ready() -> void:
 ## Shows or hides the controls, as while the visitor uses a computer. They stay hidden on devices without a touchscreen.
 func set_controls_visible(is_shown: bool) -> void:
 	visible = is_shown and DisplayServer.is_touchscreen_available()
+	process_mode = Node.PROCESS_MODE_INHERIT if visible else Node.PROCESS_MODE_DISABLED
 
 
 func _layout() -> void:

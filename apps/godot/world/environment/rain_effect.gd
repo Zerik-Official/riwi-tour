@@ -1,19 +1,24 @@
 ## Rain that falls around the camera. The streaks are particles that follow the camera, never collide with anything
-## and never touch the movement of the visitor. The number of particles is set once from the render tier.
+## and never touch the movement of the visitor; under the roofs of the campus they
+## are not drawn. Where they land the drops break, see [RainSplashes]. The number of particles is set once from the render
+## tier.
 class_name RainEffect
 extends Node3D
 
+const _STREAK_SHADER: Shader = preload("res://world/environment/rain_streak.gdshader")
 const _SPAWN_HEIGHT: float = 8.0
 const _AREA_HALF_SIZE: float = 11.0
 const _FALL_SPEED: Vector2 = Vector2(11.0, 13.0)
 const _LIFETIME_SECONDS: float = 0.95
-const _STREAK_SIZE: Vector2 = Vector2(0.012, 0.55)
+const _STREAK_SIZE: Vector2 = Vector2(0.016, 0.6)
 const _STREAK_COLOR: Color = Color(0.78, 0.86, 1.0, 0.42)
 const _FADE_NEAR: Vector2 = Vector2(0.4, 2.5)
 const _EMITTING_THRESHOLD: float = 0.01
 const _LOW_TIER_FPS: int = 30
+const _STREAKS_PER_SPLASH: int = 10
 
 var _particles: GPUParticles3D
+var _splashes: RainSplashes
 var _intensity: float = 0.0
 
 
@@ -44,6 +49,8 @@ func configure(particle_count: int, limited_rate: bool) -> void:
 	_particles.draw_pass_1 = _streak_mesh()
 	_particles.emitting = false
 	add_child(_particles)
+	_splashes = RainSplashes.new(ceili(float(particle_count) / _STREAKS_PER_SPLASH))
+	add_child(_splashes)
 	set_intensity(_intensity)
 
 
@@ -61,6 +68,7 @@ func set_intensity(value: float) -> void:
 			global_position = camera.global_position + Vector3.UP * _SPAWN_HEIGHT
 	_particles.amount_ratio = _intensity
 	_particles.emitting = should_emit
+	_splashes.intensity = _intensity
 
 
 func _process_material() -> ParticleProcessMaterial:
@@ -77,15 +85,11 @@ func _process_material() -> ParticleProcessMaterial:
 
 
 func _streak_mesh() -> QuadMesh:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.albedo_color = _STREAK_COLOR
-	material.disable_receive_shadows = true
-	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	material.distance_fade_min_distance = _FADE_NEAR.x
-	material.distance_fade_max_distance = _FADE_NEAR.y
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = _STREAK_SHADER
+	material.set_shader_parameter(&"streak_color", _STREAK_COLOR)
+	material.set_shader_parameter(&"fade_near", _FADE_NEAR)
+	material.set_shader_parameter(&"roofs", CampusArea.footprints())
 	var mesh: QuadMesh = QuadMesh.new()
 	mesh.size = _STREAK_SIZE
 	mesh.material = material

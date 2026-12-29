@@ -12,6 +12,7 @@ const READY: StringName = &"riwi:ready"
 const STATE: StringName = &"riwi:state"
 const ERROR: StringName = &"riwi:error"
 const REQUEST_COLLAPSE: StringName = &"riwi:request_collapse"
+const MENU: StringName = &"riwi:menu"
 
 const LAYOUT_EXPANDED: String = "expanded"
 const LAYOUT_COLLAPSED: String = "collapsed"
