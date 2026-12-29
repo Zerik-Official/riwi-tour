@@ -11,6 +11,11 @@ EXPECTED_TABLES = {
     "analytics_events",
     "interested_coders",
     "consents",
+    "admin_users",
+    "admin_sessions",
+    "audit_log",
+    "privacy_requests",
+    "daily_aggregates",
     "computers",
     "screens",
     "media_assets",
@@ -89,6 +94,30 @@ def test_stable_slugs_are_enforced_for_devices():
 
 def test_catalog_revision_is_a_singleton():
     assert "ck_catalog_revision_singleton CHECK (id = 1)" in _ddl("catalog_revision")
+
+
+def test_admin_sessions_store_only_a_token_hash():
+    columns = set(Base.metadata.tables["admin_sessions"].columns.keys())
+    assert "token_hash" in columns
+    assert not {"token", "session_token", "raw_token"} & columns
+
+
+def test_privacy_requests_do_not_store_the_raw_contact():
+    columns = set(Base.metadata.tables["privacy_requests"].columns.keys())
+    assert "requester_hash" in columns
+    assert not {"email", "requester_email", "document_number"} & columns
+
+
+def test_daily_aggregates_are_unique_per_day_metric_and_dimension():
+    ddl = _ddl("daily_aggregates")
+    assert "uq_daily_aggregates_day_metric_dimension UNIQUE (day, metric, dimension)" in ddl
+
+
+def test_screen_power_is_a_boolean_and_fit_is_checked():
+    columns = Base.metadata.tables["screens"].columns
+    assert "power_on" in columns
+    assert "power" not in columns
+    assert "ck_screens_fit_values" in _ddl("screens")
 
 
 def test_naming_convention_gives_checks_a_table_prefix():
