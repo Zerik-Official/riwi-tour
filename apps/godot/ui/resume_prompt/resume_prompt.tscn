@@ -1,12 +1,14 @@
 [gd_scene format=3 uid="uid://c2y7gihvhgfg8"]
 
 [ext_resource type="Script" path="res://ui/resume_prompt/resume_prompt.gd" id="1_3j8mq"]
+[ext_resource type="Theme" path="res://ui/theme/riwi_theme.tres" id="9_theme"]
 
 [node name="ResumePrompt" type="CanvasLayer" unique_id=247557667]
 layer = 90
 script = ExtResource("1_3j8mq")
 
 [node name="Root" type="Control" parent="." unique_id=1615870793]
+theme = ExtResource("9_theme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,10 +30,10 @@ layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Root/Center/Panel" unique_id=81710832]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
 
 [node name="Content" type="VBoxContainer" parent="Root/Center/Panel/Margin" unique_id=1717053162]
 custom_minimum_size = Vector2(340, 0)
@@ -54,6 +56,7 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="ResumeButton" type="Button" parent="Root/Center/Panel/Margin/Content/ChoiceBox" unique_id=521453587]
+theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Continuar"
