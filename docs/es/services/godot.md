@@ -35,17 +35,22 @@ apps/godot/
 ├── state_machine/                    # StateMachine y State reutilizables
 ├── ui/
 │   ├── touch_controls/               # Joystick, área de mirada y botón de salto
-│   ├── debug_overlay/                # Overlay de F1
+│   ├── debug_overlay/                # Menú de F1: clima, hora, vuelo, destinos y estado
 │   ├── resume_prompt/                # Continuar o empezar de nuevo
+│   ├── theme/                        # Tema de los paneles y sus texturas
+│   ├── touch_scale.gd                # Agranda la interfaz en los teléfonos
 │   └── ui_translations.gd            # Textos en español e inglés
 ├── world/
 │   ├── campus/                       # campus_world.tscn, la escena principal
 │   ├── exterior/                     # exterior_level.tscn y los modelos riwi_exterior*.gltf; los del este cargan por distancia
 │   ├── fabrica/                      # fabrica_level.tscn y el modelo fabrica_cultura.glb
 │   ├── computer/                     # Escena Computer, ComputerFocus y sus estados, aviso y menú
-│   ├── sede/                         # sede_level.tscn: la sala de la sede, sus objetos y PropField
+│   ├── sede/                         # sede_level.tscn: los muebles de Software Factory, en la sede, y PropField
 │   ├── environment/                  # Ciclo de día y clima sincronizados con Barranquilla, y la lluvia
 │   ├── partner_wall/                 # Muro de logos de aliados alimentado por GET /experience/partners
+│   ├── foliage/                      # Árboles de las calles y su viento
+│   ├── night/                        # Farolas y letrero de RIWI que se encienden de noche
+│   ├── audio/                        # Sonido: calle, salas, lluvia, pasos y objetos
 │   ├── quality/                      # Perfiles de render, del más rico al más ligero
 │   └── effects/sun_flare/            # Destello de lente al mirar al sol
 └── addons/                           # sky_3d, virtual_joystick_DX, godot_ai
@@ -104,23 +109,28 @@ El flujo de arranque, los datos y los mensajes están documentados en [Arquitect
 | Escena | Capa | Propósito |
 | --- | --- | --- |
 | `TouchControls` | 1 | Entrada táctil; visible solo en pantallas táctiles |
-| `DebugOverlay` | 100 | `F1`, o el botón del insecto de la experiencia expandida en los deploys de `dev`: FPS, posición, rotación, inclinación de la cámara, sala, estado de la analítica, UUID, sesión y estado de la conexión, tiempo desde el último guardado, el estado del cielo (hora local, fase, condición del clima y resultado de la última consulta) y el estado del muro de aliados, y los botones de teletransporte |
+| `DebugOverlay` | 100 | `F1`, o el botón del insecto de la experiencia expandida en los deploys de `dev`: botones para cambiar el clima y la hora o volver a los reales, el vuelo (`V`) y su velocidad, los destinos (`F2`, `F3`, `F4`) y, al desplegar **Estado**, FPS, posición, rotación, inclinación de la cámara, sala, estado de la analítica, UUID, sesión y estado de la conexión, tiempo desde el último guardado, el estado del cielo (hora local, fase, condición del clima y resultado de la última consulta) y el estado del muro de aliados |
 | `ResumePrompt` | 90 | La elección a pantalla completa **Continuar** / **Empezar de nuevo** |
+
+Los paneles comparten el tema `ui/theme/riwi_theme.tres`. Sus texturas se dibujan con HTML y Tailwind v4 en `apps/web/godot-ui/sprites.tsx`; tras cambiarlas, `npm run godot:ui` en `apps/web` las vuelve a escribir en `ui/theme/textures/` con el Chrome o Edge instalado.
 
 Todo el texto que ve el visitante está en español.
 
-## Sala de la sede
+## Software Factory
 
-`world/sede/sede_level.tscn` es la sala de la sede: el salón de 19 × 12 m con su anexo, `models/software_factory.glb` con una malla `-colonly` que Godot convierte en colisión, y todos los objetos de la sala colocados como en la sala de créditos de AlegrIA-3D (192 piezas: escritorios, sillas, monitores, teclados, mouses, torres, un tablero, un ventilador, dos tótems, un cartel, una caneca y el televisor).
+`world/sede/sede_level.tscn` son los muebles de Software Factory, la sala a la derecha de la recepción de la sede: los escritorios con sus sillas y computadores, una mesa pequeña, un tablero, un ventilador, dos tótems, un cartel, dos canecas y el televisor, organizados como en la escena de créditos de AlegrIA-3D y con las medidas de los videos de la sala. La sala en sí, `models/software_factory_campus.glb`, pertenece a `world/exterior/campus_interior.tscn`, que se carga cuando el visitante se acerca al edificio y también trae la sonda `SoftwareFactoryAmbience`, que le da a la sala sus reflejos; los muebles están siempre en `campus_world.tscn` porque los computadores y las pantallas se registran al iniciar el juego, y no se dibujan a más de 16 m.
 
-- **Objetos.** Un GLB por objeto en `props/`, dibujado en Blender con las medidas reales de esa sala (los modelos son cerca de 1.35 veces un objeto real y los escritorios miden unos 3.5 m). Los generan los scripts de Blender, que no hacen parte del repositorio.
-- **`PropField`.** Dibuja muchas copias de un objeto con un `MultiMesh` por cada malla del objeto, así que las 192 piezas cuestan unas pocas docenas de draws y no unos 1500. Con `solid` activo agrega una caja de colisión por copia. Las sillas, teclados y mouses no son sólidos.
-- **El televisor.** Es una instancia normal porque reproducirá video: su pantalla es la malla `Riwi_TV_Screen`, un plano con UV 0–1, y el modelo del monitor tiene `Riwi_Monitor_Screen`, pero los 33 monitores los dibuja un `PropField`, así que sus pantallas aún no se pueden direccionar una por una. El video en sí pertenece a la historia de las pantallas (#32).
-- **Se llega desde el panel de debug.** `campus_world.tscn` tiene la sala a 400 m al este de las calles, y el panel muestra bajo su texto dos botones, `F2 · Calle` y `F3 · Sede`, que teletransportan al visitante (las teclas F funcionan con el panel abierto). Aún no hay una puerta entre la calle y la sala: primero hay que decidir la entrada. `Spawn` marca el centro del salón. La lluvia también cae dentro de la sala, igual que en la Fábrica.
+- **Objetos.** El juego usa los GLB de `props/packed/`: cada objeto es una sola malla con una paleta de colores, así que cuesta un draw en vez de unos treinta. Los modelos completos de `props/` son la fuente de los scripts de Blender y no se exportan a Web.
+- **Puestos de trabajo.** `packed/workstations.glb` reúne las mesas, los computadores y las sillas a tamaño real, en metros. Cada largo de mesa es un modelo propio, no uno estirado, con una caja para cables por puesto. Un puesto (`Station*`) es una sola malla con monitor, teclado, mouse, torre y cables, que bajan por la caja de la mesa hasta la torre. `packed/workstation_live.glb` es el mismo puesto con la pantalla aparte.
+- **Luz.** Las lámparas iluminan la sala con un mapa de luz horneado (`models/baked_light.res` de `exterior/`), que incluye la sombra de los muebles: si cambian de lugar hay que hornearlo de nuevo.
+- **`PropField`.** Dibuja muchas copias de un objeto con un `MultiMesh` por cada malla del objeto, así que los muebles cuestan unas pocas docenas de draws y no más de mil. `piece` elige una sola malla de un archivo con varias. Con `solid` activo agrega una caja de colisión por copia. Las sillas y los computadores no son sólidos, y ninguna copia proyecta sombra en tiempo real.
+- **El televisor.** Es una instancia normal porque reproducirá video: su pantalla es la malla `Riwi_TV_Screen`, un plano con UV 0–1, y la de un computador es `Riwi_Monitor_Screen`. De los 33 puestos, 30 los dibuja un `PropField`, así que sus pantallas no se pueden direccionar una por una. El video en sí pertenece a la historia de las pantallas (#32).
+- **Cómo llegar.** Por la recepción, o con el menú de depuración, cuyos destinos son la calle (`F2`), software factory (`F3`) y la vista aérea (`F4`); las teclas F funcionan mientras el menú está abierto. `Spawn` marca el lugar justo detrás de la puerta.
+- **El ascensor.** `world/interaction/elevator.tscn` está al fondo de la sala. Su panel llama la cabina y la envía arriba, y su puerta solo abre con la cabina abajo. El piso de arriba aún no se puede visitar.
 
 ## Computadores
 
-Un `Computer` (`world/computer/computer.tscn`) es un monitor con un `device_id` estable, un `InteractionArea` y un `FocusPoint` donde se coloca la cámara frente a la pantalla. Se puede poner en cualquier sala: dos computadores con el mismo id, o ninguno, muestran una advertencia de configuración en el editor y un error al iniciar el juego. `is_on` lo fija el backend (#32); un computador apagado muestra la pantalla oscura y no ofrece el aviso. La sala de la sede tiene tres, `sala-1/pc-01` a `pc-03`.
+Un `Computer` (`world/computer/computer.tscn`) es un puesto de trabajo con un `device_id` estable, un `InteractionArea` y un `FocusPoint` donde se coloca la cámara frente a la pantalla. Se puede poner en cualquier sala: dos computadores con el mismo id, o ninguno, muestran una advertencia de configuración en el editor y un error al iniciar el juego. `is_on` lo fija el backend (#32); un computador apagado muestra la pantalla oscura y no ofrece el aviso. La sala de la sede tiene tres, `sala-1/pc-01` a `pc-03`.
 
 `ComputerFocus` lleva el uso de un computador como un `StateMachine`:
 
@@ -267,7 +277,7 @@ Los números viven en `WeatherCatalog`, la única fuente de verdad. El día desp
 | Media | El cielo procedural toma sus colores de `SkyPalette`, grises y atenuados por el clima. Una luz direccional sigue a `SunPath` y hace de luna de noche. La niebla es la integrada. | 700 |
 | Baja | Igual que la media, con un color de fondo plano y sin sombras del sol. | 220, simuladas a 30 fps |
 
-Media y Baja nunca ejecutan un shader que lea el tiempo: los colores y la luz se recalculan en la CPU cuatro veces por segundo, o a 30 Hz mientras el clima cambia o cae un relámpago. La lluvia es un `GPUParticles3D` de quads alineados con la velocidad que sigue a la cámara, nunca una pasada a pantalla completa. En los teléfonos el clima se reduce, no se quita.
+Media y Baja nunca ejecutan un shader de cielo que lea el tiempo: los colores y la luz se recalculan en la CPU cuatro veces por segundo, o a 30 Hz mientras el clima cambia o cae un relámpago. La lluvia es un `GPUParticles3D` de quads alineados con la velocidad que sigue a la cámara, nunca una pasada a pantalla completa. En los teléfonos el clima se reduce, no se quita.
 
 ### Forzar un estado
 
@@ -283,11 +293,12 @@ Las horas forzadas son las 22:00 para `night`, las 06:15 para `dawn`, las 10:30 
 ### Decisiones
 
 - **Tiempo real.** El ciclo de día corre en tiempo real con el reloj real como punto de partida. El ciclo anterior de 120 minutos por día desaparece. Un ciclo más rápido para demos se puede añadir después sin tocar el flujo de datos.
-- **Sin audio de lluvia por ahora.** La experiencia no tiene sonido, así que no se añadió.
-- **Luces del campus.** Las farolas y las ventanas que se encienden de noche esperan a los modelos de la sede.
+- **Lluvia envolvente.** `RainSounds` cambia lo que se oye según el lugar: afuera la lluvia abierta; bajo techo, las gotas sobre la cubierta, más fuertes cuanto más adentro, y la lluvia de la calle entrando desde cada puerta, ventana o arco. Una puerta abierta deja pasar más. Junto al borde de un techo se oye gotear.
+- **Luces del campus.** `NightLights` enciende de noche las farolas más cercanas y `LitSign` las letras del letrero de RIWI, cada una con su color.
+- **Piso mojado.** `WetGround` oscurece y hace brillar las calles en unos segundos de lluvia y las deja secar poco a poco. `Puddles` es una lámina de agua que solo se dibuja con el piso mojado: en Alta refleja lo que hay en pantalla, en Media solo el cielo y en Baja no hay. `RainSplashes` rompe las gotas donde caen, con un rayo desde arriba, así que nada salpica bajo techo.
 - **Baja.** Baja conserva el clima en color, niebla y una lluvia ligera en lugar de quitarlo.
 - **Suelo mojado.** No se hizo: exigiría cambiar los materiales de los modelos GLB.
-- **Lluvia bajo techo.** Las partículas no se ocultan, así que la lluvia también cae dentro de zonas cubiertas como la Fábrica.
+- **Lluvia bajo techo.** Las gotas no se dibujan dentro de la sede (`CampusArea`), pero sí se ven caer afuera por los arcos y las puertas. En las zonas cubiertas de la Fábrica todavía llueve.
 - **Amanecer y atardecer.** Sky3D calcula su propio sol con la astronomía de la ciudad, así que en el perfil alto el sol puede diferir unos minutos del amanecer y del atardecer del backend. Los demás perfiles siguen los valores del backend.
 
 ## Configuración

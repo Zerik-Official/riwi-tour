@@ -145,11 +145,12 @@ The folder `apps/web/public/godot/` holds the page that the viewer loads in its 
 | `W` `A` `S` `D` or the arrow keys | Move |
 | Mouse, after clicking the window | Look around. `Esc` releases the cursor. |
 | `Space` | Jump |
-| `F1` | Toggle the debug overlay: FPS, position, rotation, camera pitch, UUID, connection status and last save |
+| `F1` | Toggle the debug menu: weather, time, flight, destinations and status (FPS, position, UUID, connection and last save) |
+| `V`, with the menu open or while flying | Fly or walk again: `W` goes where you look, `Space` goes up and `Shift` goes down |
 | Left stick and the south button of a gamepad | Move and jump |
 | Joystick on the left half, drag on the right half and the jump button | Touch controls; they appear only on touchscreen devices |
 
-If you configured `RIWI_BACKEND_URL` and a backend is listening, the debug overlay shows **Conectado**. Without a backend the game runs normally and shows **Sin backend**.
+If you configured `RIWI_BACKEND_URL` and a backend is listening, the **Status** of the menu shows **Conectado**. Without a backend the game runs normally and shows **Sin backend**.
 
 To try the returning visitor flow, move around for a few seconds, stop the game and run it again: a prompt offers to continue where you left off or to start over. In the editor the progress is kept in `user://local_storage.cfg`, which Godot creates under its user data folder.
 
