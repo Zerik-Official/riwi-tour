@@ -5,14 +5,23 @@
 ## corrects its drift and a new weather fades in over several seconds. If the backend fails the last known state and
 ## the own clock keep going. Time and weather are visual only: nothing here touches the visitor or the saved progress.
 ##
-## A forced state, see [EnvironmentOverride], replaces all of this with a frozen phase and condition.
+## A forced state, see [EnvironmentOverride], replaces all of this with a frozen phase and condition until
+## [method resume_live].
 class_name EnvironmentSync
 extends Node
+
+## Emitted when the artificial lights should change, from 0 by day to 1 at night or in the dark of a storm.
+signal night_level_changed(level: float)
+## Emitted when a lightning flash starts.
+signal lightning_struck
 
 ## Seconds between two updates of the sky while nothing is fading.
 const IDLE_APPLY_SECONDS: float = 0.25
 ## Seconds between two updates of the sky while the weather fades or lightning flashes.
 const ACTIVE_APPLY_SECONDS: float = 1.0 / 30.0
+
+const _LIGHTS_ON_DAYLIGHT: Vector2 = Vector2(0.12, 0.5)
+const _LIGHTS_ON_DARKNESS: Vector2 = Vector2(0.45, 0.8)
 
 var _snapshot: EnvironmentSnapshot
 var _clock: DayClock
@@ -24,11 +33,22 @@ var _client: EnvironmentClient
 var _forced: bool = false
 var _since_apply: float = 0.0
 var _flash_level: float = 0.0
+var _night_level: float = 0.0
 
 ## Hours since midnight in Barranquilla, as the clock shows them now.
 var local_hours: float:
 	get:
 		return _clock.hours
+
+## How much the artificial lights are needed now, from 0 by day to 1 at night.
+var night_level: float:
+	get:
+		return _night_level
+
+## How heavy the rain is now, from 0 to 1.
+var rain_level: float:
+	get:
+		return _blend.current.rain if _blend != null else 0.0
 
 ## Phase of the day at the current hour.
 var phase: EnvironmentSnapshot.Phase:
@@ -66,7 +86,10 @@ func _process(delta: float) -> void:
 		return
 	_clock.step(delta)
 	_blend.step(delta)
+	var previous_flash: float = _flash_level
 	_flash_level = _flash.step(delta, _blend.current.lightning)
+	if previous_flash <= 0.0 and _flash_level > 0.0:
+		lightning_struck.emit()
 	_rain.set_intensity(_blend.current.rain)
 	_since_apply += delta
 	var busy: bool = _blend.is_fading or _flash_level > 0.0
@@ -113,6 +136,17 @@ func force(request: String) -> bool:
 	return true
 
 
+## Drops a forced state and goes back to the real time and weather, as if it had just started.
+func resume_live() -> void:
+	_forced = false
+	_snapshot = EnvironmentSnapshot.from_device_clock(Time.get_unix_time_from_system())
+	_clock = DayClock.new(_snapshot.hours)
+	_blend.fade_to(WeatherCatalog.profile_for(_snapshot.condition))
+	_applier.set_date(_snapshot.date)
+	_apply()
+	_client.start(EnvironmentConfig.resolve_backend_url())
+
+
 func _create_applier(quality: RenderQuality, world_environment: WorldEnvironment, sun: DirectionalLight3D,
 		flare: SunFlare) -> AtmosphereApplier:
 	if quality.tier == RenderQuality.Tier.HIGH:
@@ -123,6 +157,17 @@ func _create_applier(quality: RenderQuality, world_environment: WorldEnvironment
 func _apply() -> void:
 	_since_apply = 0.0
 	_applier.apply(_clock.hours, _snapshot.sunrise_hours, _snapshot.sunset_hours, _blend.current, _flash_level)
+	_update_night_level()
+
+
+func _update_night_level() -> void:
+	var daylight: float = SkyPalette.daylight_at(_clock.hours, _snapshot.sunrise_hours, _snapshot.sunset_hours)
+	var dark: float = 1.0 - smoothstep(_LIGHTS_ON_DAYLIGHT.x, _LIGHTS_ON_DAYLIGHT.y, daylight)
+	var stormy: float = smoothstep(_LIGHTS_ON_DARKNESS.x, _LIGHTS_ON_DARKNESS.y, _blend.current.darkness)
+	var level: float = maxf(dark, stormy)
+	if not is_equal_approx(level, _night_level):
+		_night_level = level
+		night_level_changed.emit(level)
 
 
 func _on_response_received(response: Dictionary) -> void:
