@@ -86,3 +86,19 @@ func test_nothing_is_built_without_a_prop() -> void:
 	_field.transforms = _transforms()
 	_field._ready()
 	assert_eq(_field.get_child_count(), 0)
+
+
+func test_a_piece_draws_only_the_mesh_with_that_name() -> void:
+	_field = PropField.new()
+	_field.prop = _prop()
+	_field.piece = "Part1"
+	_field.transforms = _transforms()
+	_field._ready()
+	assert_eq(_field.find_children("*", "MultiMeshInstance3D", true, false).size(), 1)
+	assert_true(is_equal_approx(_field.bounds.get_center().y, 1.5))
+
+
+func test_the_copies_cast_no_shadow() -> void:
+	_make(false)
+	for node: Node in _field.find_children("*", "MultiMeshInstance3D", true, false):
+		assert_eq((node as GeometryInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
