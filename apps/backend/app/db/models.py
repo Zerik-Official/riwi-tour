@@ -347,13 +347,17 @@ class Computer(Base):
     __table_args__ = (
         CheckConstraint(f"id ~ '{SLUG_PATTERN}'", name="id_slug_format"),
         CheckConstraint(f"room IN {ROOM_VALUES}", name="room_values"),
-        CheckConstraint("power IN ('on','off')", name="power_values"),
+        UniqueConstraint("device_id", name="uq_computers_device_id"),
     )
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # Stable key exported by the Godot scene (device_id).
+    device_id: Mapped[str] = mapped_column(String(64), nullable=False)
     room: Mapped[str] = mapped_column(String(64), nullable=False)
     label: Mapped[str] = mapped_column(String(120), nullable=False)
-    power: Mapped[str] = mapped_column(String(3), nullable=False, server_default="off")
+    power_on: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

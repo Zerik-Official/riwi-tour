@@ -288,14 +288,15 @@ def upgrade() -> None:
     op.create_table(
         "computers",
         sa.Column("id", sa.String(length=64), nullable=False),
+        sa.Column("device_id", sa.String(length=64), nullable=False),
         sa.Column("room", sa.String(length=64), nullable=False),
         sa.Column("label", sa.String(length=120), nullable=False),
-        sa.Column("power", sa.String(length=3), server_default="off", nullable=False),
+        sa.Column("power_on", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=_now(), nullable=False),
         sa.CheckConstraint(f"id ~ '{SLUG_PATTERN}'", name="ck_computers_id_slug_format"),
         sa.CheckConstraint(f"room IN {ROOM_VALUES}", name="ck_computers_room_values"),
-        sa.CheckConstraint("power IN ('on','off')", name="ck_computers_power_values"),
         sa.PrimaryKeyConstraint("id", name="pk_computers"),
+        sa.UniqueConstraint("device_id", name="uq_computers_device_id"),
     )
 
     op.create_table(
