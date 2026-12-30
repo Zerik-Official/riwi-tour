@@ -23,6 +23,7 @@ import RevealSection from '../components/RevealSection';
 import RiwiAiAssistant, { type LandingSectionId } from '../components/RiwiAiAssistant';
 import { useAutoSectionScroll } from '../hooks/useAutoSectionScroll';
 import { OFFICIAL, PILLARS, UI, type RoomContent } from '../data/riwiContent';
+import { type AnalyticsConsent, getAnalyticsConsent, saveAnalyticsConsent } from '../services/analyticsConsent';
 import { getStoredUtm, trackEvent } from '../services/api';
 import type { Locale } from '../types/analytics';
 
@@ -89,11 +90,13 @@ const SECTION_FRAME =
 
 export default function HomePage() {
   const [locale, setLocale] = useState<Locale>('es');
-  const [consentOpen, setConsentOpen] = useState(false);
+  const [consentMode, setConsentMode] = useState<'start' | 'manage' | null>(null);
+  const [consent, setConsent] = useState(getAnalyticsConsent);
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerExpanded, setViewerExpanded] = useState(false);
   const [pendingRoom, setPendingRoom] = useState<RoomContent | null>(null);
 
+  const consentOpen = consentMode !== null;
   const utm = useMemo(() => getStoredUtm(), []);
   const t = UI[locale];
   const [partnersTitleStart, ...partnersTitleEnd] = t.partnersLabel.split(' ');
@@ -115,7 +118,7 @@ export default function HomePage() {
       return;
     }
     setPendingRoom(room);
-    setConsentOpen(true);
+    setConsentMode('start');
   };
 
   const collapseViewer = useCallback(() => setViewerExpanded(false), []);
@@ -125,14 +128,15 @@ export default function HomePage() {
     setViewerOpen(false);
   };
 
-  const acceptConsent = () => {
-    setConsentOpen(false);
-    void trackEvent({
-      type: 'consent_accepted',
-      at: new Date().toISOString(),
-      utm,
-      roomId: pendingRoom?.id,
-    });
+  const decideConsent = (decision: AnalyticsConsent) => {
+    saveAnalyticsConsent(decision);
+    setConsent(decision);
+    setConsentMode(null);
+    if (decision === 'denied') {
+      closeViewer();
+      return;
+    }
+    if (consentMode !== 'start') return;
     void trackEvent({
       type: 'tour_started',
       at: new Date().toISOString(),
@@ -418,6 +422,7 @@ export default function HomePage() {
                 )}
 
                 <GodotViewer
+                  analytics={consent === 'granted'}
                   open={viewerOpen}
                   expanded={viewerExpanded}
                   locale={locale}
@@ -656,7 +661,7 @@ export default function HomePage() {
               </address>
               <div className="mt-3 flex flex-col items-start gap-2">
                 <a
-                  href={OFFICIAL.riwiUrl}
+                  href={OFFICIAL.dataPolicyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[12px] leading-relaxed text-slate-300 underline-offset-4 transition hover:text-white hover:underline"
@@ -667,7 +672,7 @@ export default function HomePage() {
                 </a>
                 <button
                   type="button"
-                  onClick={() => openConsent(null)}
+                  onClick={() => setConsentMode('manage')}
                   className="text-[12px] text-slate-300 transition hover:text-white"
                 >
                   {t.footerConsent}
@@ -745,9 +750,11 @@ export default function HomePage() {
 
       <ConsentModal
         open={consentOpen}
+        mode={consentMode ?? 'start'}
+        consent={consent}
         locale={locale}
-        onClose={() => setConsentOpen(false)}
-        onAccept={acceptConsent}
+        onClose={() => setConsentMode(null)}
+        onDecide={decideConsent}
       />
     </>
   );
