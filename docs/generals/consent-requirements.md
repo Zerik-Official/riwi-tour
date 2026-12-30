@@ -1,6 +1,6 @@
 # Requisitos de consentimiento del formulario de interés
 
-**Estado:** aprobado por el equipo de RIWI, según comunicó Aleja el 2026-12-23. Quedan abiertas la decisión 6, que no bloquea el aviso, y la 10, posterior a esa aprobación. Issue #15.
+**Estado:** aprobado por el equipo de RIWI, según comunicó Aleja el 2026-12-23. La decisión 10 es posterior: la aprobó Maria Alejandra, según comunicó Aleja el 2026-12-30. Queda abierta la decisión 6, que no bloquea el aviso. Issue #15.
 
 Define qué se le informa a la persona, qué acepta y qué se guarda cuando envía el formulario de interés. Aplica por igual al formulario web (#14) y al de la experiencia 3D (#31), que envían a `POST /registrations` (#16).
 
@@ -175,7 +175,7 @@ La web ya pide solo el permiso de analítica, envía la decisión real al juego,
 | 7 | Alojamiento y proveedores que reciben datos | El backend y la base de datos se alojan en un servidor propio, sin un proveedor externo. Resend para el correo y WhatsApp para el contacto (#56) | Reduce quién accede a los datos. RIWI queda a cargo de la seguridad del servidor: HTTPS, acceso restringido, copias de seguridad cifradas y borrado a los 12 meses. Si se cambia a un proveedor externo, hay que publicar otra versión del aviso | Aprobada |
 | 8 | Edad, sexo, nivel educativo, situación laboral y residencia | Quedan en el proceso oficial de RIWI | Este formulario solo registra interés | Aprobada |
 | 9 | Quién aprueba el texto y sus cambios | Maria Alejandra | Ya aprueba el contenido del asistente | Aprobada |
-| 10 | Analítica al entrar a la experiencia 3D | Obligatoria. Quien no la acepta puede ver la página, pero no entrar. El permiso se puede retirar en el pie de página | El equipo necesita medir todas las visitas a la experiencia. La ley pide que la autorización sea libre, así que falta confirmar que se puede exigir | Pendiente: RIWI y su área legal |
+| 10 | Analítica al entrar a la experiencia 3D | Obligatoria. Quien no la acepta puede ver la página, pero no entrar. El permiso se puede retirar en el pie de página | El equipo necesita medir todas las visitas a la experiencia | Aprobada |
 
 Los términos de la convocatoria oficial **no sirven como texto de este formulario**. Son de un proyecto específico, con inscripciones del 23 de noviembre al 31 de diciembre de 2026, y su aceptación implica participar en un proceso de selección.
 
