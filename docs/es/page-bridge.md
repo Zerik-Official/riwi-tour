@@ -43,7 +43,7 @@ stateDiagram-v2
 - `tracking` carga o crea el UUID del visitante, crea el id de sesión, avisa a la página con `riwi:ready`, abre la conexión al backend y la saluda con `hello` en cada conexión.
 - `declined` no hace nada: la experiencia funciona, el progreso sigue guardándose en el navegador y no se envía nada.
 
-La decisión se toma una vez por carga de la página.
+La decisión se toma una vez por carga del juego. Por eso la página no envía `riwi:consent` hasta que el visitante decide.
 
 ## Experiencia colapsada
 

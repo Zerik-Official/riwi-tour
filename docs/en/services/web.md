@@ -45,9 +45,14 @@ The dashboard has no authentication yet. The business rules require authorizatio
 
 ## The 3D viewer
 
-1. The visitor presses the tour button and the **analytics permission** opens. The scene never loads without accepting it.
-2. On acceptance, `GodotViewer` opens a full-screen dialog with an `<iframe>` that loads `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` and `allow="autoplay; fullscreen; gamepad"`.
-3. The topbar offers to finish the tour, which opens the conversion step, or to exit it.
+1. The page opens with the experience filling the window, and the game starts loading right away in an `<iframe>` with `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…`. The **analytics permission** is shown over it, unless the visitor already accepted it.
+2. On acceptance, the visitor enters the tour. Visitors who cancel see the page, and the game stays loaded but hidden.
+3. **See the website** or `Esc` show the page, with the game in its frame. **Back to the experience** returns to the same point. The `<iframe>` is never mounted again between the two views.
+4. The topbar also offers to finish the tour, which opens the conversion step.
+
+The experience only opens like this on the first visit of each tab (`services/visitState.ts`). A reload shows the page. If the visitor was inside the experience, `ResumeDialog` offers to resume it; the game then asks whether to continue from the saved position or to start over. Browsers only allow real fullscreen after a click, so visitors who already accepted see the experience filling the window.
+
+If the visitor picks another graphics quality before entering, the game loads again with it.
 
 ## Analytics and the backend
 

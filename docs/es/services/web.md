@@ -45,9 +45,14 @@ El panel todavía no tiene autenticación. Las reglas de negocio exigen autoriza
 
 ## El visor 3D
 
-1. El visitante pulsa el botón del tour y se abre el **permiso de analítica**. La escena nunca carga sin aceptarlo.
-2. Al aceptar, `GodotViewer` abre un diálogo a pantalla completa con un `<iframe>` que carga `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` y `allow="autoplay; fullscreen; gamepad"`.
-3. La barra superior ofrece finalizar el recorrido, lo que abre el paso de conversión, o salir de él.
+1. La página abre con la experiencia ocupando la ventana, y el juego empieza a cargar enseguida en un `<iframe>` con `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…`. Encima se muestra el **permiso de analítica**, salvo que el visitante ya lo haya aceptado.
+2. Al aceptar, el visitante entra al recorrido. Si cancela, ve la página y el juego queda cargado pero oculto.
+3. **Ver sitio** o `Esc` muestran la página, con el juego en su marco. **Volver a la experiencia** regresa al mismo punto. El `<iframe>` nunca se vuelve a montar entre las dos vistas.
+4. La barra superior también ofrece finalizar el recorrido, lo que abre el paso de conversión.
+
+La experiencia solo abre así en la primera visita de cada pestaña (`services/visitState.ts`). Al recargar se muestra la página. Si el visitante estaba dentro de la experiencia, `ResumeDialog` le ofrece reanudarla; después el juego pregunta si continúa desde la posición guardada o empieza de nuevo. Los navegadores solo permiten la pantalla completa real después de un clic, así que quien ya aceptó ve la experiencia ocupando la ventana.
+
+Si el visitante elige otra calidad gráfica antes de entrar, el juego se carga de nuevo con ella.
 
 ## Analítica y backend
 
