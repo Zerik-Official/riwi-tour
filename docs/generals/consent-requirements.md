@@ -1,6 +1,6 @@
 # Requisitos de consentimiento del formulario de interés
 
-**Estado:** aprobado por el equipo de RIWI, según comunicó Aleja el 2026-12-23. Queda abierta la decisión 6, que no bloquea el aviso. Issue #15.
+**Estado:** aprobado por el equipo de RIWI, según comunicó Aleja el 2026-12-23. Quedan abiertas la decisión 6, que no bloquea el aviso, y la 10, posterior a esa aprobación. Issue #15.
 
 Define qué se le informa a la persona, qué acepta y qué se guarda cuando envía el formulario de interés. Aplica por igual al formulario web (#14) y al de la experiencia 3D (#31), que envían a `POST /registrations` (#16).
 
@@ -21,7 +21,7 @@ Este documento no es asesoría legal. Cualquier cambio en el aviso o en las deci
 | | Analítica | Datos personales |
 | --- | --- | --- |
 | Cuándo se pide | Antes de crear el UUID o enviar eventos | Al enviar el formulario |
-| ¿Es obligatorio? | No. Rechazarla no bloquea la experiencia ni el formulario | Sí, para registrarse |
+| ¿Es obligatorio? | Sí, para entrar a la experiencia 3D (decisión 10). No para ver la página ni para el formulario web | Sí, para registrarse |
 | Qué cubre | Eventos de uso, UUID y progreso en el navegador | Los campos de la sección 3 |
 | Qué se guarda | La decisión, en el navegador | Versión, fecha y origen, en el backend |
 | Dónde se define | `docs/es/analytics-contract.md` | Este documento |
@@ -152,12 +152,10 @@ Solo queda entre corchetes la fecha de publicación. No publicar sin ella.
 
 ## 6. Qué hay que cambiar en el producto
 
+La web ya pide solo el permiso de analítica, envía la decisión real al juego, no registra nada antes de aceptar y enlaza la política. Falta:
+
 | Dónde | Hoy | Debe quedar | Issue |
 | --- | --- | --- | --- |
-| `ConsentModal.tsx` y `riwiContent.ts` | Una casilla obligatoria mezcla la analítica con la política de datos personales | Aceptar o rechazar solo la analítica, y entrar en ambos casos | #43 |
-| `GodotViewer.tsx` | Envía siempre `analytics: true` al juego | Enviar la decisión real | #43 |
-| `HomePage.tsx` | Los botones de contacto envían eventos sin que haya consentimiento | No enviar nada antes de aceptar | #43 |
-| Pie de página | "Política de Tratamiento de Datos" abre la portada de RIWI | Abrir `https://riwi.io/terminos/` | #15 |
 | `terms_notice.gd` | Texto provisional `2026-01`. Dice que los datos no se usan para la analítica, pero se envía `visitor_uuid` | Texto y versión aprobados | #15 |
 | `birth_date.gd` | Permite elegir edades desde los 10 años | Mínimo 18 años | #16 |
 | Formulario web | No existe | Cumplir este documento | #14 |
@@ -177,6 +175,7 @@ Solo queda entre corchetes la fecha de publicación. No publicar sin ella.
 | 7 | Alojamiento y proveedores que reciben datos | El backend y la base de datos se alojan en un servidor propio, sin un proveedor externo. Resend para el correo y WhatsApp para el contacto (#56) | Reduce quién accede a los datos. RIWI queda a cargo de la seguridad del servidor: HTTPS, acceso restringido, copias de seguridad cifradas y borrado a los 12 meses. Si se cambia a un proveedor externo, hay que publicar otra versión del aviso | Aprobada |
 | 8 | Edad, sexo, nivel educativo, situación laboral y residencia | Quedan en el proceso oficial de RIWI | Este formulario solo registra interés | Aprobada |
 | 9 | Quién aprueba el texto y sus cambios | Maria Alejandra | Ya aprueba el contenido del asistente | Aprobada |
+| 10 | Analítica al entrar a la experiencia 3D | Obligatoria. Quien no la acepta puede ver la página, pero no entrar. El permiso se puede retirar en el pie de página | El equipo necesita medir todas las visitas a la experiencia. La ley pide que la autorización sea libre, así que falta confirmar que se puede exigir | Pendiente: RIWI y su área legal |
 
 Los términos de la convocatoria oficial **no sirven como texto de este formulario**. Son de un proyecto específico, con inscripciones del 23 de noviembre al 31 de diciembre de 2026, y su aceptación implica participar en un proceso de selección.
 
@@ -195,7 +194,7 @@ Consultadas el 23 de diciembre de 2026.
 | --- | --- |
 | Finalidad, acceso y conservación de cada campo | Cumplido |
 | Política y términos enlazados | Definido. Falta implementarlo |
-| Analítica separada de los datos personales | Definido. Falta implementarlo |
+| Analítica separada de los datos personales | Implementado en la web. Falta el formulario web (#14) |
 | Versiones guardadas, con historial y rechazo de desconocidas | Definido. Falta implementarlo (#16) |
 | No se da a entender que se garantiza la admisión | Cumplido en los textos. Falta implementarlos |
 | Decisión sobre los campos adicionales | Cumplido (decisión 8) |

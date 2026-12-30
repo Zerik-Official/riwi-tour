@@ -45,7 +45,7 @@ The dashboard has no authentication yet. The business rules require authorizatio
 
 ## The 3D viewer
 
-1. The visitor presses the tour button and the **consent notice** (Colombian Law 1581 of 2012) opens. The scene never loads without acceptance.
+1. The visitor presses the tour button and the **analytics permission** opens. The scene never loads without accepting it.
 2. On acceptance, `GodotViewer` opens a full-screen dialog with an `<iframe>` that loads `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` and `allow="autoplay; fullscreen; gamepad"`.
 3. The topbar offers to finish the tour, which opens the conversion step, or to exit it.
 
@@ -59,7 +59,16 @@ The dashboard has no authentication yet. The business rules require authorizatio
 | `fetchMetrics` | `GET /analytics/metrics?range=7d`, `30d` or `all` | Returns mock metrics after a short simulated delay |
 | `askRiwiAssistant` | `POST /assistant/chat` with a 5 second timeout | Answers with local replies by keyword |
 
-Any network failure falls back silently: tracking never breaks the experience. The event types are `tour_started`, `tour_completed`, `tour_exited`, `consent_accepted`, `room_viewed`, `cta_coder_clicked` and `cta_business_clicked`.
+Any network failure falls back silently: tracking never breaks the experience. `trackEvent` stores and sends nothing unless the analytics was accepted. The event types are `tour_started`, `tour_completed`, `tour_exited`, `room_viewed`, `cta_coder_clicked` and `cta_business_clicked`.
+
+### Analytics permission
+
+`ConsentModal` asks only for the analytics permission. It does not cover the personal data of the interest form, which has its own authorization (`docs/generals/consent-requirements.md`).
+
+- `services/analyticsConsent.ts` keeps the decision in `localStorage`, under the key `riwi_analytics_consent`: `granted` or `denied`.
+- The decision reaches the game with `riwi:consent`. See [Page bridge](../page-bridge.md).
+- Visitors can withdraw the permission with **Analytics permission**, in the footer. If the game is open, it closes.
+- Rejecting deletes `riwi_visitor_uuid` and the events kept in the tab. The progress of the tour is kept.
 
 ## Bot protection with Turnstile
 

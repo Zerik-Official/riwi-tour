@@ -212,7 +212,7 @@ Para medir el recorrido por salas se usan `room_entered`, `room_exited` y `last_
 | Agregados sin identificadores (conteos, embudos, promedios) | 13 meses |
 | Progreso en `localStorage` | Hasta que el visitante borre el almacenamiento |
 
-- Sin aceptar analítica no hay identificadores ni eventos. Rechazarla no bloquea la experiencia.
+- Sin aceptar analítica no hay identificadores ni eventos. La experiencia 3D no se abre sin aceptarla; la página sí se puede ver.
 - País, departamento y ciudad se calculan desde la IP al ingerir el evento. La IP se descarta y no se guarda. Los datos son **estimados**: una VPN puede cambiar el resultado.
 - Los grupos con menos de 5 sesiones se ocultan en los desgloses geográficos y por sala.
 - El historial del chat se guarda en el navegador con caducidad de 1 hora. La analítica nunca guarda el texto de las preguntas.

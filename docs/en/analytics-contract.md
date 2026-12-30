@@ -212,7 +212,7 @@ Room tracking uses `room_entered`, `room_exited` and `last_room_id` of `experien
 | Aggregates without identifiers (counts, funnels, averages) | 13 months |
 | Progress in `localStorage` | Until the visitor clears the storage |
 
-- Without analytics consent there are no identifiers and no events. Declining does not block the experience.
+- Without analytics consent there are no identifiers and no events. The 3D experience does not open without it; the page can still be viewed.
 - Country, department and city are calculated from the IP when the event is ingested. The IP is discarded and not stored. The data is **estimated**: a VPN can change the result.
 - Groups with fewer than 5 sessions are hidden in geographic and per-room breakdowns.
 - Chat history is kept in the browser with a 1-hour expiry. Analytics never stores the text of questions.
