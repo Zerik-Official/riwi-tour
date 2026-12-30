@@ -146,11 +146,12 @@ La carpeta `apps/web/public/godot/` contiene la página que el visor carga en su
 | `W` `A` `S` `D` o las flechas | Moverse |
 | Ratón, tras hacer clic en la ventana | Mirar alrededor. `Esc` libera el cursor. |
 | `Espacio` | Saltar |
-| `F1` | Mostrar u ocultar el overlay de depuración: FPS, posición, rotación, inclinación de la cámara, UUID, estado de la conexión y último guardado |
+| `F1` | Mostrar u ocultar el menú de depuración: clima, hora, vuelo, destinos y estado (FPS, posición, UUID, conexión y último guardado) |
+| `V`, con el menú abierto o en vuelo | Volar o volver a caminar: `W` avanza hacia donde miras, `Espacio` sube y `Shift` baja |
 | Stick izquierdo y botón inferior de un mando | Moverse y saltar |
 | Joystick en la mitad izquierda, arrastre en la derecha y botón de salto | Controles táctiles; solo aparecen en dispositivos con pantalla táctil |
 
-Si configuraste `RIWI_BACKEND_URL` y hay un backend escuchando, el overlay muestra **Conectado**. Sin backend el juego funciona con normalidad y muestra **Sin backend**.
+Si configuraste `RIWI_BACKEND_URL` y hay un backend escuchando, el **Estado** del menú muestra **Conectado**. Sin backend el juego funciona con normalidad y muestra **Sin backend**.
 
 Para probar el flujo de un visitante que regresa, muévete unos segundos, detén el juego y ejecútalo otra vez: un aviso ofrece continuar donde lo dejaste o empezar de nuevo. En el editor el progreso se guarda en `user://local_storage.cfg`, que Godot crea en su carpeta de datos de usuario.
 

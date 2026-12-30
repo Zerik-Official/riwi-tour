@@ -25,6 +25,7 @@ From the game to the page:
 | `riwi:state` | `state`: `loading`, `choose`, `active` or `error` | Where the startup is. The page answers every `loading` with the consent, the language and the layout, so nothing is lost if the iframe loads after the page |
 | `riwi:ready` | `visitor_uuid`, `session_id`, `experience_version` | The visitor accepted the analytics: the identity exists and the session was created |
 | `riwi:error` | `stage`, `code` | The game cannot start |
+| `riwi:menu` | `open` (boolean) | The debug menu was opened or closed. While it is open the page takes its buttons and notices off the game |
 | `riwi:request_collapse` | none | The game asks the page to show the website, for example to leave the experience |
 
 ## Consent and identity

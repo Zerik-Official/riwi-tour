@@ -1,0 +1,470 @@
+"""SQLAlchemy models for the RIWI Tour data model (issues #12, #18, #22, #34, #41, #42).
+
+Every constraint has an explicit name so the Alembic migrations stay readable
+and stable. Personal data lives only in ``interested_coders``, ``consents`` and
+the hashed requester of ``privacy_requests``.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from decimal import Decimal
+
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    MetaData,
+    Numeric,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+# Stable slugs such as "sala-1/pc-03" or "tv-fachada".
+SLUG_PATTERN = r"^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)?$"
+
+# Rooms of the experience, as text (see the event contract, issue #11).
+ROOM_VALUES = "('fachada','sala-desarrollo','sala-ingles','belabs','zonas-comunes')"
+
+EVENT_SOURCES = "('web','experience','server')"
+REGISTRATION_SOURCES = "('web','experience')"
+
+NAMING_CONVENTION = {
+    # Check constraints get the table prefix: ck_<table>_<name>.
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
+
+class Base(DeclarativeBase):
+    """Declarative base shared by every model."""
+
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class CampaignSource(Base):
+    """UTM combination seen on a visit. Used to group sessions by campaign."""
+
+    __tablename__ = "campaign_sources"
+    __table_args__ = (
+        UniqueConstraint(
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            name="uq_campaign_sources_utm",
+            postgresql_nulls_not_distinct=True,
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    utm_source: Mapped[str | None] = mapped_column(String(100))
+    utm_medium: Mapped[str | None] = mapped_column(String(100))
+    utm_campaign: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class ExperienceSession(Base):
+    """One visit of one browser to the 3D experience (issue #11, Sessions)."""
+
+    __tablename__ = "experience_sessions"
+    __table_args__ = (
+        CheckConstraint(
+            "end_reason IS NULL OR end_reason IN "
+            "('user_exit','navigated','page_closed','error','timeout')",
+            name="end_reason_values",
+        ),
+        CheckConstraint("active_seconds >= 0", name="active_seconds_non_negative"),
+        CheckConstraint("last_seq >= 0", name="last_seq_non_negative"),
+        CheckConstraint(f"source IN {EVENT_SOURCES}", name="source_values"),
+        Index("ix_experience_sessions_visitor_uuid", "visitor_uuid"),
+    )
+
+    session_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    # Nullable so a deletion request (#22) can unlink the browser identifier.
+    visitor_uuid: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    campaign_source_id: Mapped[int | None] = mapped_column(
+        ForeignKey("campaign_sources.id", name="fk_experience_sessions_campaign_source_id")
+    )
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    app_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # Last heartbeat sequence number, used to discard repeated heartbeats (#41).
+    last_seq: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    # Time of the last valid event, used for the 120-second grace period (#41).
+    last_occurred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    end_reason: Mapped[str | None] = mapped_column(String(16))
+    active_seconds: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+
+
+class AnalyticsEvent(Base):
+    """One event of the analytics contract (``schemas/analytics``)."""
+
+    __tablename__ = "analytics_events"
+    __table_args__ = (
+        UniqueConstraint("event_id", name="uq_analytics_events_event_id"),
+        CheckConstraint(f"source IN {EVENT_SOURCES}", name="source_values"),
+        Index("ix_analytics_events_type_occurred_at", "type", "occurred_at"),
+        Index("ix_analytics_events_session_id", "session_id"),
+        Index("ix_analytics_events_visitor_uuid", "visitor_uuid"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    # Generated by the emitter; a repeated value is acknowledged and ignored.
+    event_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    type: Mapped[str] = mapped_column(String(64), nullable=False)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    visitor_uuid: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("experience_sessions.session_id", name="fk_analytics_events_session_id"),
+        nullable=False,
+    )
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    app_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    contract_version: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, default=1, server_default=text("1")
+    )
+    synthetic: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    # Estimated location from the IP at ingestion (#11). The IP itself is never stored.
+    country: Mapped[str | None] = mapped_column(String(2))
+    department: Mapped[str | None] = mapped_column(String(120))
+    city: Mapped[str | None] = mapped_column(String(120))
+    # Never holds personal data: the ingestion rejects it before this point.
+    properties: Mapped[dict] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+
+
+class InterestedCoder(Base):
+    """A person who submitted the interest form (issue #12, Registrations)."""
+
+    __tablename__ = "interested_coders"
+    __table_args__ = (
+        UniqueConstraint("dedupe_key", name="uq_interested_coders_dedupe_key"),
+        CheckConstraint(f"source IN {REGISTRATION_SOURCES}", name="source_values"),
+        Index("ix_interested_coders_visitor_uuid", "visitor_uuid"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    first_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    last_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    email: Mapped[str] = mapped_column(String(254), nullable=False)
+    document_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    document_number: Mapped[str] = mapped_column(String(32), nullable=False)
+    phone: Mapped[str] = mapped_column(String(20), nullable=False)
+    birth_date: Mapped[date] = mapped_column(Date, nullable=False)
+    campus_interest: Mapped[str] = mapped_column(String(64), nullable=False)
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    source_ref: Mapped[str | None] = mapped_column(String(128))
+    # Links to the browser that submitted the form. Not a foreign key: one
+    # browser can have many sessions and the link is cleared on deletion (#22).
+    visitor_uuid: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # Keyed hash of document and email, used to detect duplicates (#16).
+    dedupe_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class Consent(Base):
+    """Consent accepted for one registration. Deleted with its registration."""
+
+    __tablename__ = "consents"
+    __table_args__ = (
+        CheckConstraint(f"source IN {REGISTRATION_SOURCES}", name="source_values"),
+        Index("ix_consents_interested_coder_id", "interested_coder_id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    interested_coder_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey(
+            "interested_coders.id",
+            name="fk_consents_interested_coder_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+    )
+    terms_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+
+
+class AdminUser(Base):
+    """An administrator of the panel (#18). Passwords are stored only as hashes."""
+
+    __tablename__ = "admin_users"
+    __table_args__ = (
+        UniqueConstraint("username", name="uq_admin_users_username"),
+        CheckConstraint("role IN ('admin','analyst')", name="role_values"),
+        CheckConstraint(
+            "failed_login_count >= 0", name="failed_login_count_non_negative"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    username: Mapped[str] = mapped_column(String(64), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    # "admin" can change data; "analyst" can only read (#18).
+    role: Mapped[str] = mapped_column(String(16), nullable=False)
+    failed_login_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    # Locked after 5 wrong passwords (#18).
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class AdminSession(Base):
+    """A login session of an administrator. Only the hash of the token is stored (#18)."""
+
+    __tablename__ = "admin_sessions"
+    __table_args__ = (
+        UniqueConstraint("token_hash", name="uq_admin_sessions_token_hash"),
+        Index("ix_admin_sessions_admin_user_id", "admin_user_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    admin_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("admin_users.id", name="fk_admin_sessions_admin_user_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AuditLog(Base):
+    """Who logged in, deleted or uploaded something (#18, #22, #34). No IP addresses."""
+
+    __tablename__ = "audit_log"
+    __table_args__ = (Index("ix_audit_log_occurred_at", "occurred_at"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    admin_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("admin_users.id", name="fk_audit_log_admin_user_id", ondelete="SET NULL"),
+    )
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    target_type: Mapped[str | None] = mapped_column(String(64))
+    target_id: Mapped[str | None] = mapped_column(String(128))
+    details: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+
+
+class PrivacyRequest(Base):
+    """An access, correction or deletion request (#22). The requester is hashed."""
+
+    __tablename__ = "privacy_requests"
+    __table_args__ = (
+        CheckConstraint(
+            "request_type IN ('access','correction','deletion')", name="request_type_values"
+        ),
+        CheckConstraint(
+            "status IN ('received','in_progress','completed','rejected')", name="status_values"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    request_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="received")
+    # Keyed hash of the requester contact. The raw value is never stored.
+    requester_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    interested_coder_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey(
+            "interested_coders.id",
+            name="fk_privacy_requests_interested_coder_id",
+            ondelete="SET NULL",
+        ),
+    )
+    visitor_uuid: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolved_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("admin_users.id", name="fk_privacy_requests_resolved_by", ondelete="SET NULL"),
+    )
+
+
+class DailyAggregate(Base):
+    """Pre-computed daily counts, so the panel answers in under a second (#42)."""
+
+    __tablename__ = "daily_aggregates"
+    __table_args__ = (
+        UniqueConstraint("day", "metric", "dimension", name="uq_daily_aggregates_day_metric_dimension"),
+        CheckConstraint("value >= 0", name="value_non_negative"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    day: Mapped[date] = mapped_column(Date, nullable=False)
+    metric: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Empty string when the metric has no breakdown.
+    dimension: Mapped[str] = mapped_column(String(128), nullable=False, server_default="")
+    value: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0, server_default=text("0"))
+
+
+class Computer(Base):
+    """A computer inside the experience that visitors can use (issue #12)."""
+
+    __tablename__ = "computers"
+    __table_args__ = (
+        CheckConstraint(f"id ~ '{SLUG_PATTERN}'", name="id_slug_format"),
+        CheckConstraint(f"room IN {ROOM_VALUES}", name="room_values"),
+        UniqueConstraint("device_id", name="uq_computers_device_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # Stable key exported by the Godot scene (device_id).
+    device_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    room: Mapped[str] = mapped_column(String(64), nullable=False)
+    label: Mapped[str] = mapped_column(String(120), nullable=False)
+    power_on: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class Screen(Base):
+    """A monitor or TV of the experience (issue #12).
+
+    A screen is effectively on only when its own ``power_on`` is true and its
+    computer, if it has one, is on. That rule is applied by the service.
+    """
+
+    __tablename__ = "screens"
+    __table_args__ = (
+        CheckConstraint(f"id ~ '{SLUG_PATTERN}'", name="id_slug_format"),
+        CheckConstraint("kind IN ('monitor','tv')", name="kind_values"),
+        CheckConstraint(f"room IN {ROOM_VALUES}", name="room_values"),
+        CheckConstraint("fit IN ('cover','contain')", name="fit_values"),
+        # A monitor is driven by a computer; a TV is not.
+        CheckConstraint(
+            "kind <> 'monitor' OR computer_id IS NOT NULL", name="monitor_has_computer"
+        ),
+        UniqueConstraint("device_id", name="uq_screens_device_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # Stable key exported by the Godot scene (device_id).
+    device_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    room: Mapped[str] = mapped_column(String(64), nullable=False)
+    label: Mapped[str] = mapped_column(String(120), nullable=False)
+    computer_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("computers.id", name="fk_screens_computer_id")
+    )
+    power_on: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
+    fit: Mapped[str] = mapped_column(String(16), nullable=False, server_default="cover")
+    media_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("media_assets.id", name="fk_screens_media_id")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class MediaAsset(Base):
+    """Metadata of an uploaded image or video. The file lives in storage (#34)."""
+
+    __tablename__ = "media_assets"
+    __table_args__ = (
+        UniqueConstraint("storage_name", name="uq_media_assets_storage_name"),
+        UniqueConstraint("sha256", name="uq_media_assets_sha256"),
+        CheckConstraint("kind IN ('image','video')", name="kind_values"),
+        CheckConstraint("size_bytes >= 0", name="size_bytes_non_negative"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    storage_name: Mapped[str] = mapped_column(String(512), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    # Filled for videos only; reading it needs ffprobe (pending, issue #34).
+    duration_seconds: Mapped[Decimal | None] = mapped_column(Numeric(10, 3))
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    uploaded_by: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class ScreenContent(Base):
+    """The media shown by a screen. One row per screen."""
+
+    __tablename__ = "screen_content"
+    __table_args__ = (
+        CheckConstraint("fit IN ('cover','contain')", name="fit_values"),
+    )
+
+    screen_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("screens.id", name="fk_screen_content_screen_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    media_asset_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("media_assets.id", name="fk_screen_content_media_asset_id"),
+        nullable=False,
+    )
+    fit: Mapped[str] = mapped_column(String(16), nullable=False, server_default="cover")
+    loop: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    updated_by: Mapped[str | None] = mapped_column(String(64))
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class CatalogRevision(Base):
+    """Single-row counter that grows with every change to the screen catalog (#33)."""
+
+    __tablename__ = "catalog_revision"
+    __table_args__ = (CheckConstraint("id = 1", name="singleton"),)
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, default=1)
+    revision: Mapped[int] = mapped_column(
+        BigInteger, nullable=False, default=0, server_default=text("0")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

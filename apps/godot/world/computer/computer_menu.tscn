@@ -1,12 +1,14 @@
 [gd_scene format=3 uid="uid://ccj0vs54ajde3"]
 
 [ext_resource type="Script" uid="uid://3froupyju0yh" path="res://world/computer/computer_menu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://ui/theme/riwi_theme.tres" id="9_theme"]
 
 [node name="ComputerMenu" type="CanvasLayer" unique_id=1784274223]
 layer = 30
 script = ExtResource("1_menu")
 
 [node name="Root" type="Control" parent="." unique_id=848319107]
+theme = ExtResource("9_theme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,10 +33,10 @@ grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel" unique_id=545627724]
 layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
 [node name="Content" type="VBoxContainer" parent="Root/Panel/Margin" unique_id=1486968634]
 layout_mode = 2
@@ -47,6 +49,7 @@ text = "Computador"
 horizontal_alignment = 1
 
 [node name="RegistrationButton" type="Button" parent="Root/Panel/Margin/Content" unique_id=631543997]
+theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Registro"

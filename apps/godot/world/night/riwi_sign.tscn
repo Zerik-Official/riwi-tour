@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/night/lit_sign.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://world/exterior/models/riwi_sign.glb" id="2_model"]
+[ext_resource type="Texture2D" path="res://world/exterior/models/riwi_sign_glow.png" id="3_glow"]
+
+[node name="RiwiSign" type="Node3D"]
+script = ExtResource("1_script")
+glow_texture = ExtResource("3_glow")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 1.3)
+light_color = Color(0.72, 0.7, 1, 1)
+omni_range = 6.5

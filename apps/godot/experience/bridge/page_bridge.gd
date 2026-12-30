@@ -81,6 +81,11 @@ func announce_error(stage: String, code: String) -> void:
 	_post(PageMessage.ERROR, {"stage": stage, "code": code})
 
 
+## Tells the page whether a menu of the game is open, so it takes its own controls off the screen.
+func announce_menu(is_open: bool) -> void:
+	_post(PageMessage.MENU, {"open": is_open})
+
+
 ## Asks the page to collapse the experience and show the website.
 func request_collapse() -> void:
 	_post(PageMessage.REQUEST_COLLAPSE)

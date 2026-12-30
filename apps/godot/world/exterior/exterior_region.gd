@@ -14,6 +14,8 @@ extends Resource
 @export var load_distance: float = 150.0
 ## Distance from [member bounds] past which the model is freed.
 @export var unload_distance: float = 220.0
+## Whether it is the campus itself, still drawn while the visitor is inside it.
+@export var is_campus: bool = false
 
 
 ## Returns how far [param point] lies from [member bounds], zero inside it.

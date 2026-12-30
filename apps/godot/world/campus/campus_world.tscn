@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://du2o2sctmi3s6"]
 
+[ext_resource type="Script" path="res://world/ground/wet_ground.gd" id="wet_ground"]
 [ext_resource type="Script" uid="uid://cvqspahokgqp2" path="res://world/campus/campus_world.gd" id="1_86mn0"]
 [ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="1_bfm0w"]
 [ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="2_ym3kr"]
@@ -35,6 +36,12 @@
 [ext_resource type="Script" path="res://experience/remote_texture_loader.gd" id="35_textures"]
 [ext_resource type="Script" path="res://world/screens/screen_video_loader.gd" id="36_videos"]
 [ext_resource type="Script" path="res://world/rooms/room_tracker.gd" id="37_tracker"]
+[ext_resource type="Script" uid="uid://cq43q40o0iw8t" path="res://world/interaction/interaction_director.gd" id="38_interaction"]
+[ext_resource type="Script" path="res://world/night/night_lights.gd" id="40_night"]
+[ext_resource type="Script" path="res://world/audio/soundscape.gd" id="41_soundscape"]
+[ext_resource type="Script" path="res://world/audio/rain_sounds.gd" id="44_rain_sounds"]
+[ext_resource type="Script" path="res://world/audio/footsteps.gd" id="42_footsteps"]
+[ext_resource type="Script" path="res://world/audio/interaction_sounds.gd" id="43_sounds"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -120,17 +127,19 @@ background_mode = 2
 sky = SubResource("Sky_7jjeh")
 ambient_light_source = 3
 ambient_light_color = Color(0.56, 0.62, 0.72, 1)
-ambient_light_sky_contribution = 0.85
-ambient_light_energy = 0.6
+ambient_light_sky_contribution = 0.4
+ambient_light_energy = 0.9
 reflected_light_source = 2
-tonemap_mode = 4
+tonemap_mode = 2
+tonemap_exposure = 0.72
+tonemap_white = 3.0
 glow_enabled = true
 glow_intensity = 0.6
 glow_bloom = 0.04
 glow_hdr_threshold = 1.2
 adjustment_enabled = true
-adjustment_contrast = 1.08
-adjustment_saturation = 1.12
+adjustment_contrast = 1.05
+adjustment_saturation = 1.02
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yn0l5"]
 
@@ -143,9 +152,9 @@ camera_attributes = SubResource("CameraAttributesPractical_yn0l5")
 script = ExtResource("1_bfm0w")
 current_time = 10.537950000000205
 minutes_per_day = 120.0
-sky_contribution = 0.85
-sun_energy = 1.4
-ambient_energy = 0.6
+sky_contribution = 0.4
+sun_energy = 2.0
+ambient_energy = 0.9
 wind_direction = 2.35619451204804
 
 [node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=2114622944]
@@ -153,9 +162,9 @@ transform = Transform3D(0.89106286, -0.32908165, 0.31258956, 0, 0.68870544, 0.72
 shadow_enabled = true
 shadow_normal_bias = 3.0
 directional_shadow_mode = 1
-directional_shadow_split_1 = 0.3
+directional_shadow_split_1 = 0.2
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 50.0
+directional_shadow_max_distance = 90.0
 
 [node name="MoonLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1439472050]
 transform = Transform3D(0, -0.82167387, 0.569958, 0.7309071, 0.38898322, 0.5607735, -0.682477, 0.4165863, 0.6005672, 0.569958, 0.5607735, 0.6005672)
@@ -182,7 +191,7 @@ current_time = 10.537950000000205
 [node name="FabricaLevel" parent="." unique_id=1532866041 instance=ExtResource("13_fabrica")]
 
 [node name="SedeLevel" parent="." instance=ExtResource("28_sede")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3, 0.65, 19.761)
 
 [node name="SunFlare" parent="." unique_id=1675290318 node_paths=PackedStringArray("sun") instance=ExtResource("14_sun_flare")]
 sun = NodePath("../Sky3D/SunLight")
@@ -208,8 +217,26 @@ analytics = NodePath("../AnalyticsSession")
 [node name="EnvironmentSync" type="Node" parent="." unique_id=1930482711]
 script = ExtResource("25_env_sync")
 
+[node name="NightLights" type="Node3D" parent="."]
+script = ExtResource("40_night")
+
+[node name="Soundscape" type="Node" parent="."]
+script = ExtResource("41_soundscape")
+
+[node name="RainSounds" type="Node3D" parent="."]
+script = ExtResource("44_rain_sounds")
+
+[node name="Footsteps" type="Node" parent="."]
+script = ExtResource("42_footsteps")
+
+[node name="InteractionSounds" type="Node" parent="."]
+script = ExtResource("43_sounds")
+
 [node name="RainEffect" type="Node3D" parent="." unique_id=1930482712]
 script = ExtResource("26_rain")
+
+[node name="WetGround" type="Node" parent="." unique_id=1402277316]
+script = ExtResource("wet_ground")
 
 [node name="InteractionPrompt" parent="." instance=ExtResource("30_prompt")]
 
@@ -256,3 +283,10 @@ bridge = NodePath("../PageBridge")
 [node name="AnalyticsSession" type="Node" parent="." unique_id=1920486103 node_paths=PackedStringArray("bridge")]
 script = ExtResource("27_analytics")
 bridge = NodePath("../PageBridge")
+
+[node name="ActionPrompt" parent="." instance=ExtResource("30_prompt")]
+
+[node name="InteractionDirector" type="Node" parent="." node_paths=PackedStringArray("visitor", "prompt")]
+script = ExtResource("38_interaction")
+visitor = NodePath("../Visitor")
+prompt = NodePath("../ActionPrompt")

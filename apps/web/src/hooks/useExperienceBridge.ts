@@ -23,6 +23,8 @@ interface ExperienceBridge {
   identity: ExperienceIdentity | null;
   /** Last state reported by the game. */
   state: ExperienceState;
+  /** Whether a menu of the game is open and needs the screen for itself. */
+  menuOpen: boolean;
 }
 
 /**
@@ -41,6 +43,7 @@ export function useExperienceBridge(
 ): ExperienceBridge {
   const [identity, setIdentity] = useState<ExperienceIdentity | null>(null);
   const [state, setState] = useState<ExperienceState>('loading');
+  const [menuOpen, setMenuOpen] = useState(false);
   const latest = useRef(options);
   latest.current = options;
 
@@ -61,7 +64,12 @@ export function useExperienceBridge(
         });
       } else if (message.type === 'riwi:state') {
         setState(message.state);
-        if (message.state === 'loading') sendAll();
+        if (message.state === 'loading') {
+          setMenuOpen(false);
+          sendAll();
+        }
+      } else if (message.type === 'riwi:menu') {
+        setMenuOpen(message.open);
       } else if (message.type === 'riwi:request_collapse') {
         latest.current.onCollapseRequested?.();
       }
@@ -90,5 +98,5 @@ export function useExperienceBridge(
     postToGame(frameRef.current, { type: 'riwi:layout', mode: options.layout });
   }, [frameRef, options.layout]);
 
-  return { identity, state };
+  return { identity, state, menuOpen };
 }

@@ -41,7 +41,7 @@ The export is configured by the preset that `godot-export-web.sh` writes, becaus
 
 - **Threads are disabled.** The build runs on hosts that cannot send the cross-origin isolation headers, such as GitHub Pages, and no COOP or COEP headers are needed.
 - **Textures are compressed for desktop and mobile**, so the same build runs on phones.
-- **The Godot AI addon is excluded** from the package.
+- **The Godot AI addon, the tests and the source models are excluded** from the package. The source models are the ones only the Blender scripts read; the game draws those of `props/packed`.
 - **The loading screen is branded.** The splash image is `apps/godot/ui/splash/riwi_splash.png`, set with the `application/boot_splash` project settings, and the progress bar is styled with `.github/scripts/godot-web-loading.css`, which the script injects into the page with the `html/head_include` option.
 
 ## Export the game locally

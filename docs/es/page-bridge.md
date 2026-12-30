@@ -25,6 +25,7 @@ Del juego a la página:
 | `riwi:state` | `state`: `loading`, `choose`, `active` o `error` | En qué punto va el arranque. La página responde cada `loading` con el consentimiento, el idioma y el layout, así que no se pierde nada si el iframe carga después de la página |
 | `riwi:ready` | `visitor_uuid`, `session_id`, `experience_version` | El visitante aceptó la analítica: la identidad existe y la sesión se creó |
 | `riwi:error` | `stage`, `code` | El juego no puede arrancar |
+| `riwi:menu` | `open` (booleano) | Se abrió o se cerró el menú de depuración. Mientras está abierto la página quita sus botones y avisos de encima del juego |
 | `riwi:request_collapse` | ninguno | El juego pide a la página mostrar el sitio, por ejemplo para salir de la experiencia |
 
 ## Consentimiento e identidad

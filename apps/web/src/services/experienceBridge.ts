@@ -21,6 +21,7 @@ export type GameMessage =
   | ({ type: 'riwi:ready' } & ExperienceIdentity)
   | { type: 'riwi:state'; state: ExperienceState }
   | { type: 'riwi:error'; stage: string; code: string }
+  | { type: 'riwi:menu'; open: boolean }
   | { type: 'riwi:request_collapse' };
 
 /** Messages the page sends to the game. */
@@ -67,6 +68,8 @@ export function parseGameMessage(data: unknown): GameMessage | null {
       return typeof data.stage === 'string' && typeof data.code === 'string'
         ? { type: data.type, stage: data.stage, code: data.code }
         : null;
+    case 'riwi:menu':
+      return typeof data.open === 'boolean' ? { type: data.type, open: data.open } : null;
     case 'riwi:request_collapse':
       return { type: data.type };
     default:
