@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -19,12 +19,15 @@ import SpacePreviewGrid from '../components/SpacePreviewGrid';
 import AlliesCarousel from '../components/AlliesCarousel';
 import RiwiColombiaSection from '../components/RiwiColombiaSection';
 import RiwiLogo from '../components/RiwiLogo';
+import ResumeDialog from '../components/ResumeDialog';
 import RevealSection from '../components/RevealSection';
 import RiwiAiAssistant, { type LandingSectionId } from '../components/RiwiAiAssistant';
 import { useAutoSectionScroll } from '../hooks/useAutoSectionScroll';
+import { readGraphicsQuality } from '../hooks/useGraphicsQuality';
 import { OFFICIAL, PILLARS, UI, type RoomContent } from '../data/riwiContent';
 import { type AnalyticsConsent, getAnalyticsConsent, saveAnalyticsConsent } from '../services/analyticsConsent';
 import { getStoredUtm, trackEvent } from '../services/api';
+import { isFirstVisit, markInside, markVisited, wasReloadedInside } from '../services/visitState';
 import type { Locale } from '../types/analytics';
 
 const FOX_IMG = '/assets/figma/riwi-fox-astronaut.png';
@@ -90,42 +93,100 @@ const SECTION_FRAME =
 
 export default function HomePage() {
   const [locale, setLocale] = useState<Locale>('es');
-  const [consentMode, setConsentMode] = useState<'start' | 'manage' | null>(null);
   const [consent, setConsent] = useState(getAnalyticsConsent);
-  const [viewerOpen, setViewerOpen] = useState(false);
-  const [viewerExpanded, setViewerExpanded] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(true);
+  const [viewerExpanded, setViewerExpanded] = useState(isFirstVisit);
+  const [consentMode, setConsentMode] = useState<'start' | 'manage' | null>(
+    viewerExpanded && consent !== 'granted' ? 'start' : null,
+  );
+  const [resumeOpen, setResumeOpen] = useState(() => consent === 'granted' && wasReloadedInside());
+  const [gameLoad, setGameLoad] = useState(0);
   const [pendingRoom, setPendingRoom] = useState<RoomContent | null>(null);
 
+  const mainRef = useRef<HTMLElement>(null);
+  const returnRef = useRef<HTMLButtonElement>(null);
+  const wasExpanded = useRef(viewerExpanded);
+  const loadedQuality = useRef(readGraphicsQuality());
+  const tourStarted = useRef(false);
+
   const consentOpen = consentMode !== null;
+  /** The game loads with the page, but the visitor only sees it after accepting the analytics. */
+  const entered = viewerOpen && consent === 'granted';
   const utm = useMemo(() => getStoredUtm(), []);
   const t = UI[locale];
   const [partnersTitleStart, ...partnersTitleEnd] = t.partnersLabel.split(' ');
   const learnMoreLabel = locale === 'es' ? 'Conocer más' : 'Learn more';
 
   const { activeSection, scrollToSection } = useAutoSectionScroll(SECTION_IDS, {
-    disabled: consentOpen || viewerExpanded,
+    disabled: consentOpen || resumeOpen || viewerExpanded,
   });
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  useEffect(markVisited, []);
+
+  const inside = entered && (viewerExpanded || resumeOpen);
+  useEffect(() => {
+    markInside(inside);
+    // Leaving the page inside the app is not a reload.
+    return () => markInside(false);
+  }, [inside]);
+
+  useEffect(() => {
+    if (!entered || !viewerExpanded || tourStarted.current) return;
+    tourStarted.current = true;
+    void trackEvent({
+      type: 'tour_started',
+      at: new Date().toISOString(),
+      utm,
+      roomId: pendingRoom?.id,
+    });
+  }, [entered, viewerExpanded, utm, pendingRoom]);
+
+  useEffect(() => {
+    if (wasExpanded.current && !viewerExpanded) {
+      (returnRef.current ?? mainRef.current)?.focus({ preventScroll: true });
+    }
+    wasExpanded.current = viewerExpanded;
+  }, [viewerExpanded]);
+
   const goToSection = scrollToSection;
 
+  const enterExperience = () => {
+    if (!viewerOpen) loadedQuality.current = readGraphicsQuality();
+    setViewerOpen(true);
+    setViewerExpanded(true);
+  };
+
   const openConsent = (room: RoomContent | null) => {
-    if (viewerOpen) {
-      setViewerExpanded(true);
-      return;
-    }
     setPendingRoom(room);
-    setConsentMode('start');
+    if (consent === 'granted') enterExperience();
+    else setConsentMode('start');
   };
 
   const collapseViewer = useCallback(() => setViewerExpanded(false), []);
 
   const closeViewer = () => {
+    tourStarted.current = false;
     setViewerExpanded(false);
     setViewerOpen(false);
+  };
+
+  const resumeExperience = () => {
+    setResumeOpen(false);
+    enterExperience();
+  };
+
+  const dismissResume = useCallback(() => {
+    setResumeOpen(false);
+    returnRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const dismissConsent = () => {
+    if (consentMode === 'start') setViewerExpanded(false);
+    setConsentMode(null);
   };
 
   const decideConsent = (decision: AnalyticsConsent) => {
@@ -137,14 +198,13 @@ export default function HomePage() {
       return;
     }
     if (consentMode !== 'start') return;
-    void trackEvent({
-      type: 'tour_started',
-      at: new Date().toISOString(),
-      utm,
-      roomId: pendingRoom?.id,
-    });
-    setViewerOpen(true);
-    setViewerExpanded(true);
+    const chosenQuality = readGraphicsQuality();
+    if (viewerOpen && chosenQuality !== loadedQuality.current) {
+      // The game already loaded with another quality, so it starts again before the visitor enters.
+      loadedQuality.current = chosenQuality;
+      setGameLoad((load) => load + 1);
+    }
+    enterExperience();
   };
 
   const stats = [
@@ -162,7 +222,7 @@ export default function HomePage() {
         onNavigate={goToSection}
       />
 
-      <main className="riwi-public-main w-full overflow-x-clip bg-[#f8f7ff] text-[#131A38]">
+      <main ref={mainRef} tabIndex={-1} className="riwi-public-main w-full outline-none overflow-x-clip bg-[#f8f7ff] text-[#131A38]">
         {/* ================= 1 — HERO ================= */}
         <section
           id="inicio"
@@ -394,8 +454,8 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <div className={`riwi-tour-stage${viewerOpen ? ' riwi-tour-stage--live' : ''}${viewerExpanded ? ' riwi-tour-stage--expanded' : ''}`}>
-                {!viewerOpen && (
+              <div className={`riwi-tour-stage${entered ? ' riwi-tour-stage--live' : ''}${viewerExpanded ? ' riwi-tour-stage--expanded' : ''}`}>
+                {!entered && (
                   <>
                     <img
                       src={FOX_IMG}
@@ -422,7 +482,8 @@ export default function HomePage() {
                 )}
 
                 <GodotViewer
-                  analytics={consent === 'granted'}
+                  key={gameLoad}
+                  entered={entered}
                   open={viewerOpen}
                   expanded={viewerExpanded}
                   locale={locale}
@@ -740,6 +801,18 @@ export default function HomePage() {
         ))}
       </nav>
 
+      {entered && !viewerExpanded && (
+        <button
+          ref={returnRef}
+          type="button"
+          onClick={() => openConsent(null)}
+          className="fixed bottom-16 left-4 z-40 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#6b5cff] px-5 text-[14px] font-bold text-white shadow-[0_10px_24px_rgba(107,92,255,0.45)] transition hover:bg-[#5849eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b5cff] md:bottom-5 md:left-5"
+        >
+          <Gamepad2 aria-hidden="true" className="h-5 w-5" />
+          {t.hudReturn}
+        </button>
+      )}
+
       <RiwiAiAssistant
         activeSectionId={SECTION_IDS[activeSection] ?? 'inicio'}
         locale={locale}
@@ -748,12 +821,14 @@ export default function HomePage() {
         onNavigate={goToSection}
       />
 
+      <ResumeDialog open={resumeOpen} locale={locale} onResume={resumeExperience} onDismiss={dismissResume} />
+
       <ConsentModal
         open={consentOpen}
         mode={consentMode ?? 'start'}
         consent={consent}
         locale={locale}
-        onClose={() => setConsentMode(null)}
+        onClose={dismissConsent}
         onDecide={decideConsent}
       />
     </>

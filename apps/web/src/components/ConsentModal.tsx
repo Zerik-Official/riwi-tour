@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 import QualitySelector from './QualitySelector';
 import RiwiLogo from './RiwiLogo';
@@ -25,10 +25,12 @@ interface ConsentModalProps {
  */
 export default function ConsentModal({ open, mode, consent, locale, onClose, onDecide }: ConsentModalProps) {
   const { quality, setQuality, reload } = useGraphicsQuality();
+  const panelRef = useRef<HTMLDivElement>(null);
   const t = UI[locale];
 
   useEffect(() => {
     if (!open) return;
+    panelRef.current?.focus();
     reload();
   }, [open, reload]);
 
@@ -65,7 +67,9 @@ export default function ConsentModal({ open, mode, consent, locale, onClose, onD
       onClick={onClose}
     >
       <div
-        className="animate-fade-up max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[20px] border border-white/40 bg-white p-6 shadow-[0_24px_70px_rgba(23,30,74,0.35)] sm:rounded-[20px] sm:p-7"
+        ref={panelRef}
+        tabIndex={-1}
+        className="animate-fade-up max-h-[92dvh] w-full max-w-lg overflow-y-auto outline-none rounded-t-[20px] border border-white/40 bg-white p-6 shadow-[0_24px_70px_rgba(23,30,74,0.35)] sm:rounded-[20px] sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex">

@@ -10,14 +10,14 @@ import { buildGodotUrl, trackEvent } from '../services/api';
 import type { Locale, UtmParams } from '../types/analytics';
 
 interface GodotViewerProps {
-  /** Whether the experience was started. The game is only loaded while it is true. */
+  /** Whether the game is loaded. It loads with the page, before the visitor enters. */
   open: boolean;
   /** Whether the experience fills the screen. Otherwise it stays inside the tour frame. */
   expanded: boolean;
   locale: Locale;
   utm: UtmParams;
-  /** Whether the visitor accepted the analytics. The game takes the decision once per load. */
-  analytics: boolean;
+  /** Whether the visitor accepted the analytics, which is required to enter. Until then the game only loads. */
+  entered: boolean;
   /** Called to fill the screen again after the experience was collapsed. */
   onExpand: () => void;
   /** Called to return to the page while the game keeps running. */
@@ -66,7 +66,8 @@ function unlockOrientation(): void {
  * The game runs in a single `<iframe>` served from `public/godot/`. Expanding and
  * collapsing only change the classes of its wrapper, so the iframe is never
  * remounted and the game keeps its state. Expanding also asks the browser for real
- * fullscreen, and leaving fullscreen collapses the experience.
+ * fullscreen, and leaving fullscreen collapses the experience. Browsers only allow it after
+ * a click, so an experience that opens with the page fills the window instead.
  *
  * @remarks The wrapper must not have an ancestor with a CSS transform, because that
  * turns `position: fixed` into a position relative to the ancestor.
@@ -76,7 +77,7 @@ export default function GodotViewer({
   expanded,
   locale,
   utm,
-  analytics,
+  entered,
   onExpand,
   onCollapse,
   onClose,
@@ -98,7 +99,7 @@ export default function GodotViewer({
   const t = UI[locale];
   const src = useMemo(() => buildGodotUrl(utm), [utm]);
   const { menuOpen } = useExperienceBridge(iframeRef, {
-    analytics,
+    analytics: entered ? true : null,
     layout: expanded ? 'expanded' : 'collapsed',
     locale,
     onCollapseRequested: onCollapse,
@@ -128,7 +129,7 @@ export default function GodotViewer({
   }, [open]);
 
   useEffect(() => {
-    if (!open || !expanded) return;
+    if (!open || !expanded || !entered) return;
 
     document.body.style.overflow = 'hidden';
     const wrapper = wrapperRef.current;
@@ -170,12 +171,12 @@ export default function GodotViewer({
         void document.exitFullscreen();
       }
     };
-  }, [open, expanded]);
+  }, [open, expanded, entered]);
 
   if (!open) return null;
 
-  const showHud = expanded && !menuOpen;
-  const showRotation = expanded && isTouch && isPortrait && !portraitAccepted;
+  const showHud = expanded && entered && !menuOpen;
+  const showRotation = expanded && entered && isTouch && isPortrait && !portraitAccepted;
 
   const handleFinish = () => {
     void trackEvent({ type: 'tour_completed', at: new Date().toISOString(), utm });
@@ -211,11 +212,12 @@ export default function GodotViewer({
       className={
         expanded
           ? 'fixed inset-0 z-[60] flex flex-col bg-[#171e4a]'
-          : 'absolute inset-0 z-10 flex flex-col bg-[#171e4a]'
+          : `absolute inset-0 z-10 flex flex-col bg-[#171e4a] ${entered ? '' : 'invisible'}`
       }
       style={expanded ? { height: '100dvh', ...(menuOpen && SIDE_SAFE_AREA) } : undefined}
-      role={expanded ? 'dialog' : 'region'}
-      aria-modal={expanded || undefined}
+      role={expanded && entered ? 'dialog' : 'region'}
+      aria-modal={(expanded && entered) || undefined}
+      aria-hidden={!entered || undefined}
       aria-label="Recorrido 3D RIWI Barranquilla"
     >
       {showHud && (
@@ -314,6 +316,7 @@ export default function GodotViewer({
         className="h-full w-full flex-1 border-0"
         allow="autoplay; fullscreen; gamepad; xr-spatial-tracking"
         allowFullScreen
+        tabIndex={entered ? undefined : -1}
       />
 
       {showHud && settingsOpen && (

@@ -226,6 +226,10 @@ export interface UiStrings {
   hudExit: string;
   hudCollapse: string;
   hudExpand: string;
+  hudReturn: string;
+  resumeTitle: string;
+  resumeText: string;
+  resumeAccept: string;
   hudGuide: string;
   hudGuideTouch: string;
   hudRotate: string;
@@ -348,8 +352,12 @@ export const UI: Record<Locale, UiStrings> = {
     hudLive: 'En vivo · Sede Barranquilla',
     hudFinish: 'Finalizar Recorrido',
     hudExit: 'Salir',
-    hudCollapse: 'Ver página',
+    hudCollapse: 'Ver sitio',
     hudExpand: 'Pantalla completa',
+    hudReturn: 'Volver a la experiencia',
+    resumeTitle: '¿Quieres reanudar la experiencia?',
+    resumeText: 'La página se recargó mientras estabas en el recorrido 3D.',
+    resumeAccept: 'Reanudar',
     hudGuide: 'Te acompañaré en este viaje. Usa WASD o arrastra para mirar.',
     hudGuideTouch: 'Usa el joystick para moverte y arrastra para mirar.',
     hudRotate: 'Gira tu teléfono para recorrer la sede en horizontal',
@@ -470,8 +478,12 @@ export const UI: Record<Locale, UiStrings> = {
     hudLive: 'Live · Barranquilla Campus',
     hudFinish: 'Finish Tour',
     hudExit: 'Exit',
-    hudCollapse: 'View page',
+    hudCollapse: 'See the website',
     hudExpand: 'Full screen',
+    hudReturn: 'Back to the experience',
+    resumeTitle: 'Do you want to resume the experience?',
+    resumeText: 'The page was reloaded while you were in the 3D tour.',
+    resumeAccept: 'Resume',
     hudGuide: "I'll walk with you. Use WASD or drag to look around.",
     hudGuideTouch: 'Use the joystick to move and drag to look around.',
     hudRotate: 'Rotate your phone to tour the campus in landscape',

@@ -10,8 +10,11 @@ import {
 import type { Locale } from '../types/analytics';
 
 interface ExperienceBridgeOptions {
-  /** Whether the visitor accepted the analytics. */
-  analytics: boolean;
+  /**
+   * Whether the visitor accepted the analytics, or `null` until they decide. Nothing is sent meanwhile, because the
+   * game takes the first decision it receives and keeps it until it loads again.
+   */
+  analytics: boolean | null;
   layout: ExperienceLayout;
   locale: Locale;
   /** Called when the game asks to return to the website. */
@@ -50,7 +53,7 @@ export function useExperienceBridge(
   useEffect(() => {
     const sendAll = () => {
       const { analytics, layout, locale } = latest.current;
-      postToGame(frameRef.current, { type: 'riwi:consent', analytics });
+      if (analytics !== null) postToGame(frameRef.current, { type: 'riwi:consent', analytics });
       postToGame(frameRef.current, { type: 'riwi:locale', locale });
       postToGame(frameRef.current, { type: 'riwi:layout', mode: layout });
     };
@@ -87,6 +90,7 @@ export function useExperienceBridge(
   }, [frameRef]);
 
   useEffect(() => {
+    if (options.analytics === null) return;
     postToGame(frameRef.current, { type: 'riwi:consent', analytics: options.analytics });
   }, [frameRef, options.analytics]);
 
