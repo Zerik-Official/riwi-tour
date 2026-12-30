@@ -5,6 +5,7 @@ export const OFFICIAL = {
   approaText: 'Sede Barranquilla — Calle 40 #46-223',
   addressFooter: 'Calle 40 #46-223, Barranquilla, Colombia',
   riwiUrl: 'https://riwi.io/',
+  dataPolicyUrl: 'https://riwi.io/terminos/',
 } as const;
 
 export interface RoomContent {
@@ -211,8 +212,13 @@ export interface UiStrings {
   consentTitle: string;
   consentIntro: string;
   consentBullets: string[];
-  consentCheckbox: string;
-  consentEnter: string;
+  consentManageTitle: string;
+  consentStatusGranted: string;
+  consentStatusDenied: string;
+  consentAcceptEnter: string;
+  consentAccept: string;
+  consentReject: string;
+  consentPolicyLink: string;
   consentCancel: string;
   consentLegal: string;
   hudLive: string;
@@ -321,19 +327,24 @@ export const UI: Record<Locale, UiStrings> = {
     footerHours: 'Lun—Vie · 7:00 a.m. — 7:00 p.m.',
     footerPrivacy: 'Política de privacidad',
     footerData: 'Tratamiento de datos',
-    footerConsent: 'Consentimiento informado',
+    footerConsent: 'Permiso de analítica',
     consentTitle: 'Antes de entrar a la sede 3D',
     consentIntro:
-      'Para mejorar la experiencia recopilamos métricas anónimas de uso del recorrido, conforme a la Ley 1581 de 2012 de protección de datos personales en Colombia.',
+      'Medimos cómo se usa la experiencia para mejorarla. Para entrar necesitamos tu permiso. Si aceptas, guardamos:',
     consentBullets: [
-      'Tiempo de permanencia por sala y tasa de finalización del recorrido.',
-      'Origen de la visita (parámetros UTM: red social o código QR).',
-      'Ciudad aproximada de origen, sin almacenar direcciones IP completas.',
+      'Un identificador aleatorio en tu navegador, sin tu nombre ni tus datos de contacto.',
+      'El tiempo en cada sala y si terminas el recorrido.',
+      'De dónde llegas (red social o código QR) y tu ciudad aproximada. No guardamos tu dirección IP.',
     ],
-    consentCheckbox: 'Acepto la Política de Tratamiento de Datos Personales de RIWI para iniciar la experiencia.',
-    consentEnter: 'Entrar a la Sede 3D',
+    consentManageTitle: 'Permiso de analítica',
+    consentStatusGranted: 'Tu elección actual: analítica aceptada.',
+    consentStatusDenied: 'Tu elección actual: analítica rechazada.',
+    consentAcceptEnter: 'Aceptar y entrar',
+    consentAccept: 'Aceptar analítica',
+    consentReject: 'Rechazar analítica',
+    consentPolicyLink: 'Política de Tratamiento de Datos',
     consentCancel: 'Cancelar',
-    consentLegal: 'Puedes ejercer tus derechos de acceso, rectificación y supresión escribiendo a RIWI. Los datos no se venden ni se comparten con fines publicitarios de terceros.',
+    consentLegal: 'Si no aceptas, puedes seguir viendo la página, pero no entrar al recorrido 3D. Este permiso no cubre el formulario de interés, que pide su propia autorización. Si aceptas y luego te registras, relacionaremos tu recorrido con tu registro. Puedes retirar tu permiso en el pie de página.',
     hudLive: 'En vivo · Sede Barranquilla',
     hudFinish: 'Finalizar Recorrido',
     hudExit: 'Salir',
@@ -438,19 +449,24 @@ export const UI: Record<Locale, UiStrings> = {
     footerHours: 'Mon—Fri · 7:00 a.m. — 7:00 p.m.',
     footerPrivacy: 'Privacy policy',
     footerData: 'Data processing',
-    footerConsent: 'Informed consent',
+    footerConsent: 'Analytics permission',
     consentTitle: 'Before entering the 3D campus',
     consentIntro:
-      'To improve the experience we collect anonymous usage metrics from the tour, in accordance with Colombian Law 1581 of 2012 on personal data protection.',
+      'We measure how the experience is used so we can improve it. We need your permission to let you in. If you accept, we store:',
     consentBullets: [
-      'Time spent in each room and tour completion rate.',
-      'Visit origin (UTM parameters: social network or QR code).',
-      'Approximate origin city, without storing full IP addresses.',
+      'A random identifier in your browser, without your name or contact details.',
+      'The time in each room and whether you finish the tour.',
+      'Where you come from (social network or QR code) and your approximate city. We do not store your IP address.',
     ],
-    consentCheckbox: 'I accept the RIWI Personal Data Processing Policy to start the experience.',
-    consentEnter: 'Enter the 3D Campus',
+    consentManageTitle: 'Analytics permission',
+    consentStatusGranted: 'Your current choice: analytics accepted.',
+    consentStatusDenied: 'Your current choice: analytics rejected.',
+    consentAcceptEnter: 'Accept and enter',
+    consentAccept: 'Accept analytics',
+    consentReject: 'Reject analytics',
+    consentPolicyLink: 'Data Processing Policy',
     consentCancel: 'Cancel',
-    consentLegal: 'You may exercise your rights of access, rectification and deletion by contacting RIWI. Data is never sold or shared with third parties for advertising.',
+    consentLegal: 'If you do not accept, you can keep browsing the page, but not enter the 3D tour. This permission does not cover the interest form, which asks for its own authorization. If you accept and register later, we will link your visit to your registration. You can withdraw your permission in the footer.',
     hudLive: 'Live · Barranquilla Campus',
     hudFinish: 'Finish Tour',
     hudExit: 'Exit',

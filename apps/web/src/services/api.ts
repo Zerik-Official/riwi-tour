@@ -1,8 +1,8 @@
 import type { AnalyticsEvent, DateRange, MetricsDataset, UtmParams } from '../types/analytics';
 import { getMockMetrics } from '../data/mockMetrics';
+import { EVENTS_KEY, getAnalyticsConsent } from './analyticsConsent';
 
 const STORAGE_KEY = 'riwi_utm_params';
-const EVENTS_KEY = 'riwi_analytics_events';
 
 /**
  * Capa de servicios HTTP lista para conectar el Backend REST de RIWI.
@@ -45,7 +45,10 @@ export function buildGodotUrl(utm: UtmParams): string {
   return `/godot/index.html?${q.toString()}`;
 }
 
+/** Records an event of the page. It does nothing unless the visitor accepted the analytics. */
 export async function trackEvent(event: AnalyticsEvent): Promise<void> {
+  if (getAnalyticsConsent() !== 'granted') return;
+
   try {
     const raw = sessionStorage.getItem(EVENTS_KEY);
     const events = raw ? (JSON.parse(raw) as AnalyticsEvent[]) : [];

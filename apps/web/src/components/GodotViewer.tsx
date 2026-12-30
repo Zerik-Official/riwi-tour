@@ -16,6 +16,8 @@ interface GodotViewerProps {
   expanded: boolean;
   locale: Locale;
   utm: UtmParams;
+  /** Whether the visitor accepted the analytics. The game takes the decision once per load. */
+  analytics: boolean;
   /** Called to fill the screen again after the experience was collapsed. */
   onExpand: () => void;
   /** Called to return to the page while the game keeps running. */
@@ -74,6 +76,7 @@ export default function GodotViewer({
   expanded,
   locale,
   utm,
+  analytics,
   onExpand,
   onCollapse,
   onClose,
@@ -95,7 +98,7 @@ export default function GodotViewer({
   const t = UI[locale];
   const src = useMemo(() => buildGodotUrl(utm), [utm]);
   const { menuOpen } = useExperienceBridge(iframeRef, {
-    analytics: true,
+    analytics,
     layout: expanded ? 'expanded' : 'collapsed',
     locale,
     onCollapseRequested: onCollapse,

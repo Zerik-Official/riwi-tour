@@ -1,31 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 import QualitySelector from './QualitySelector';
 import RiwiLogo from './RiwiLogo';
-import { UI } from '../data/riwiContent';
+import { OFFICIAL, UI } from '../data/riwiContent';
 import { useGraphicsQuality } from '../hooks/useGraphicsQuality';
+import type { AnalyticsConsent } from '../services/analyticsConsent';
 import type { Locale } from '../types/analytics';
 
 interface ConsentModalProps {
   open: boolean;
+  /** `start` asks before entering the experience. `manage` only changes the decision. */
+  mode: 'start' | 'manage';
+  /** Current decision, or `null` when the visitor has not decided yet. */
+  consent: AnalyticsConsent | null;
   locale: Locale;
   onClose: () => void;
-  onAccept: () => void;
+  onDecide: (consent: AnalyticsConsent) => void;
 }
 
 /**
- * Consent dialog for Law 1581 of 2012, shown before entering the 3D experience.
- * It also lets the visitor choose the graphics quality the game starts with.
- * The enter button stays disabled until the consent checkbox is ticked.
+ * Asks for the usage analytics permission, which is required to enter the 3D experience. The visitor can
+ * withdraw it later in `manage` mode. The personal data of the interest form needs its own consent.
+ * Before entering, it also lets the visitor choose the graphics quality the game starts with.
  */
-export default function ConsentModal({ open, locale, onClose, onAccept }: ConsentModalProps) {
-  const [accepted, setAccepted] = useState(false);
+export default function ConsentModal({ open, mode, consent, locale, onClose, onDecide }: ConsentModalProps) {
   const { quality, setQuality, reload } = useGraphicsQuality();
   const t = UI[locale];
 
   useEffect(() => {
     if (!open) return;
-    setAccepted(false);
     reload();
   }, [open, reload]);
 
@@ -43,6 +46,14 @@ export default function ConsentModal({ open, locale, onClose, onAccept }: Consen
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const choices: { decision: AnalyticsConsent; label: string }[] =
+    mode === 'start'
+      ? [{ decision: 'granted', label: t.consentAcceptEnter }]
+      : [
+          { decision: 'denied', label: t.consentReject },
+          { decision: 'granted', label: t.consentAccept },
+        ];
 
   return (
     <div
@@ -67,16 +78,16 @@ export default function ConsentModal({ open, locale, onClose, onAccept }: Consen
               <ShieldCheck className="h-6 w-6" />
             </span>
             <div>
-              <p className="text-[9px] font-extrabold tracking-[1.8px] text-[#6b5cff]">LEY 1581 DE 2012</p>
+              <p className="text-[9px] font-extrabold tracking-[1.8px] text-[#6b5cff]">{locale === 'es' ? 'LEY 1581 DE 2012' : 'LAW 1581 OF 2012'}</p>
               <h2 id="consent-title" className="text-lg font-bold leading-tight text-[#1d2125]">
-                {t.consentTitle}
+                {mode === 'start' ? t.consentTitle : t.consentManageTitle}
               </h2>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={locale === 'es' ? 'Cerrar' : 'Close'}
             className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#697077] transition hover:bg-[#f8f9fa] hover:text-[#1d2125]"
           >
             <X className="h-5 w-5" />
@@ -94,28 +105,30 @@ export default function ConsentModal({ open, locale, onClose, onAccept }: Consen
           ))}
         </ul>
 
-        <div className="mt-5">
-          <QualitySelector value={quality} onChange={setQuality} locale={locale} />
+        {mode === 'manage' && consent && (
+          <p className="mt-4 rounded-2xl border border-[#e2e3e7] bg-[#f8f9fa] px-4 py-3 text-sm text-[#1d2125]/90">
+            {consent === 'granted' ? t.consentStatusGranted : t.consentStatusDenied}
+          </p>
+        )}
+
+        {mode === 'start' && (
+          <div className="mt-5">
+            <QualitySelector value={quality} onChange={setQuality} locale={locale} />
+          </div>
+        )}
+
+        <div className={`mt-5 grid gap-2.5 ${mode === 'manage' ? 'sm:grid-cols-2' : ''}`}>
+          {choices.map(({ decision, label }) => (
+            <button
+              key={decision}
+              type="button"
+              onClick={() => onDecide(decision)}
+              className="min-h-[52px] rounded-full bg-[#6b5cff] px-4 text-[14px] font-bold text-white transition hover:bg-[#5849eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6b5cff]"
+            >
+              {label}
+            </button>
+          ))}
         </div>
-
-        <label className="mt-5 flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border border-[#e2e3e7] bg-[#f8f9fa] p-4 text-sm leading-relaxed text-[#1d2125]/90 transition hover:border-[#6b5cff]/60">
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={(e) => setAccepted(e.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#6b5cff]"
-          />
-          {t.consentCheckbox}
-        </label>
-
-        <button
-          type="button"
-          disabled={!accepted}
-          onClick={onAccept}
-          className="mt-5 min-h-[52px] w-full rounded-full bg-[#6b5cff] text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(107,92,255,0.35)] transition hover:bg-[#5849eb] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-        >
-          {t.consentEnter}
-        </button>
         <button
           type="button"
           onClick={onClose}
@@ -125,7 +138,15 @@ export default function ConsentModal({ open, locale, onClose, onAccept }: Consen
         </button>
 
         <p className="mt-2 text-center text-[11px] leading-relaxed text-[#697077]/80">
-          {t.consentLegal}
+          {t.consentLegal}{' '}
+          <a
+            href={OFFICIAL.dataPolicyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[#5849eb] underline underline-offset-2"
+          >
+            {t.consentPolicyLink}
+          </a>
         </p>
       </div>
     </div>

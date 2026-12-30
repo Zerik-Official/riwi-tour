@@ -45,7 +45,7 @@ El panel todavía no tiene autenticación. Las reglas de negocio exigen autoriza
 
 ## El visor 3D
 
-1. El visitante pulsa el botón del tour y se abre el **aviso de consentimiento** (Ley 1581 de 2012 de Colombia). La escena nunca carga sin aceptación.
+1. El visitante pulsa el botón del tour y se abre el **permiso de analítica**. La escena nunca carga sin aceptarlo.
 2. Al aceptar, `GodotViewer` abre un diálogo a pantalla completa con un `<iframe>` que carga `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` y `allow="autoplay; fullscreen; gamepad"`.
 3. La barra superior ofrece finalizar el recorrido, lo que abre el paso de conversión, o salir de él.
 
@@ -59,7 +59,16 @@ El panel todavía no tiene autenticación. Las reglas de negocio exigen autoriza
 | `fetchMetrics` | `GET /analytics/metrics?range=7d`, `30d` o `all` | Devuelve métricas simuladas tras una breve demora simulada |
 | `askRiwiAssistant` | `POST /assistant/chat` con un timeout de 5 segundos | Responde con respuestas locales por palabra clave |
 
-Cualquier fallo de red recurre al comportamiento local en silencio: el tracking nunca rompe la experiencia. Los tipos de evento son `tour_started`, `tour_completed`, `tour_exited`, `consent_accepted`, `room_viewed`, `cta_coder_clicked` y `cta_business_clicked`.
+Cualquier fallo de red recurre al comportamiento local en silencio: el tracking nunca rompe la experiencia. `trackEvent` no guarda ni envía nada si la analítica no fue aceptada. Los tipos de evento son `tour_started`, `tour_completed`, `tour_exited`, `room_viewed`, `cta_coder_clicked` y `cta_business_clicked`.
+
+### Permiso de analítica
+
+`ConsentModal` pide solo el permiso de analítica. No cubre los datos personales del formulario de interés, que tienen su propia autorización (`docs/generals/consent-requirements.md`).
+
+- `services/analyticsConsent.ts` guarda la decisión en `localStorage`, en la clave `riwi_analytics_consent`: `granted` o `denied`.
+- La decisión llega al juego con `riwi:consent`. Ver [Puente con la página](../page-bridge.md).
+- El visitante puede retirar el permiso con **Permiso de analítica**, en el pie de página. Si el juego está abierto, se cierra.
+- Al rechazar se borran `riwi_visitor_uuid` y los eventos guardados en la pestaña. El progreso del recorrido se conserva.
 
 ## Protección contra bots con Turnstile
 
