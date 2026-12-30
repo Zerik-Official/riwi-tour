@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+REPO_DIR = BACKEND_DIR.parent.parent
 
 
 class Settings(BaseSettings):
@@ -22,6 +23,7 @@ class Settings(BaseSettings):
     allowed_origins: list[str] = ["http://localhost:5173"]
     prompts_dir: Path = BACKEND_DIR / "prompts" / "assistant"
     prompt_version: str = "riwi-fox-v1"
+    knowledge_file: Path = REPO_DIR / "docs" / "generals" / "riwi-knowledge-base.md"
     assistant_provider: Literal["fake"] = "fake"
     max_request_bytes: int = 8192
 

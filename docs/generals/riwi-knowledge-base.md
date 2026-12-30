@@ -20,13 +20,32 @@ Esta base contiene información que el zorrito puede utilizar para orientar a lo
 - Cada entrada tiene un id estable (`KB-nnn`) y debe existir en español e inglés antes de aprobarse.
 - La información que cambia con el tiempo (fechas, convocatorias, becas, precios, requisitos) debe incluir una fecha de vigencia (`valid_until`).
 - La fuente (`source`) indica de dónde proviene la información para que cualquier miembro del equipo pueda verificarla.
-- La carga de las entradas en el asistente se define en la historia #3; el comportamiento del asistente, en #2, #6 y #7.
+- El comportamiento del asistente se define en #2, #6 y #7.
 
 ## Formato de las entradas
 
 Cada entrada usa los campos de la historia [#3](https://github.com/Zerik-Official/riwi-tour/issues/3). `version` empieza en 1 y aumenta cada vez que cambia el contenido aprobado. Un campo con `—` está vacío. "Revisión requerida" es una nota para el equipo y no llega al asistente.
 
 Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `reviewed_by` y cambia `status` a `approved`.
+
+## Carga y validación
+
+El backend lee este archivo al iniciar y solo entrega al asistente las entradas aprobadas y vigentes. Para ver un cambio hay que reiniciar el servicio. Si el archivo falta o una entrada está mal escrita, el servicio no inicia.
+
+Para validarlo, desde `apps/backend` y con el entorno virtual activo:
+
+```bash
+python -m app.assistant.knowledge_file
+```
+
+El CI ejecuta el mismo comando y falla si una entrada `approved`:
+
+- no tiene pregunta, respuesta en ambos idiomas, fuente, responsable o fecha de revisión;
+- usa un tema o un enlace que no está en el `manifest.json` del prompt;
+- está vencida según `valid_until`;
+- supera las 80 palabras en alguna respuesta.
+
+También falla si una entrada, sin importar su estado, tiene un campo inválido o un id repetido.
 
 ## Entradas iniciales
 
@@ -211,7 +230,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `source` | `docs/generals/product-scope.md`: reglas de negocio; `apps/web/src/data/riwiContent.ts`: `OFFICIAL.riwiUrl` |
 | `status` | `approved` |
 | `valid_from` | — |
-| `valid_until` | Por definir |
+| `valid_until` | — |
 | `reviewed_at` | 2026-12-23 |
 | `reviewed_by` | Maria Alejandra |
 | `links` | https://riwi.io/ |
@@ -231,7 +250,7 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 | `source` | Términos oficiales de la convocatoria, pendientes de aprobación |
 | `status` | `retired` |
 | `valid_from` | — |
-| `valid_until` | Por definir |
+| `valid_until` | — |
 | `reviewed_at` | — |
 | `reviewed_by` | — |
 | `links` | https://riwi.io/ |
@@ -332,3 +351,4 @@ Para aprobar una entrada, una persona del equipo completa `reviewed_at` y `revie
 - [ ] Los enlaces fueron comprobados.
 - [ ] La entrada tiene responsable y fecha de revisión.
 - [ ] El estado cambió a `approved`.
+- [ ] El comando de validación termina sin errores.

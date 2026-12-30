@@ -52,6 +52,7 @@ class Limits(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
+    max_answer_words: int
     max_answer_words_hard: int
     max_emojis: int
 
@@ -66,6 +67,7 @@ class Manifest(BaseModel):
     section_ids: list[str]
     allowed_actions: list[Action]
     allowed_urls: list[str]
+    allowed_topics: list[str]
     limits: Limits
     fixed_messages: dict[str, FixedMessage]
 

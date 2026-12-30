@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.assistant.knowledge import KnowledgeBase
+from app.assistant.knowledge_file import load_knowledge_base
 from app.assistant.prompt import load_prompt_bundle
 from app.assistant.provider import AssistantProvider, FakeProvider
 from app.assistant.router import router as assistant_router
@@ -23,7 +24,7 @@ def create_app(
 ) -> FastAPI:
     """Build the application.
 
-    The prompt is loaded and validated here, so a broken prompt stops the
+    The prompt and the knowledge are loaded here, so a broken file stops the
     service at startup instead of failing on the first question.
     """
     configure_logging()
@@ -34,7 +35,7 @@ def create_app(
     app.state.settings = settings
     app.state.assistant_service = AssistantService(
         prompt=prompt,
-        knowledge=knowledge or KnowledgeBase(),
+        knowledge=knowledge or load_knowledge_base(settings.knowledge_file),
         provider=provider or FakeProvider(),
     )
 

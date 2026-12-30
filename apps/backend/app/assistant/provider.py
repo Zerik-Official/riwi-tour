@@ -40,9 +40,9 @@ def _unknown_reply(_: str, __: str) -> str:
 class FakeProvider:
     """Deterministic provider that never calls the network.
 
-    By default it answers every question with the `unknown` fallback, which is
-    the correct behavior while no knowledge entry is approved. Tests pass a
-    `script` to return any reply, including malicious ones.
+    By default it answers every question with the `unknown` fallback, because it
+    does not read the knowledge. Tests pass a `script` to return any reply,
+    including malicious ones.
     """
 
     def __init__(self, script: ScriptedReply = _unknown_reply) -> None:
