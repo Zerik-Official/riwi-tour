@@ -380,11 +380,12 @@ class Screen(Base):
         CheckConstraint(
             "kind <> 'monitor' OR computer_id IS NOT NULL", name="monitor_has_computer"
         ),
+        UniqueConstraint("device_id", name="uq_screens_device_id"),
     )
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     # Stable key exported by the Godot scene (device_id).
-    screen_key: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    device_id: Mapped[str] = mapped_column(String(64), nullable=False)
     kind: Mapped[str] = mapped_column(String(16), nullable=False)
     room: Mapped[str] = mapped_column(String(64), nullable=False)
     label: Mapped[str] = mapped_column(String(120), nullable=False)

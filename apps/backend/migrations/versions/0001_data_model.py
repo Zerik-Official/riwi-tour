@@ -322,7 +322,7 @@ def upgrade() -> None:
     op.create_table(
         "screens",
         sa.Column("id", sa.String(length=64), nullable=False),
-        sa.Column("screen_key", sa.String(length=64), nullable=False),
+        sa.Column("device_id", sa.String(length=64), nullable=False),
         sa.Column("kind", sa.String(length=16), nullable=False),
         sa.Column("room", sa.String(length=64), nullable=False),
         sa.Column("label", sa.String(length=120), nullable=False),
@@ -342,7 +342,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["computer_id"], ["computers.id"], name="fk_screens_computer_id"),
         sa.ForeignKeyConstraint(["media_id"], ["media_assets.id"], name="fk_screens_media_id"),
         sa.PrimaryKeyConstraint("id", name="pk_screens"),
-        sa.UniqueConstraint("screen_key", name="uq_screens_screen_key"),
+        sa.UniqueConstraint("device_id", name="uq_screens_device_id"),
     )
 
     op.create_table(
