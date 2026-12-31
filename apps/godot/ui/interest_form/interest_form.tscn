@@ -2,18 +2,20 @@
 
 [ext_resource type="Script" uid="uid://c4nde582oqrtl" path="res://ui/interest_form/interest_form.gd" id="1_v0gpg"]
 [ext_resource type="Script" uid="uid://c60jyhmbp1vcd" path="res://ui/interest_form/registration_client.gd" id="2_6nca0"]
-[ext_resource type="Theme" path="res://ui/theme/riwi_theme.tres" id="9_theme"]
+[ext_resource type="Theme" uid="uid://6fergmrwhlc8" path="res://ui/theme/riwi_theme.tres" id="9_theme"]
 
 [node name="InterestForm" type="CanvasLayer" unique_id=1045801397]
 layer = 40
 script = ExtResource("1_v0gpg")
 
 [node name="Root" type="Control" parent="." unique_id=1564734460]
-theme = ExtResource("9_theme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("9_theme")
 
 [node name="Dim" type="ColorRect" parent="Root" unique_id=1051699188]
 layout_mode = 0
@@ -182,11 +184,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="SubmitButton" type="Button" parent="Root/Panel/Margin/Content/Buttons" unique_id=205532901]
-theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
 
 [node name="Confirmation" type="VBoxContainer" parent="Root/Panel/Margin/Content" unique_id=421967186]
 unique_name_in_owner = true
@@ -201,10 +203,10 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="CloseButton" type="Button" parent="Root/Panel/Margin/Content/Confirmation" unique_id=1680645218]
-theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 
 [node name="TermsPanel" type="PanelContainer" parent="Root" unique_id=249398149]
 unique_name_in_owner = true

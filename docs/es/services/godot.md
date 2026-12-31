@@ -1,6 +1,6 @@
 # Juego (Godot)
 
-El tour 3D de la sede. Es un proyecto de Godot 4.7 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web, con Jolt como motor de física.
+El tour 3D de la sede. Es un proyecto de Godot 4.8 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web, con Jolt como motor de física.
 
 ## Estado
 
@@ -76,6 +76,8 @@ El movimiento se ajusta en `visitor_movement_settings.tres`, un recurso `Visitor
 | `jump_velocity` | 4,5 m/s | Velocidad vertical de un salto |
 | `mouse_sensitivity` | 0,0025 rad/px | Mirada con ratón |
 | `touch_sensitivity` | 0,005 rad/px | Mirada táctil |
+| `field_of_view` | 58° | Campo de visión vertical |
+| `upright_field_of_view` | 72° | El mismo en un teléfono en vertical |
 | `max_pitch_degrees` | 80° | Límite de la cámara hacia arriba y abajo |
 
 ## Entrada
@@ -126,7 +128,20 @@ Todo el texto que ve el visitante está en español.
 - **`PropField`.** Dibuja muchas copias de un objeto con un `MultiMesh` por cada malla del objeto, así que los muebles cuestan unas pocas docenas de draws y no más de mil. `piece` elige una sola malla de un archivo con varias. Con `solid` activo agrega una caja de colisión por copia. Las sillas y los computadores no son sólidos, y ninguna copia proyecta sombra en tiempo real.
 - **El televisor.** Es una instancia normal porque reproducirá video: su pantalla es la malla `Riwi_TV_Screen`, un plano con UV 0–1, y la de un computador es `Riwi_Monitor_Screen`. De los 33 puestos, 30 los dibuja un `PropField`, así que sus pantallas no se pueden direccionar una por una. El video en sí pertenece a la historia de las pantallas (#32).
 - **Cómo llegar.** Por la recepción, o con el menú de depuración, cuyos destinos son la calle (`F2`), software factory (`F3`) y la vista aérea (`F4`); las teclas F funcionan mientras el menú está abierto. `Spawn` marca el lugar justo detrás de la puerta.
-- **El ascensor.** `world/interaction/elevator.tscn` está al fondo de la sala. Su panel llama la cabina y la envía arriba, y su puerta solo abre con la cabina abajo. El piso de arriba aún no se puede visitar.
+- **El ascensor.** `world/interaction/elevator.tscn` está al fondo de la sala. Su panel llama la cabina o la envía al otro piso, y su puerta solo abre cuando la cabina está ahí. Otro panel y otra puerta hacen lo mismo arriba. Desde adentro, el panel de la cabina lleva al visitante al otro piso.
+
+## Segundo piso
+
+La escalera del hall y el ascensor suben al piso de las aulas, hecho a partir de su plano de evacuación y de los videos de cada sala. Desde la Calle 40 hasta el final del pasillo: Meeting Room 2, el lounge y Meeting Room 1, la cafetería con la máquina dispensadora, Meeting Room 3, Be-Labs y los baños de mujeres y de hombres. El resto del pasillo no está modelado.
+
+- **Estructura.** `campus_upper.py` la construye con el resto del interior, como `CampusInteriorUpperWest` y `CampusInteriorUpperEast` de `riwi_campus_interior.gltf`, cada una con su propia capa en la luz horneada.
+- **Ventiladores de techo.** `world/exterior/ceiling_fan.gd` gira las aspas de `ceiling_fan.glb`, sobre la recepción y en el piso de arriba; `turns_per_second` fija la velocidad.
+- **Muebles.** `world/exterior/upper/upper_floor.tscn` tiene los muebles, las puertas de vidrio, las persianas, los letreros, las lámparas y las zonas de las salas. Lo escribe `campus_upper_scene.py`: cambia el script, no la escena. Si se mueven muebles hay que hornear la luz de nuevo.
+- **Ventanas y persianas.** Cada ventana es un `WindowCasement` de dos hojas con vidrio: abiertas contra la pared en el pasillo y cerradas en las salas. En las aulas cuelga delante una `RollerBlind`, que se mueve desde su cadena; la ventana no se puede usar con la persiana abajo y se cierra cuando esta baja.
+- **Macetas colgantes.** `HangingPlants` (`world/foliage/`) mece sus lianas con `hanging_sway.gdshader`.
+- **Qué se puede usar.** `InteractionDirector` ofrece la puerta, ventana, persiana o panel más cercano al centro de la vista, y `LineOfSight` descarta lo que está detrás de una pared. Los computadores siguen la misma regla.
+- **Qué se dibuja.** `FloorVisibility` oculta los muebles de un piso mientras la cámara está a una altura desde la que no se ven. Arriba, las calles de alrededor siguen cargadas y visibles, porque las ventanas dan a ellas (`CampusArea.is_enclosed`).
+- **Pantallas y salas.** Los televisores son las pantallas `meeting-room-1/tv-01`, `meeting-room-2/tv-01` y `meeting-room-3/tv-01`; mientras el backend no las conozca muestran el contenido por defecto. Las zonas `meeting-room-1` a `meeting-room-3` y `be-labs` informan dónde está el visitante, pero el recorrido no las exige.
 
 ## Computadores
 
@@ -156,7 +171,7 @@ La opción "Registro" del menú del computador abre `InterestForm` (`ui/interest
 
 ## Salas
 
-Un `RoomZone` (`world/rooms/`) es un `Area3D` que marca una sala de la sede. Su `room_id` es el mismo texto que el progreso guarda como sala actual y que la analítica reporta como `room_id`; `is_required` indica si el recorrido la cuenta como una sala que el visitante debe pisar. El editor avisa cuando el id está vacío. La sala de la sede es `sala-1`; las calles y los pasillos no tienen zona.
+Un `RoomZone` (`world/rooms/`) es un `Area3D` que marca una sala de la sede. Su `room_id` es el mismo texto que el progreso guarda como sala actual y que la analítica reporta como `room_id`; `is_required` indica si el recorrido la cuenta como una sala que el visitante debe pisar. El editor avisa cuando el id está vacío. Software factory es `sala-1`, la única obligatoria, y el [segundo piso](#segundo-piso) tiene cuatro más; las calles y los pasillos no tienen zona.
 
 El `RoomTracker` del mundo del campus vigila todas las zonas y no conoce la analítica: emite `room_entered`, `room_exited` (con `seconds_in_room`), `room_changed` y `completed`, y la escena los conecta.
 
@@ -179,7 +194,7 @@ Los monitores y el TV de la sala de la sede muestran lo que decide el backend. U
 
 ## Muro de aliados
 
-`world/partner_wall/partner_wall.tscn` es una escena reutilizable: un tablero con un título y un **número fijo de espacios**, ocho en dos filas de cuatro, que son los hijos de su nodo `Slots`. Cada espacio muestra el logo de una empresa aliada de RIWI. El muro está colocado de forma provisional en `campus_world.tscn`, sobre la acera contra la cerca del lote de la sede y de cara a la calle, hasta que se modele el edificio de la sede. Mover o rotar ese nodo mueve todo el muro; no hay que cambiar código.
+`world/partner_wall/partner_wall.tscn` es el tablero de la recepción, impreso en la pared a la derecha de la campana: el encabezado, los logotipos de la Alcaldía y de RIWI, y la ventana de un navegador con un **número fijo de espacios**, doce en tres filas de cuatro, que son los hijos de su nodo `Slots`. Cada espacio muestra el logo de una empresa aliada de RIWI. La escena no depende de su lugar, así que se puede mover a cualquier pared. Su imagen y los logos por defecto los dibuja `npm run godot:ui` a partir de `apps/web/godot-ui/decals.tsx`.
 
 | Pieza | Responsabilidad |
 | --- | --- |
@@ -187,12 +202,12 @@ Los monitores y el TV de la sala de la sede muestran lo que decide el backend. U
 | `PartnerDirectory` | Pide `GET /experience/partners` al iniciar y luego cada `refresh_interval` con `If-None-Match`, así que una lista sin cambios cuesta un `304`. Expone la `revision` y el estado de la última actualización. |
 | `PartnerLogo` | Un aliado validado de la lista. Una entrada sin URL de logo o sin `sha256` válido se descarta por sí sola. |
 | `RemoteTextureLoader` | Descarga, caché y subida de la textura **compartidas**. Ver más abajo. |
-| `partner_logo.gdshader` | El único shader de todos los espacios. |
+| `partner_logo.gdshader` | El único shader de todos los espacios. Imprime el logo como tinta sobre la pared: el fondo blanco de una imagen desaparece y un logo blanco pasa a ser oscuro. |
 | `BackendRestUrl` | Deriva el origen HTTP de la URL WebSocket: `wss://host/ws/experience` pasa a `https://host`. |
 
-El muro nunca bloquea la experiencia. Empieza con el muro por defecto incluido en la build, un `default_logo.webp` en cada espacio, y cambia los logos a medida que llegan. Sin URL de backend, solo se muestra el muro por defecto.
+El muro nunca bloquea la experiencia. Empieza con el tablero por defecto incluido en la build, con los cuatro aliados pintados en la pared real, y cambia los logos a medida que llegan. Sin URL de backend, solo se muestra el muro por defecto.
 
-- **Espacios.** Los aliados llenan los espacios en orden. Un espacio sin aliado muestra un panel neutro. Con más aliados que espacios, el muro pasa de página cada `page_interval` segundos y descarga la siguiente con antelación. Una lista vacía devuelve el muro por defecto.
+- **Espacios.** Los aliados llenan los espacios en orden. Un espacio sin aliado muestra la pared. Con más aliados que espacios, el muro pasa de página cada `page_interval` segundos y descarga la siguiente con antelación. Una lista vacía devuelve el muro por defecto.
 - **Fallos.** Una actualización fallida de la lista, o un logo que no se puede cargar, deja el muro como estaba: los últimos logos descargados, o los de por defecto. Cada logo se trata por separado, así que un fallo nunca afecta a los demás. Una actualización fallida registra una sola advertencia y el siguiente intento se hace tras `MIN_REFRESH_INTERVAL` (60 s).
 - **Shader.** Cada espacio tiene su propio `ShaderMaterial` sobre el mismo shader. El logo se ajusta con `contain`, así que nunca se recorta, sobre un panel neutro que se ve a través de sus partes transparentes, con una ligera emisión para que se lea en la sombra. Las texturas llevan mipmaps.
 - **Actualización.** El intervalo es `refresh_interval` (300 s por defecto) y nunca baja de 60 s, como se acordó con el backend. Una respuesta cuya `revision` es la que ya se muestra se ignora.
@@ -233,7 +248,7 @@ El shader de Sky3D lee la hora y la dirección del sol, así que Godot redibuja 
 
 El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de la clave `riwi_graphics_quality` de `localStorage` y del dispositivo: los táctiles empiezan en media y el resto en alta. La página y el juego comparten el origen, así que la landing escribe esa clave: el diálogo de consentimiento deja elegir la calidad antes de entrar, y el botón de engranaje de la experiencia expandida la cambia y recarga el juego. Ambos aconsejan bajarla si la experiencia se cierra, se ve en negro o va lenta.
 
-Los perfiles más ligeros también protegen el muro de aliados. Las texturas descargadas en ejecución se reducen a 1024 px en alta, 512 px en media y 256 px en baja, y la emisión de los logos solo se dibuja en alta (`RenderQuality.texture_max_size()` y `RenderQuality.emission_scale()`).
+Los perfiles más ligeros también protegen el muro de aliados. Las texturas descargadas en ejecución se reducen a 1024 px en alta, 512 px en media y 256 px en baja (`RenderQuality.texture_max_size()`).
 
 El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL pone `riwi_graphics_quality` en `low`, recarga una vez y, si vuelve a ocurrir, muestra un aviso con el nombre de la GPU y un botón "Reintentar". Cuando el navegador tiene WebGL2 desactivado, algo que Chrome hace tras varios fallos de la GPU, explica que hay que cerrar el navegador por completo y volver a abrirlo.
 

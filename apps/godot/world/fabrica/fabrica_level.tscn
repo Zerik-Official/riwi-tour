@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dyc321jhl8k2v"]
 
 [ext_resource type="PackedScene" uid="uid://cwe2xd4pajq3s" path="res://world/fabrica/models/fabrica_cultura.glb" id="1_model"]
 

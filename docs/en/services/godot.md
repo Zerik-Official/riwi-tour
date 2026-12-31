@@ -1,6 +1,6 @@
 # Game (Godot)
 
-The 3D tour of the campus. It is a Godot 4.7 project written in typed GDScript, rendered with the GL Compatibility renderer so it runs on the Web, with Jolt as the physics engine.
+The 3D tour of the campus. It is a Godot 4.8 project written in typed GDScript, rendered with the GL Compatibility renderer so it runs on the Web, with Jolt as the physics engine.
 
 ## Status
 
@@ -76,6 +76,8 @@ The movement is tuned in `visitor_movement_settings.tres`, a `VisitorMovementSet
 | `jump_velocity` | 4.5 m/s | Vertical speed of a jump |
 | `mouse_sensitivity` | 0.0025 rad/px | Mouse look |
 | `touch_sensitivity` | 0.005 rad/px | Touch look |
+| `field_of_view` | 58° | Vertical field of view |
+| `upright_field_of_view` | 72° | The same on an upright phone |
 | `max_pitch_degrees` | 80° | Up and down limit of the camera |
 
 ## Input
@@ -126,7 +128,20 @@ All the text shown to the visitor is in Spanish.
 - **`PropField`.** Draws many copies of one prop with one `MultiMesh` per mesh of the prop, so the furniture costs a few dozen draws instead of more than a thousand. `piece` picks a single mesh of a file with several. With `solid` on it adds a box collider per copy. The chairs and the computers are not solid, and no copy casts a real-time shadow.
 - **The TV.** It is a normal instance because it will play video: its screen is the mesh `Riwi_TV_Screen`, a plane with UV 0–1, and the one of a computer is `Riwi_Monitor_Screen`. A `PropField` draws 30 of the 33 seats, so their screens cannot be addressed one by one. The video itself belongs to the screens story (#32).
 - **How to get there.** Through the reception, or with the debug menu, whose destinations are the street (`F2`), the software factory (`F3`) and the aerial view (`F4`); the F keys work while the menu is open. `Spawn` marks the place just inside the door.
-- **The elevator.** `world/interaction/elevator.tscn` stands at the back of the room. Its panel calls the cabin and sends it up, and its door only opens while the cabin is below. The upper floor cannot be visited yet.
+- **The elevator.** `world/interaction/elevator.tscn` stands at the back of the room. Its panel calls the cabin or sends it to the other floor, and its door only opens while the cabin is there. Another panel and another door do the same upstairs. From inside, the panel of the cabin takes the visitor to the other floor.
+
+## Upper floor
+
+The hall stair and the elevator go up to the floor of the classrooms, read from its evacuation plan and the videos of every room. From Calle 40 to the end of the corridor: Meeting Room 2, the lounge and Meeting Room 1, the rest area with the vending machine, Meeting Room 3, Be-Labs and the women's and men's toilets. The rest of the corridor is not modelled.
+
+- **Structure.** `campus_upper.py` builds it with the rest of the interior, as `CampusInteriorUpperWest` and `CampusInteriorUpperEast` of `riwi_campus_interior.gltf`, each with its own layer in the baked light.
+- **Ceiling fans.** `world/exterior/ceiling_fan.gd` turns the blades of `ceiling_fan.glb`, over the reception and upstairs; `turns_per_second` sets the speed.
+- **Furniture.** `world/exterior/upper/upper_floor.tscn` holds the furniture, the glass doors, the roller blinds, the signs, the lamps and the room zones. `campus_upper_scene.py` writes it: change the script, not the scene. Moving furniture means baking the light again.
+- **Windows and blinds.** Every window is a `WindowCasement` of two glazed leaves: open flat against the wall along the corridor, closed in the rooms. In the classrooms a `RollerBlind` hangs in front, moved from its bead chain; the window cannot be used while the cloth is down and closes when it comes down.
+- **Hanging baskets.** `HangingPlants` (`world/foliage/`) swings their strands with `hanging_sway.gdshader`.
+- **What can be used.** `InteractionDirector` offers the door, window, blind or panel closest to the centre of the view, and `LineOfSight` leaves out what stands behind a wall. Computers follow the same rule.
+- **What is drawn.** `FloorVisibility` hides the furniture of a floor while the camera is at a height from which it cannot be seen. Upstairs the streets around stay loaded and visible, because the windows look over them (`CampusArea.is_enclosed`).
+- **Screens and rooms.** The televisions are the screens `meeting-room-1/tv-01`, `meeting-room-2/tv-01` and `meeting-room-3/tv-01`; until the backend knows them they show the default content. The zones `meeting-room-1` to `meeting-room-3` and `be-labs` report where the visitor is, but the tour does not require them.
 
 ## Computers
 
@@ -156,7 +171,7 @@ The "Registration" option of the computer menu opens `InterestForm` (`ui/interes
 
 ## Rooms
 
-A `RoomZone` (`world/rooms/`) is an `Area3D` that marks one room of the venue. Its `room_id` is the same string the progress keeps as the current room and the analytics report as `room_id`; `is_required` tells whether the tour counts it as a room the visitor has to enter. The editor warns when the id is empty. The venue room is `sala-1`; streets and corridors have no zone.
+A `RoomZone` (`world/rooms/`) is an `Area3D` that marks one room of the venue. Its `room_id` is the same string the progress keeps as the current room and the analytics report as `room_id`; `is_required` tells whether the tour counts it as a room the visitor has to enter. The editor warns when the id is empty. The software factory is `sala-1`, the only required one, and the [upper floor](#upper-floor) has four more; streets and corridors have no zone.
 
 The `RoomTracker` of the campus world watches every zone and keeps no knowledge of the analytics: it emits `room_entered`, `room_exited` (with `seconds_in_room`), `room_changed` and `completed`, and the scene connects them.
 
@@ -179,7 +194,7 @@ The monitors and the TV of the venue room show what the backend decides. A `Disp
 
 ## Partner wall
 
-`world/partner_wall/partner_wall.tscn` is a reusable scene: a board with a title and a **fixed number of slots**, eight in two rows of four, which are the children of its `Slots` node. Each slot shows the logo of one partner company of RIWI. The wall is placed provisionally in `campus_world.tscn`, on the sidewalk against the fence of the campus lot and facing the street, until the campus building is modelled. Moving or rotating that node moves the whole wall; no code changes.
+`world/partner_wall/partner_wall.tscn` is the board of the reception, printed on the wall to the right of the bell: the heading, the logotypes of the city hall and RIWI, and the window of a browser with a **fixed number of slots**, twelve in three rows of four, which are the children of its `Slots` node. Each slot shows the logo of one partner company of RIWI. The scene does not depend on its place, so it can be moved to any wall. Its picture and the default logos are drawn by `npm run godot:ui` from `apps/web/godot-ui/decals.tsx`.
 
 | Piece | Responsibility |
 | --- | --- |
@@ -187,12 +202,12 @@ The monitors and the TV of the venue room show what the backend decides. A `Disp
 | `PartnerDirectory` | Requests `GET /experience/partners` at start and then every `refresh_interval` with `If-None-Match`, so an unchanged list costs a `304`. Exposes the `revision` and the state of the last refresh. |
 | `PartnerLogo` | One validated partner of the list. An entry without a logo URL or a valid `sha256` is skipped on its own. |
 | `RemoteTextureLoader` | **Shared** download, cache and texture upload. See below. |
-| `partner_logo.gdshader` | The one shader of every slot. |
+| `partner_logo.gdshader` | The one shader of every slot. It prints the logo as ink on the wall: the white background of a picture disappears and a white logo turns dark. |
 | `BackendRestUrl` | Derives the HTTP origin from the WebSocket URL: `wss://host/ws/experience` becomes `https://host`. |
 
-The wall never blocks the experience. It starts with the default wall shipped in the build, one `default_logo.webp` in every slot, and swaps the logos as they arrive. With no backend URL, only the default wall is shown.
+The wall never blocks the experience. It starts with the default board shipped in the build, with the four partners painted on the real wall, and swaps the logos as they arrive. With no backend URL, only the default wall is shown.
 
-- **Slots.** The partners fill the slots in order. A slot without a partner shows a neutral panel. With more partners than slots, the wall turns pages every `page_interval` seconds and downloads the next page ahead of time. An empty list brings the default wall back.
+- **Slots.** The partners fill the slots in order. A slot without a partner shows the bare wall. With more partners than slots, the wall turns pages every `page_interval` seconds and downloads the next page ahead of time. An empty list brings the default wall back.
 - **Failures.** A failed list refresh, or a logo that cannot be loaded, leaves the wall as it was: the last downloaded logos, or the default. Every logo is handled on its own, so one failure never affects the others. A failed refresh logs one warning, and the next attempt is made after `MIN_REFRESH_INTERVAL` (60 s).
 - **Shader.** Each slot has its own `ShaderMaterial` over the same shader. The logo is fitted with `contain`, so it is never cropped, over a neutral panel that shows through its transparent parts, with a slight emission so it reads in the shade. The textures have mipmaps.
 - **Refresh.** The interval is `refresh_interval` (300 s by default) and is never lower than 60 s, as agreed with the backend. A response whose `revision` is the one already shown is ignored.
@@ -233,7 +248,7 @@ The Sky3D shader reads the time and the sun direction, so Godot redraws its radi
 
 The profile comes, in order, from `?quality=low|medium|high` in the URL of the game, from the `riwi_graphics_quality` key of `localStorage`, and from the device: touch devices start in medium and everything else in high. The page and the game share the origin, so the landing page writes that key: the consent dialog lets the visitor choose the quality before entering, and the gear button of the expanded experience changes it and reloads the game. Both advise lowering it when the experience closes, turns black or runs slowly.
 
-The lighter profiles also protect the partner wall. The textures downloaded at run time are shrunk to 1024 px in high, 512 px in medium and 256 px in low, and the emission of the logos is only drawn in high (`RenderQuality.texture_max_size()` and `RenderQuality.emission_scale()`).
+The lighter profiles also protect the partner wall. The textures downloaded at run time are shrunk to 1024 px in high, 512 px in medium and 256 px in low (`RenderQuality.texture_max_size()`).
 
 The export script also injects `.github/scripts/godot-web-recovery.js` into the page. It caps the pixel ratio (1.5 on touch devices and 1 in the low profile), and when the browser loses the WebGL context it sets `riwi_graphics_quality` to `low`, reloads once and, if it happens again, shows a notice with the name of the GPU and a "Reintentar" button. When the browser has WebGL2 disabled, which Chrome does after the GPU fails several times, it explains that the browser has to be closed and opened again.
 

@@ -18,6 +18,10 @@ const _AERIAL_POSITION: Vector3 = Vector3(24.0, 44.0, -16.0)
 const _AERIAL_TARGET: Vector3 = Vector3(-24.0, 0.0, 24.0)
 const _STREET_SHADOW_DISTANCE: float = 90.0
 const _INDOOR_SHADOW_DISTANCE: float = 25.0
+## Share of the shadow distance drawn sharp near the camera. A smaller share under the roof keeps the edges of the sun
+## clean on the sides of the windows; in the street it would mark the walls with stripes.
+const _STREET_SHARP_SHADOW: float = 0.2
+const _ROOFED_SHARP_SHADOW: float = 0.06
 
 @onready var _sky: Sky3D = $Sky3D
 @onready var _sun: DirectionalLight3D = $Sky3D/SunLight
@@ -60,6 +64,7 @@ func _ready() -> void:
 	_exterior.model_added.connect(_wet_ground.add_model)
 	_environment_sync.night_level_changed.connect(_night_lights.set_level)
 	_exterior.indoors_changed.connect(_on_indoors_changed)
+	_exterior.roof_changed.connect(_on_roof_changed)
 	_exterior.start(quality)
 	FoliageWind.apply(_fabrica)
 	_partner_wall.start(quality)
@@ -103,10 +108,15 @@ func _ready() -> void:
 	_setup_room_tracker()
 	_interest_form.submitted.connect(func(_campus: String, _ref: String) -> void: _room_tracker.notify_registration_submitted())
 	_display_director.start(BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url()))
+	_exterior.model_added.connect(_display_director.add_model)
 
 
 func _on_indoors_changed(is_inside: bool) -> void:
 	_sun.directional_shadow_max_distance = _INDOOR_SHADOW_DISTANCE if is_inside else _STREET_SHADOW_DISTANCE
+
+
+func _on_roof_changed(is_roofed: bool) -> void:
+	_sun.directional_shadow_split_1 = _ROOFED_SHARP_SHADOW if is_roofed else _STREET_SHARP_SHADOW
 
 
 func _on_debug_menu_toggled() -> void:
@@ -133,6 +143,7 @@ func _setup_room_tracker() -> void:
 	_room_tracker.completed.connect(_analytics.report_experience_completed)
 	_room_tracker.room_changed.connect(_session.set_current_room)
 	_room_tracker.start()
+	_exterior.model_added.connect(_room_tracker.add_model)
 
 
 func _setup_interest_form() -> void:

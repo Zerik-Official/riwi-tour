@@ -42,12 +42,15 @@ script = ExtResource("1_adm4h")
 reach = 3.5
 
 [node name="Cloth" type="MeshInstance3D" parent="." unique_id=756710195]
+transform = Transform3D(1.1, 0, 0, 0, 2.7, 0, 0, 0, 1, 0, -1.35, 0)
 mesh = SubResource("BoxMesh_koktb")
 
 [node name="Bar" type="MeshInstance3D" parent="." unique_id=1668074439]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.7, 0)
 mesh = SubResource("BoxMesh_aydb8")
 
 [node name="Chain" type="Node3D" parent="." unique_id=732935732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 0, 0)
 
 [node name="Beads" type="MeshInstance3D" parent="Chain" unique_id=433238991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0.032)

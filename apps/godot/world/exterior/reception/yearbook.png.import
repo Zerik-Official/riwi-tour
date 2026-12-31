@@ -2,29 +2,32 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cynmnffk5phrb"
-path="res://.godot/imported/default_logo.webp-f262691afb2ca2b8a2b70773bcc1b029.ctex"
+uid="uid://bqgud283k6fwc"
+path="res://.godot/imported/yearbook.png-52ec4ce26e25e6232493dd6a9c7ef1cd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://world/partner_wall/default_logo.webp"
-dest_files=["res://.godot/imported/default_logo.webp-f262691afb2ca2b8a2b70773bcc1b029.ctex"]
+source_file="res://world/exterior/reception/yearbook.png"
+dest_files=["res://.godot/imported/yearbook.png-52ec4ce26e25e6232493dd6a9c7ef1cd.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

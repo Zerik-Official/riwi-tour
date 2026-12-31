@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://du2o2sctmi3s6"]
 
-[ext_resource type="Script" path="res://world/ground/wet_ground.gd" id="wet_ground"]
 [ext_resource type="Script" uid="uid://cvqspahokgqp2" path="res://world/campus/campus_world.gd" id="1_86mn0"]
 [ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="1_bfm0w"]
 [ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="2_ym3kr"]
@@ -20,28 +19,29 @@
 [ext_resource type="Script" uid="uid://lrkvlde7i2ef" path="res://experience/experience_session.gd" id="21_mt3bo"]
 [ext_resource type="PackedScene" uid="uid://qovd84px6pce" path="res://ui/debug_overlay/debug_overlay.tscn" id="22_3oe1v"]
 [ext_resource type="PackedScene" uid="uid://c2y7gihvhgfg8" path="res://ui/resume_prompt/resume_prompt.tscn" id="23_rp8k2"]
-[ext_resource type="Script" path="res://world/environment/environment_sync.gd" id="25_env_sync"]
-[ext_resource type="Script" path="res://world/environment/rain_effect.gd" id="26_rain"]
-[ext_resource type="Script" path="res://experience/bridge/page_bridge.gd" id="25_page_bridge"]
-[ext_resource type="Script" path="res://experience/bridge/layout_controller.gd" id="26_layout"]
-[ext_resource type="Script" path="res://experience/analytics/analytics_session.gd" id="27_analytics"]
+[ext_resource type="Script" uid="uid://bb3tknf4mwrv6" path="res://world/environment/environment_sync.gd" id="25_env_sync"]
+[ext_resource type="Script" uid="uid://codcj0dqejim2" path="res://experience/bridge/page_bridge.gd" id="25_page_bridge"]
 [ext_resource type="PackedScene" path="res://world/partner_wall/partner_wall.tscn" id="25_partner_wall"]
-[ext_resource type="PackedScene" path="res://world/sede/sede_level.tscn" id="28_sede"]
-[ext_resource type="Script" path="res://world/computer/computer_focus.gd" id="29_focus"]
-[ext_resource type="PackedScene" path="res://world/computer/interaction_prompt.tscn" id="30_prompt"]
-[ext_resource type="PackedScene" path="res://world/computer/computer_menu.tscn" id="31_menu"]
-[ext_resource type="PackedScene" path="res://ui/interest_form/interest_form.tscn" id="32_form"]
-[ext_resource type="Script" path="res://world/screens/display_director.gd" id="33_director"]
-[ext_resource type="Script" path="res://world/screens/display_directory.gd" id="34_directory"]
-[ext_resource type="Script" path="res://experience/remote_texture_loader.gd" id="35_textures"]
-[ext_resource type="Script" path="res://world/screens/screen_video_loader.gd" id="36_videos"]
-[ext_resource type="Script" path="res://world/rooms/room_tracker.gd" id="37_tracker"]
+[ext_resource type="Script" uid="uid://2e0ej2yxkpt4" path="res://experience/bridge/layout_controller.gd" id="26_layout"]
+[ext_resource type="Script" uid="uid://fjtfl60qd7in" path="res://world/environment/rain_effect.gd" id="26_rain"]
+[ext_resource type="Script" uid="uid://5xqy6mc8tx1i" path="res://experience/analytics/analytics_session.gd" id="27_analytics"]
+[ext_resource type="PackedScene" uid="uid://cj6287c6equ1r" path="res://world/sede/sede_level.tscn" id="28_sede"]
+[ext_resource type="Script" uid="uid://bhd3evbfaln2t" path="res://world/computer/computer_focus.gd" id="29_focus"]
+[ext_resource type="PackedScene" uid="uid://g2hr6gse5ntb" path="res://world/computer/interaction_prompt.tscn" id="30_prompt"]
+[ext_resource type="PackedScene" uid="uid://ccj0vs54ajde3" path="res://world/computer/computer_menu.tscn" id="31_menu"]
+[ext_resource type="PackedScene" uid="uid://d2ncip1odhqob" path="res://ui/interest_form/interest_form.tscn" id="32_form"]
+[ext_resource type="Script" uid="uid://drvoad4t2tb06" path="res://world/screens/display_director.gd" id="33_director"]
+[ext_resource type="Script" uid="uid://wsex63twcrtu" path="res://world/screens/display_directory.gd" id="34_directory"]
+[ext_resource type="Script" uid="uid://clq1n2yswvime" path="res://experience/remote_texture_loader.gd" id="35_textures"]
+[ext_resource type="Script" uid="uid://bsehjjiqlc28a" path="res://world/screens/screen_video_loader.gd" id="36_videos"]
+[ext_resource type="Script" uid="uid://b1itvpqew7pgs" path="res://world/rooms/room_tracker.gd" id="37_tracker"]
 [ext_resource type="Script" uid="uid://cq43q40o0iw8t" path="res://world/interaction/interaction_director.gd" id="38_interaction"]
-[ext_resource type="Script" path="res://world/night/night_lights.gd" id="40_night"]
-[ext_resource type="Script" path="res://world/audio/soundscape.gd" id="41_soundscape"]
-[ext_resource type="Script" path="res://world/audio/rain_sounds.gd" id="44_rain_sounds"]
-[ext_resource type="Script" path="res://world/audio/footsteps.gd" id="42_footsteps"]
-[ext_resource type="Script" path="res://world/audio/interaction_sounds.gd" id="43_sounds"]
+[ext_resource type="Script" uid="uid://bg1nbbrmwf427" path="res://world/night/night_lights.gd" id="40_night"]
+[ext_resource type="Script" uid="uid://b6t15apbds485" path="res://world/audio/soundscape.gd" id="41_soundscape"]
+[ext_resource type="Script" uid="uid://lwotfjiq324w" path="res://world/audio/footsteps.gd" id="42_footsteps"]
+[ext_resource type="Script" uid="uid://06tqra0f0mhe" path="res://world/audio/interaction_sounds.gd" id="43_sounds"]
+[ext_resource type="Script" uid="uid://blms7my0rgk4o" path="res://world/audio/rain_sounds.gd" id="44_rain_sounds"]
+[ext_resource type="Script" uid="uid://pw2bob0lhk0l" path="res://world/ground/wet_ground.gd" id="wet_ground"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -96,8 +96,8 @@ shader_parameter/cirrus_absorption = 2.0
 shader_parameter/cirrus_sky_tint_fade = 0.5
 shader_parameter/cirrus_size = 1.0
 shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
-shader_parameter/cirrus_position1 = Vector2(0.22790016, 0.22790016)
-shader_parameter/cirrus_position2 = Vector2(0.22790016, 0.22790016)
+shader_parameter/cirrus_position1 = Vector2(0.0004714046, 0.0004714046)
+shader_parameter/cirrus_position2 = Vector2(0.0004714046, 0.0004714046)
 shader_parameter/cirrus_texture = ExtResource("3_mt3bo")
 shader_parameter/cumulus_visible = true
 shader_parameter/cumulus_intensity = 0.6
@@ -107,7 +107,7 @@ shader_parameter/cumulus_absorption = 2.0
 shader_parameter/cumulus_noise_freq = 2.7
 shader_parameter/cumulus_sky_tint_fade = 0.0
 shader_parameter/cumulus_size = 0.5
-shader_parameter/cumulus_position = Vector2(1.1393621, 1.1393621)
+shader_parameter/cumulus_position = Vector2(0.0023570233, 0.0023570233)
 shader_parameter/cumulus_texture = ExtResource("4_3oe1v")
 shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
 shader_parameter/cumulus_mie_intensity = 1.0
@@ -126,7 +126,7 @@ sky_material = SubResource("ShaderMaterial_k6t7y")
 background_mode = 2
 sky = SubResource("Sky_7jjeh")
 ambient_light_source = 3
-ambient_light_color = Color(0.56, 0.62, 0.72, 1)
+ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_sky_contribution = 0.4
 ambient_light_energy = 0.9
 reflected_light_source = 2
@@ -152,8 +152,8 @@ camera_attributes = SubResource("CameraAttributesPractical_yn0l5")
 script = ExtResource("1_bfm0w")
 current_time = 10.537950000000205
 minutes_per_day = 120.0
+tonemap_exposure = 0.72
 sky_contribution = 0.4
-sun_energy = 2.0
 ambient_energy = 0.9
 wind_direction = 2.35619451204804
 
@@ -190,16 +190,14 @@ current_time = 10.537950000000205
 
 [node name="FabricaLevel" parent="." unique_id=1532866041 instance=ExtResource("13_fabrica")]
 
-[node name="SedeLevel" parent="." instance=ExtResource("28_sede")]
+[node name="SedeLevel" parent="." unique_id=681317625 instance=ExtResource("28_sede")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3, 0.65, 19.761)
 
 [node name="SunFlare" parent="." unique_id=1675290318 node_paths=PackedStringArray("sun") instance=ExtResource("14_sun_flare")]
 sun = NodePath("../Sky3D/SunLight")
 
-[node name="PartnerWall" parent="." instance=ExtResource("25_partner_wall")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, 27)
-process_mode = 4
-visible = false
+[node name="PartnerWall" parent="." unique_id=1785570162 instance=ExtResource("25_partner_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 1.75, 24.235)
 
 [node name="Visitor" parent="." unique_id=1896449229 instance=ExtResource("19_06i42")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
@@ -208,28 +206,28 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0.1, 33)
 
 [node name="ResumePrompt" parent="." unique_id=1503391822 instance=ExtResource("23_rp8k2")]
 
-[node name="ExperienceSession" type="Node" parent="." unique_id=1874169286 node_paths=PackedStringArray("visitor", "resume_prompt", "analytics")]
+[node name="ExperienceSession" type="Node" parent="." unique_id=1874169286 node_paths=PackedStringArray("visitor", "analytics", "resume_prompt")]
 script = ExtResource("21_mt3bo")
 visitor = NodePath("../Visitor")
-resume_prompt = NodePath("../ResumePrompt")
 analytics = NodePath("../AnalyticsSession")
+resume_prompt = NodePath("../ResumePrompt")
 
 [node name="EnvironmentSync" type="Node" parent="." unique_id=1930482711]
 script = ExtResource("25_env_sync")
 
-[node name="NightLights" type="Node3D" parent="."]
+[node name="NightLights" type="Node3D" parent="." unique_id=2049665086]
 script = ExtResource("40_night")
 
-[node name="Soundscape" type="Node" parent="."]
+[node name="Soundscape" type="Node" parent="." unique_id=1692968444]
 script = ExtResource("41_soundscape")
 
-[node name="RainSounds" type="Node3D" parent="."]
+[node name="RainSounds" type="Node3D" parent="." unique_id=1102977812]
 script = ExtResource("44_rain_sounds")
 
-[node name="Footsteps" type="Node" parent="."]
+[node name="Footsteps" type="Node" parent="." unique_id=528755535]
 script = ExtResource("42_footsteps")
 
-[node name="InteractionSounds" type="Node" parent="."]
+[node name="InteractionSounds" type="Node" parent="." unique_id=686957854]
 script = ExtResource("43_sounds")
 
 [node name="RainEffect" type="Node3D" parent="." unique_id=1930482712]
@@ -238,37 +236,37 @@ script = ExtResource("26_rain")
 [node name="WetGround" type="Node" parent="." unique_id=1402277316]
 script = ExtResource("wet_ground")
 
-[node name="InteractionPrompt" parent="." instance=ExtResource("30_prompt")]
+[node name="InteractionPrompt" parent="." unique_id=332591674 instance=ExtResource("30_prompt")]
 
-[node name="ComputerMenu" parent="." instance=ExtResource("31_menu")]
+[node name="ComputerMenu" parent="." unique_id=1676964519 instance=ExtResource("31_menu")]
 
-[node name="ComputerFocus" type="Node" parent="." node_paths=PackedStringArray("visitor", "touch_controls", "prompt", "menu")]
+[node name="ComputerFocus" type="Node" parent="." unique_id=1316494954 node_paths=PackedStringArray("visitor", "touch_controls", "prompt", "menu")]
 script = ExtResource("29_focus")
 visitor = NodePath("../Visitor")
 touch_controls = NodePath("../TouchControls")
 prompt = NodePath("../InteractionPrompt")
 menu = NodePath("../ComputerMenu")
 
-[node name="InterestForm" parent="." instance=ExtResource("32_form")]
+[node name="InterestForm" parent="." unique_id=1550245141 instance=ExtResource("32_form")]
 
-[node name="DisplayDirector" type="Node" parent="." node_paths=PackedStringArray("directory", "textures", "videos")]
+[node name="DisplayDirector" type="Node" parent="." unique_id=703721125 node_paths=PackedStringArray("directory", "textures", "videos")]
 script = ExtResource("33_director")
 directory = NodePath("Directory")
 textures = NodePath("Textures")
 videos = NodePath("Videos")
 
-[node name="Directory" type="Node" parent="DisplayDirector"]
+[node name="Directory" type="Node" parent="DisplayDirector" unique_id=1851169163]
 script = ExtResource("34_directory")
 
-[node name="Textures" type="Node" parent="DisplayDirector"]
+[node name="Textures" type="Node" parent="DisplayDirector" unique_id=115896242]
 script = ExtResource("35_textures")
 cache_directory = "user://screen_textures"
 max_download_bytes = 2097152
 
-[node name="Videos" type="Node" parent="DisplayDirector"]
+[node name="Videos" type="Node" parent="DisplayDirector" unique_id=1751309179]
 script = ExtResource("36_videos")
 
-[node name="RoomTracker" type="Node" parent="."]
+[node name="RoomTracker" type="Node" parent="." unique_id=2077886909]
 script = ExtResource("37_tracker")
 
 [node name="DebugOverlay" parent="." unique_id=1148152916 instance=ExtResource("22_3oe1v")]
@@ -284,9 +282,9 @@ bridge = NodePath("../PageBridge")
 script = ExtResource("27_analytics")
 bridge = NodePath("../PageBridge")
 
-[node name="ActionPrompt" parent="." instance=ExtResource("30_prompt")]
+[node name="ActionPrompt" parent="." unique_id=1716326031 instance=ExtResource("30_prompt")]
 
-[node name="InteractionDirector" type="Node" parent="." node_paths=PackedStringArray("visitor", "prompt")]
+[node name="InteractionDirector" type="Node" parent="." unique_id=133327137 node_paths=PackedStringArray("visitor", "prompt")]
 script = ExtResource("38_interaction")
 visitor = NodePath("../Visitor")
 prompt = NodePath("../ActionPrompt")

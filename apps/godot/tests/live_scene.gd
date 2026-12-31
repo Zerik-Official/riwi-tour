@@ -23,6 +23,7 @@ static func _awake(node: Node) -> Node:
 	var parent: Node = node.get_parent()
 	for child: Node in node.get_children():
 		node.remove_child(child)
+		child.owner = null
 		live.add_child(child)
 	if parent != null:
 		parent.remove_child(node)

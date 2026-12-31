@@ -127,6 +127,50 @@ func test_a_blind_is_out_of_reach_from_the_other_side_of_the_wall() -> void:
 	assert_eq(_director.target, null)
 
 
+func test_nothing_is_offered_through_a_wall() -> void:
+	var door: SwingDoor = _make_door(_DOOR, Vector3(0, 0, -1.9))
+	_director.scan()
+	assert_eq(_director.target, door)
+	var wall: StaticBody3D = StaticBody3D.new()
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(6, 6, 0.2)
+	wall.add_child(shape)
+	wall.position = Vector3(0, 0, -0.8)
+	_root.add_child(wall)
+	_director.scan()
+	assert_eq(_director.target, null)
+
+
+func test_of_two_things_in_view_the_one_nearer_to_its_centre_is_offered() -> void:
+	var low: SwingDoor = _make_door(_DOOR, Vector3(0, 0, -1.5))
+	var high: SwingDoor = _make_door(_DOOR, Vector3(0, 0, -1.5))
+	high.focus_offset = Vector3(0, 1.5, 0)
+	_director.scan()
+	assert_eq(_director.target, low)
+	_visitor.camera.rotation.x = deg_to_rad(40.0)
+	_director.scan()
+	assert_eq(_director.target, high)
+
+
+func test_a_window_waits_behind_its_blind_and_closes_with_it() -> void:
+	var blind: RollerBlind = _make_blind(Vector3(0, 1, -1.5))
+	blind.starts_open = true
+	var window: WindowCasement = WindowCasement.new()
+	var leaves: Node3D = (load("res://world/exterior/models/doors/window_120.glb") as PackedScene).instantiate()
+	leaves.name = "Model"
+	window.add_child(leaves)
+	window.blind = blind
+	_root.add_child(window)
+	assert_eq(window.action_name(), &"window.open")
+	window.interact()
+	assert_eq(window.action_name(), &"window.close")
+	blind.starts_open = false
+	assert_eq(window.action_name(), &"")
+	window._on_blind_moved(false)
+	assert_false(window.is_open)
+
+
 func test_a_locked_door_offers_nothing() -> void:
 	var door: SwingDoor = _make_door(_DOOR, Vector3(0, 0, -1.5))
 	door.is_locked = true
@@ -153,3 +197,26 @@ func test_the_panel_says_where_the_cabin_would_go_and_rests_while_it_moves() -> 
 	assert_true(elevator.is_below)
 	assert_eq(panel.action_name(), &"")
 	assert_eq((elevator.get_node("Door") as SwingDoor).action_name(), &"")
+
+
+func test_the_door_of_each_floor_opens_only_with_the_cabin_there() -> void:
+	var elevator: Elevator = _make_elevator(false)
+	var upper_door: SwingDoor = elevator.get_node("UpperFloor/Door")
+	assert_eq(upper_door.action_name(), &"door.open")
+	assert_true(is_equal_approx((elevator.get_node("Platform") as Node3D).position.y, elevator.travel))
+	elevator.starts_below = true
+	assert_eq(upper_door.action_name(), &"")
+	assert_true(is_zero_approx((elevator.get_node("Platform") as Node3D).position.y))
+
+
+func test_the_upper_panel_calls_the_cabin_or_sends_it_down() -> void:
+	var elevator: Elevator = _make_elevator(true)
+	var panel: ElevatorPanel = elevator.get_node("UpperFloor/Panel")
+	assert_eq(panel.action_name(), &"elevator.call")
+	elevator.starts_below = false
+	assert_eq(panel.action_name(), &"elevator.send_down")
+
+
+func test_the_panel_of_the_cabin_rests_while_it_is_empty() -> void:
+	var elevator: Elevator = _make_elevator(true)
+	assert_eq((elevator.get_node("Platform/Panel") as ElevatorPanel).action_name(), &"")

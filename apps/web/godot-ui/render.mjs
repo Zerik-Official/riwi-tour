@@ -1,8 +1,9 @@
 /**
- * Draws the textures of the interface of the game from `sprites.tsx` and writes them as PNG in
- * `apps/godot/ui/theme/textures`. It serves the page with Vite and photographs every `data-sprite` with Chrome or Edge.
+ * Draws the textures of the interface of the game from `sprites.tsx`, and the pictures of its walls from `decals.tsx`, and
+ * writes them as PNG in `apps/godot`, by default in `ui/theme/textures`. It serves the page with Vite and photographs every `data-sprite` with Chrome or Edge.
  *
  *     npm run godot:ui            # in apps/web; CHROME_PATH=<executable> picks another browser
+ *     npm run godot:ui yearbook   # only the textures with those names
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -15,7 +16,8 @@ import react from "@vitejs/plugin-react";
 import { createServer } from "vite";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const OUTPUT = resolve(HERE, "../../godot/ui/theme/textures");
+const GAME = resolve(HERE, "../../godot");
+const INTERFACE = "ui/theme/textures";
 const BROWSERS = [
   process.env.CHROME_PATH,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -57,12 +59,15 @@ async function openBrowser(url, profile) {
 async function readSprites(send) {
   const expression = `JSON.stringify([...document.querySelectorAll("[data-sprite]")].map((node) => {
     const { x, y, width, height } = node.getBoundingClientRect();
-    return { name: node.dataset.sprite, scale: Number(node.dataset.scale), x, y, width, height };
+    return { name: node.dataset.sprite, folder: node.dataset.folder, scale: Number(node.dataset.scale), x, y, width, height };
   }))`;
   for (let attempt = 0; attempt < 100; attempt += 1) {
     const { result } = await send("Runtime.evaluate", { expression });
     const sprites = JSON.parse(result.value ?? "[]");
-    if (sprites.length > 0) return sprites;
+    if (sprites.length > 0) {
+      await send("Runtime.evaluate", { expression: "Promise.all([...document.images].map((image) => image.decode()))", awaitPromise: true });
+      return JSON.parse((await send("Runtime.evaluate", { expression })).result.value);
+    }
     await new Promise((done) => setTimeout(done, 100));
   }
   throw new Error("The page drew no textures");
@@ -76,15 +81,17 @@ const profile = mkdtempSync(join(tmpdir(), "godot-ui-"));
 const { browser, send } = await openBrowser(server.resolvedUrls.local[0], profile);
 try {
   await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
-  await mkdir(OUTPUT, { recursive: true });
-  const sprites = await readSprites(send);
-  for (const { name, scale, ...box } of sprites) {
+  const wanted = process.argv.slice(2);
+  const sprites = (await readSprites(send)).filter(({ name }) => wanted.length === 0 || wanted.includes(name));
+  for (const { name, folder = INTERFACE, scale, ...box } of sprites) {
+    const output = join(GAME, folder);
+    await mkdir(output, { recursive: true });
     const { data } = await send("Page.captureScreenshot", {
       format: "png", captureBeyondViewport: true, clip: { ...box, scale },
     });
-    await writeFile(join(OUTPUT, `${name}.png`), Buffer.from(data, "base64"));
+    await writeFile(join(output, `${name}.png`), Buffer.from(data, "base64"));
   }
-  console.log(`${sprites.length} textures in ${OUTPUT}`);
+  console.log(`${sprites.length} textures in ${GAME}`);
 } finally {
   const closed = new Promise((done) => browser.once("exit", done));
   await send("Browser.close");

@@ -7,8 +7,8 @@ This guide installs the tools RIWI Tour needs, configures the environment, and s
 | Tool | Version | Used by |
 | --- | --- | --- |
 | Bun | 1.1+ (CI runs 1.4.4) | `apps/web` |
-| Godot | 4.7.2 (the version CI uses) | `apps/godot` |
-| Godot export templates | 4.7.2, with the Web templates | Exporting the game locally; optional |
+| Godot | 4.8 (the version CI uses) | `apps/godot` |
+| Godot export templates | 4.8, with the Web templates | Exporting the game locally; optional |
 | uv | Latest | The Godot AI editor addon; optional |
 | Python | 3.12+ | The documentation site; optional |
 | Git | 2.40+ | Source control |
@@ -48,9 +48,9 @@ You can also install Bun with Homebrew (`brew install oven-sh/bun/bun`) or npm (
 
 ## Install Godot
 
-The project targets **Godot 4.7.2** with the **GL Compatibility** renderer, which is the one that runs on the Web. Use the standard build, not the .NET one: the game is written in GDScript.
+The project targets **Godot 4.8** with the **GL Compatibility** renderer, which is the one that runs on the Web. Use the standard build, not the .NET one: the game is written in GDScript.
 
-1. Download Godot 4.7.2 from the [official downloads page](https://godotengine.org/download/archive/4.7.2-stable/) for your system. It is a single executable; there is no installer.
+1. Download Godot 4.8 from the [official downloads page](https://godotengine.org/download/archive/4.8-stable/) for your system. It is a single executable; there is no installer.
 2. Put the executable anywhere you like, and optionally add it to your `PATH` under the name `godot` to use the commands below.
 3. Open it, choose **Import**, select `apps/godot/project.godot` and open the project. The first open imports the assets, so it takes longer than the following ones.
 
@@ -63,7 +63,7 @@ godot --path apps/godot            # run the game without the editor
 
 ### Install the export templates
 
-You only need them to export the game on your machine. In the editor, open **Editor → Manage Export Templates**, choose **Download and Install** and pick 4.7.2. Make sure the Web templates (`web_nothreads_*`) are among them; CI does the same on its own.
+You only need them to export the game on your machine. In the editor, open **Editor → Manage Export Templates**, choose **Download and Install** and pick 4.8. Make sure the Web templates (`web_nothreads_*`) are among them; CI does the same on its own.
 
 ### Godot AI addon
 

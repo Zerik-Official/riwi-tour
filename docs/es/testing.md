@@ -1,14 +1,15 @@
 # Pruebas y CI
 
-**Todavía no hay suites de pruebas automáticas.** Los cambios se validan con cuatro workflows de GitHub Actions que compilan y analizan el código, y con una verificación manual del flujo de la experiencia. Cada workflow corre en cada pull request y push a `dev` y `main`; todos salvo Web CI solo cuando el cambio toca sus archivos.
+Solo el backend tiene una **suite de pruebas automáticas en CI**. Los cambios se validan con cinco workflows de GitHub Actions que compilan y analizan el código y prueban el backend, y con una verificación manual del flujo de la experiencia. Cada workflow corre en cada pull request y push a `dev` y `main`; todos salvo Web CI solo cuando el cambio toca sus archivos.
 
 ## Workflows
 
 | Workflow | Rutas que lo disparan | Pasos |
 | --- | --- | --- |
 | Web CI | Todo pull request y push | Instala Bun 1.4.4, ejecuta `bun install --frozen-lockfile` y `bun run build`, que verifica tipos y compila la app |
-| Godot Check | `apps/godot/**`, los scripts y el workflow de Godot | Descarga Godot 4.7.2, importa el proyecto y analiza cada archivo GDScript fuera de `addons/` con `--check-only`, fallando ante cualquier error de análisis o compilación |
+| Godot Check | `apps/godot/**`, los scripts y el workflow de Godot | Descarga Godot 4.8, importa el proyecto y analiza cada archivo GDScript fuera de `addons/` con `--check-only`, fallando ante cualquier error de análisis o compilación |
 | Godot Web Build | `apps/godot/**`, los scripts y el workflow de Godot, o una ejecución manual | Importa el proyecto, escribe la URL del backend, exporta la build Web y la sube como artefacto durante 7 días |
+| Backend CI | `apps/backend/**` y su workflow | Revisa el backend y ejecuta sus pruebas contra PostgreSQL 16. Después construye la imagen de `apps/backend/Dockerfile`, aplica las migraciones con ella y espera su `/health`. Un push a `dev` o `main` también publica la imagen, ver [Despliegue](deployment.md#imagen-del-backend) |
 | docs | `docs/**`, `mkdocs.yml`, `requirements.txt` | `mkdocs build --strict` y despliegue en GitHub Pages en `main` y `dev` |
 
 Los workflows de Godot comparten los scripts de `.github/scripts/`:

@@ -33,6 +33,16 @@ Un juego exportado no puede leer `apps/godot/.env`: Godot ignora los archivos oc
 
 Si la variable está vacía, el script no hace nada y la build funciona solo con almacenamiento local. Usa una URL `wss://`: el sitio se sirve por HTTPS y los navegadores bloquean `ws://` desde él.
 
+## Imagen del backend
+
+El workflow **Backend CI** publica el backend como imagen de contenedor en el registro de GitHub en cada push a `dev` y `main` que cambie `apps/backend`: `ghcr.io/<owner>/riwi-tour-backend`, con el nombre de la rama y `sha-<commit>` como etiquetas. La imagen solo se publica cuando las pruebas pasan y después de haber arrancado contra una base de datos real.
+
+Todavía no se ha decidido dónde se ejecuta, así que nada la despliega en un servidor. Cualquier servicio que ejecute contenedores necesita:
+
+- `DATABASE_URL` y `CORS_ORIGINS`, descritas en `apps/backend/.env.example`. `PORT` es opcional y por defecto es 8000.
+- `alembic upgrade head`, ejecutado con la misma imagen antes de arrancar cada versión nueva.
+- `/health` como comprobación de estado: responde 200 cuando la base de datos responde y 503 en caso contrario.
+
 ## Exportar el juego en el CI
 
 El workflow **Godot Web Build** exporta el juego en cada cambio relevante y sube el resultado como el artefacto `godot-web-<commit>`, que se conserva 7 días. También se puede iniciar a mano desde la pestaña **Actions**.
@@ -46,7 +56,7 @@ La exportación se configura con el preset que escribe `godot-export-web.sh`, po
 
 ## Exportar el juego en local
 
-Instala primero las plantillas de exportación de Godot 4.7.2; ver [Primeros pasos](getting-started.md#instalar-las-plantillas-de-exportacion).
+Instala primero las plantillas de exportación de Godot 4.8; ver [Primeros pasos](getting-started.md#instalar-las-plantillas-de-exportacion).
 
 ```bash
 GODOT=/ruta/a/godot bash .github/scripts/godot-export-web.sh apps/godot build/web

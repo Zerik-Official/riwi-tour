@@ -1,14 +1,15 @@
 # Testing and CI
 
-There are **no automated test suites yet**. Changes are validated by four GitHub Actions workflows that build and parse the code, and by a manual verification of the experience flow. Each workflow runs on every pull request and push to `dev` and `main`; all of them except Web CI only when the change touches their files.
+Only the backend has an **automated test suite in CI**. Changes are validated by five GitHub Actions workflows that build and parse the code and test the backend, and by a manual verification of the experience flow. Each workflow runs on every pull request and push to `dev` and `main`; all of them except Web CI only when the change touches their files.
 
 ## Workflows
 
 | Workflow | Trigger paths | Steps |
 | --- | --- | --- |
 | Web CI | Every pull request and push | Installs Bun 1.4.4, runs `bun install --frozen-lockfile` and `bun run build`, which type checks and builds the app |
-| Godot Check | `apps/godot/**`, the Godot scripts and workflow | Downloads Godot 4.7.2, imports the project and parses every GDScript file outside `addons/` with `--check-only`, failing on any parse or compile error |
+| Godot Check | `apps/godot/**`, the Godot scripts and workflow | Downloads Godot 4.8, imports the project and parses every GDScript file outside `addons/` with `--check-only`, failing on any parse or compile error |
 | Godot Web Build | `apps/godot/**`, the Godot scripts and workflow, or a manual run | Imports the project, writes the backend URL, exports the Web build and uploads it as an artifact kept for 7 days |
+| Backend CI | `apps/backend/**` and its workflow | Lints the backend and runs its tests against PostgreSQL 16. Then it builds the image of `apps/backend/Dockerfile`, applies the migrations with it and waits for its `/health`. A push to `dev` or `main` also publishes the image, see [Deployment](deployment.md#backend-image) |
 | docs | `docs/**`, `mkdocs.yml`, `requirements.txt` | `mkdocs build --strict`, and deployment to GitHub Pages on `main` and `dev` |
 
 The Godot workflows share the scripts in `.github/scripts/`:

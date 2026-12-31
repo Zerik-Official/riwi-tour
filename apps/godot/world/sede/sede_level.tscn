@@ -1,78 +1,79 @@
 [gd_scene format=3 uid="uid://cj6287c6equ1r"]
 
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/short_table.glb" id="5_short_table"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/remote.glb" id="9_remote"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/city_hall_totem.glb" id="12_city_hall_totem"]
 [ext_resource type="Script" uid="uid://b327xxnhy83vy" path="res://world/sede/prop_field.gd" id="2_field"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/workstations.glb" id="3_workstations"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/bin.glb" id="4_bin"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/tv_live.glb" id="6_tv"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/whiteboard.glb" id="7_whiteboard"]
+[ext_resource type="PackedScene" uid="uid://c3rowcywh6en3" path="res://world/sede/props/packed/workstations.glb" id="3_workstations"]
+[ext_resource type="PackedScene" uid="uid://bw4ubdw7nf0ws" path="res://world/sede/props/packed/bin.glb" id="4_bin"]
+[ext_resource type="PackedScene" uid="uid://dyw0iihocwtxi" path="res://world/sede/props/packed/short_table.glb" id="5_short_table"]
+[ext_resource type="PackedScene" uid="uid://c1omusa57exrl" path="res://world/sede/props/packed/tv_live.glb" id="6_tv"]
+[ext_resource type="PackedScene" uid="uid://0tufilejpdla" path="res://world/sede/props/packed/whiteboard.glb" id="7_whiteboard"]
 [ext_resource type="Script" uid="uid://8t2bhfjebxsr" path="res://world/screens/display_screen.gd" id="8_c4rcu"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/fan.glb" id="8_fan"]
+[ext_resource type="PackedScene" uid="uid://x31r4v3ah5e5" path="res://world/sede/props/packed/fan.glb" id="8_fan"]
 [ext_resource type="Texture2D" uid="uid://cdfnfu485su7x" path="res://world/screens/default_screen.png" id="9_o48by"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/riwi_totem.glb" id="11_riwi_totem"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/city_hall_banner.glb" id="13_city_hall_banner"]
+[ext_resource type="PackedScene" uid="uid://d1kwt5on35l7e" path="res://world/sede/props/packed/remote.glb" id="9_remote"]
+[ext_resource type="PackedScene" uid="uid://b5n1q2u1oqkk" path="res://world/sede/props/packed/riwi_totem.glb" id="11_riwi_totem"]
+[ext_resource type="PackedScene" uid="uid://cs36lltinpl6b" path="res://world/sede/props/packed/city_hall_totem.glb" id="12_city_hall_totem"]
+[ext_resource type="PackedScene" uid="uid://dwwqbyed77wbr" path="res://world/sede/props/packed/city_hall_banner.glb" id="13_city_hall_banner"]
 [ext_resource type="PackedScene" uid="uid://bt7y4ntuja50s" path="res://world/computer/computer.tscn" id="20_6yt1f"]
 [ext_resource type="Script" uid="uid://btm18ao468ney" path="res://world/rooms/room_zone.gd" id="23_o48by"]
 [ext_resource type="Script" uid="uid://6vjldj16p8lw" path="res://world/sede/sede_level.gd" id="99_level"]
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_lpbdi"]
-size = Vector3(9.7, 3.2, 12)
+[ext_resource type="Script" path="res://world/campus/floor_visibility.gd" id="100_visibility"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tv"]
 size = Vector3(1.6, 1.9, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lpbdi"]
+size = Vector3(9.7, 3.2, 12)
 
 [node name="SedeLevel" type="Node3D" unique_id=482985146]
 script = ExtResource("99_level")
 
 [node name="Props" type="Node3D" parent="." unique_id=315787919]
 
-[node name="Desk204" type="Node3D" parent="Props"]
+[node name="Desk204" type="Node3D" parent="Props" unique_id=2100980833]
 script = ExtResource("2_field")
 prop = ExtResource("3_workstations")
 piece = "Desk204"
 transforms = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.8, 0, -1.541), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -1.541), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.76, 0, -1.541), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 0, -1.541), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.8, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.76, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.8, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.76, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.76, 0, -5.691)])
 solid = true
 
-[node name="Desk220" type="Node3D" parent="Props"]
+[node name="Desk220" type="Node3D" parent="Props" unique_id=1958192283]
 script = ExtResource("2_field")
 prop = ExtResource("3_workstations")
 piece = "Desk220"
 transforms = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.78, 0, -2.191), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, -2.191), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.78, 0, 0.009), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, 0.009), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.78, 0, 2.209), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, 2.209)])
 solid = true
 
-[node name="Stations" type="Node3D" parent="Props"]
+[node name="Stations" type="Node3D" parent="Props" unique_id=1660076459]
 script = ExtResource("2_field")
 prop = ExtResource("3_workstations")
 piece = "Station"
 transforms = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.78, 0, -2.741), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, 0.559), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, 1.659), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.27, 0, -1.541), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.29, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.31, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.25, 0, -5.691)])
 
-[node name="StationTurned" type="Node3D" parent="Props"]
+[node name="StationTurned" type="Node3D" parent="Props" unique_id=881625737]
 script = ExtResource("2_field")
 prop = ExtResource("3_workstations")
 piece = "StationTurned"
 transforms = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.78, 0, -1.641), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.78, 0, -0.541), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, -0.541), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, 2.759), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.29, 0, -1.541), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.29, 0, -1.541), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.27, 0, -1.541), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.31, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.25, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.29, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.27, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, -5.691)])
 
-[node name="StationNetwork" type="Node3D" parent="Props"]
+[node name="StationNetwork" type="Node3D" parent="Props" unique_id=985049019]
 script = ExtResource("2_field")
 prop = ExtResource("3_workstations")
 piece = "StationNetwork"
 transforms = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, -2.741), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.78, 0, 2.759), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.31, 0, -1.541), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.31, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.27, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.31, 0, -5.691)])
 
-[node name="StationLit" type="Node3D" parent="Props"]
+[node name="StationLit" type="Node3D" parent="Props" unique_id=961106438]
 script = ExtResource("2_field")
 prop = ExtResource("3_workstations")
 piece = "StationLit"
 transforms = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.78, 0, -1.641), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.78, 0, 1.659), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.31, 0, -1.541), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.29, 0, -5.691), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.27, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.29, 0, -5.691), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.27, 0, -5.691)])
 
-[node name="Chairs" type="Node3D" parent="Props"]
+[node name="Chairs" type="Node3D" parent="Props" unique_id=1132007936]
 script = ExtResource("2_field")
 prop = ExtResource("3_workstations")
 piece = "Chair"
-transforms = Array[Transform3D]([Transform3D(-0.3318, 0, 0.9433, 0, 1, 0, -0.9433, 0, -0.3318, 2.0608, 0, -2.741), Transform3D(-0.2887, 0, 0.9574, 0, 1, 0, -0.9574, 0, -0.2887, 1.9473, 0, -1.641), Transform3D(0.2595, 0, -0.9657, 0, 1, 0, 0.9657, 0, 0.2595, 3.5822, 0, -1.641), Transform3D(-0.1606, 0, 0.987, 0, 1, 0, -0.987, 0, -0.1606, 2.0754, 0, -0.541), Transform3D(-0.042, 0, 0.9991, 0, 1, 0, -0.9991, 0, -0.042, 2.0422, 0, 0.559), Transform3D(0.0533, 0, -0.9986, 0, 1, 0, 0.9986, 0, 0.0533, 3.5377, 0, 0.559), Transform3D(0.3307, 0, -0.9437, 0, 1, 0, 0.9437, 0, 0.3307, 3.5889, 0, -0.541), Transform3D(0.0755, 0, 0.9971, 0, 1, 0, -0.9971, 0, 0.0755, 1.9599, 0, 2.759), Transform3D(-0.0018, 0, -1, 0, 1, 0, 1, 0, -0.0018, 3.4622, 0, 2.759), Transform3D(0.0169, 0, -0.9999, 0, 1, 0, 0.9999, 0, 0.0169, 3.5776, 0, 1.659), Transform3D(0.9897, 0, 0.1433, 0, 1, 0, -0.1433, 0, 0.9897, -3.29, 0, -2.2342), Transform3D(-0.9978, 0, -0.0657, 0, 1, 0, 0.0657, 0, -0.9978, -4.31, 0, -0.8507), Transform3D(-0.9429, 0, -0.333, 0, 1, 0, 0.333, 0, -0.9429, -3.29, 0, -0.8116), Transform3D(0.9648, 0, 0.263, 0, 1, 0, -0.263, 0, 0.9648, -1.25, 0, -2.226), Transform3D(0.996, 0, -0.0896, 0, 1, 0, 0.0896, 0, 0.996, -2.27, 0, -2.2762), Transform3D(-0.9395, 0, -0.3425, 0, 1, 0, 0.3425, 0, -0.9395, -1.25, 0, -0.7137), Transform3D(0.997, 0, 0.0778, 0, 1, 0, -0.0778, 0, 0.997, -3.29, 0, -6.5201), Transform3D(1, 0, 0.0051, 0, 1, 0, -0.0051, 0, 1, -4.31, 0, -6.3935), Transform3D(-0.9898, 0, 0.1423, 0, 1, 0, -0.1423, 0, -0.9898, -4.31, 0, -4.914), Transform3D(0.9785, 0, -0.2063, 0, 1, 0, 0.2063, 0, 0.9785, -1.25, 0, -6.3933), Transform3D(0.9537, 0, -0.3007, 0, 1, 0, 0.3007, 0, 0.9537, -2.27, 0, -6.3812), Transform3D(-0.9961, 0, 0.0882, 0, 1, 0, -0.0882, 0, -0.9961, -2.27, 0, -4.9879), Transform3D(-0.9995, 0, -0.0315, 0, 1, 0, 0.0315, 0, -0.9995, -1.25, 0, -4.8619), Transform3D(0.999, 0, 0.0446, 0, 1, 0, -0.0446, 0, 0.999, 3.29, 0, -6.3816), Transform3D(-0.9581, 0, 0.2864, 0, 1, 0, -0.2864, 0, -0.9581, 3.29, 0, -4.8999), Transform3D(-0.9795, 0, 0.2017, 0, 1, 0, -0.2017, 0, -0.9795, 4.31, 0, -4.9141), Transform3D(0.9949, 0, -0.1011, 0, 1, 0, 0.1011, 0, 0.9949, 2.27, 0, -6.4752), Transform3D(-0.9996, 0, -0.0282, 0, 1, 0, 0.0282, 0, -0.9996, 1.25, 0, -4.8884), Transform3D(-0.96, 0, -0.28, 0, 1, 0, 0.28, 0, -0.96, 2.27, 0, -5.0156)])
+transforms = Array[Transform3D]([Transform3D(-0.9677, 0, 0.2522, 0, 1, 0, -0.2522, 0, -0.9677, 0.251, 0, 3.715), Transform3D(-0.3318, 0, 0.9433, 0, 1, 0, -0.9433, 0, -0.3318, 2.0608, 0, -2.741), Transform3D(-0.2887, 0, 0.9574, 0, 1, 0, -0.9574, 0, -0.2887, 1.9473, 0, -1.641), Transform3D(0.2595, 0, -0.9657, 0, 1, 0, 0.9657, 0, 0.2595, 3.5822, 0, -1.641), Transform3D(-0.1606, 0, 0.987, 0, 1, 0, -0.987, 0, -0.1606, 2.0754, 0, -0.541), Transform3D(-0.042, 0, 0.9991, 0, 1, 0, -0.9991, 0, -0.042, 2.0422, 0, 0.559), Transform3D(0.0533, 0, -0.9986, 0, 1, 0, 0.9986, 0, 0.0533, 3.5377, 0, 0.559), Transform3D(0.3307, 0, -0.9437, 0, 1, 0, 0.9437, 0, 0.3307, 3.5889, 0, -0.541), Transform3D(0.0755, 0, 0.9971, 0, 1, 0, -0.9971, 0, 0.0755, 1.9599, 0, 2.759), Transform3D(-0.0018, 0, -1, 0, 1, 0, 1, 0, -0.0018, 3.4622, 0, 2.759), Transform3D(0.0169, 0, -0.9999, 0, 1, 0, 0.9999, 0, 0.0169, 3.5776, 0, 1.659), Transform3D(0.9897, 0, 0.1433, 0, 1, 0, -0.1433, 0, 0.9897, -3.29, 0, -2.2342), Transform3D(-0.9978, 0, -0.0657, 0, 1, 0, 0.0657, 0, -0.9978, -4.31, 0, -0.8507), Transform3D(-0.9429, 0, -0.333, 0, 1, 0, 0.333, 0, -0.9429, -3.29, 0, -0.8116), Transform3D(0.9648, 0, 0.263, 0, 1, 0, -0.263, 0, 0.9648, -1.25, 0, -2.226), Transform3D(0.996, 0, -0.0896, 0, 1, 0, 0.0896, 0, 0.996, -2.27, 0, -2.2762), Transform3D(-0.9395, 0, -0.3425, 0, 1, 0, 0.3425, 0, -0.9395, -1.25, 0, -0.7137), Transform3D(0.997, 0, 0.0778, 0, 1, 0, -0.0778, 0, 0.997, -3.29, 0, -6.5201), Transform3D(1, 0, 0.0051, 0, 1, 0, -0.0051, 0, 1, -4.31, 0, -6.3935), Transform3D(-0.9898, 0, 0.1423, 0, 1, 0, -0.1423, 0, -0.9898, -4.31, 0, -4.914), Transform3D(0.9785, 0, -0.2063, 0, 1, 0, 0.2063, 0, 0.9785, -1.25, 0, -6.3933), Transform3D(0.9537, 0, -0.3007, 0, 1, 0, 0.3007, 0, 0.9537, -2.27, 0, -6.3812), Transform3D(-0.9961, 0, 0.0882, 0, 1, 0, -0.0882, 0, -0.9961, -2.27, 0, -4.9879), Transform3D(-0.9995, 0, -0.0315, 0, 1, 0, 0.0315, 0, -0.9995, -1.25, 0, -4.8619), Transform3D(0.999, 0, 0.0446, 0, 1, 0, -0.0446, 0, 0.999, 3.29, 0, -6.3816), Transform3D(-0.9581, 0, 0.2864, 0, 1, 0, -0.2864, 0, -0.9581, 3.29, 0, -4.8999), Transform3D(-0.9795, 0, 0.2017, 0, 1, 0, -0.2017, 0, -0.9795, 4.31, 0, -4.9141), Transform3D(0.9949, 0, -0.1011, 0, 1, 0, 0.1011, 0, 0.9949, 2.27, 0, -6.4752), Transform3D(-0.9996, 0, -0.0282, 0, 1, 0, 0.0282, 0, -0.9996, 1.25, 0, -4.8884), Transform3D(-0.96, 0, -0.28, 0, 1, 0, 0.28, 0, -0.96, 2.27, 0, -5.0156)])
 
-[node name="ChairsPale" type="Node3D" parent="Props"]
+[node name="ChairsPale" type="Node3D" parent="Props" unique_id=217367358]
 script = ExtResource("2_field")
 prop = ExtResource("3_workstations")
 piece = "ChairPale"
@@ -85,7 +86,7 @@ transforms = Array[Transform3D]([Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 1.
 solid = true
 
 [node name="Tv" parent="Props" unique_id=1970993373 instance=ExtResource("6_tv")]
-transform = Transform3D(-0.6167, 0, 0.3312, 0, 0.7, 0, -0.3312, 0, -0.6167, -0.63, 0, 3.605)
+transform = Transform3D(-0.6167, 0, 0.3312, 0, 0.7, 0, -0.3312, 0, -0.6167, -1.18, 0, 3.473)
 
 [node name="Screen" type="Node" parent="Props/Tv" unique_id=1958122566]
 script = ExtResource("8_c4rcu")
@@ -93,22 +94,22 @@ screen_id = "sala-1/tv-01"
 mesh_name = "Riwi_TV_Screen"
 default_texture = ExtResource("9_o48by")
 
-[node name="TvBody" type="StaticBody3D" parent="Props"]
-transform = Transform3D(-0.881, 0, 0.4732, 0, 1, 0, -0.4732, 0, -0.881, -0.63, 0.95, 3.605)
+[node name="TvBody" type="StaticBody3D" parent="Props" unique_id=83400874]
+transform = Transform3D(-0.881, 0, 0.4732, 0, 1, 0, -0.4732, 0, -0.881, -1.18, 0.95, 3.473)
 
-[node name="Shape" type="CollisionShape3D" parent="Props/TvBody"]
+[node name="Shape" type="CollisionShape3D" parent="Props/TvBody" unique_id=855915867]
 shape = SubResource("BoxShape3D_tv")
 
 [node name="ShortTable" type="Node3D" parent="Props" unique_id=417565436]
 script = ExtResource("2_field")
 prop = ExtResource("5_short_table")
-transforms = Array[Transform3D]([Transform3D(0, 0, -0.7, 0, 0.7, 0, 0.7, 0, 0, 0.2132, 0, 3.446)])
+transforms = Array[Transform3D]([Transform3D(0, 0, -0.7, 0, 0.7, 0, 0.7, 0, 0, 0.3132, 0, 3.446)])
 solid = true
 
 [node name="Remote" type="Node3D" parent="Props" unique_id=20410952]
 script = ExtResource("2_field")
 prop = ExtResource("9_remote")
-transforms = Array[Transform3D]([Transform3D(0.6072, 0, -0.3483, 0, 0.7, 0, 0.3483, 0, 0.6072, -0.2894, 0.8391, 3.3165)])
+transforms = Array[Transform3D]([Transform3D(0.6072, 0, -0.3483, 0, 0.7, 0, 0.3483, 0, 0.6072, -0.1894, 0.8391, 3.3165)])
 
 [node name="CityHallTotem" type="Node3D" parent="Props" unique_id=2083986514]
 script = ExtResource("2_field")
@@ -148,24 +149,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0.73, -1.206)
 device_id = "sala-1/pc-01"
 screen_id = "sala-1/monitor-01"
 
-[node name="FocusPoint" parent="Computer01" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.44)
-
 [node name="Computer02" parent="." unique_id=1929650859 instance=ExtResource("20_6yt1f")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.25, 0.73, -1.876)
 device_id = "sala-1/pc-02"
 screen_id = "sala-1/monitor-02"
 
-[node name="FocusPoint" parent="Computer02" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.44)
-
 [node name="Computer03" parent="." unique_id=1944775413 instance=ExtResource("20_6yt1f")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.445, 0.73, 0.559)
 device_id = "sala-1/pc-03"
 screen_id = "sala-1/monitor-03"
-
-[node name="FocusPoint" parent="Computer03" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.44)
 
 [node name="RoomZone" type="Area3D" parent="." unique_id=1555727903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -1.8)
@@ -178,3 +170,8 @@ shape = SubResource("BoxShape3D_lpbdi")
 [editable path="Computer01"]
 [editable path="Computer02"]
 [editable path="Computer03"]
+
+[node name="FloorVisibility" type="Node" parent="." node_paths=PackedStringArray("targets")]
+script = ExtResource("100_visibility")
+targets = [NodePath("..")]
+to_height = 6.2

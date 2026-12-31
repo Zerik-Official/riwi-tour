@@ -10,9 +10,9 @@
 ## [code]low[/code] after a WebGL context loss, and finally from the device: touch devices on the web start in
 ## [constant Tier.MEDIUM] and everything else in [constant Tier.HIGH].
 ##
-## The lighter tiers also shrink the textures downloaded at run time, drop the emission of decorative surfaces, draw
+## The lighter tiers also shrink the textures downloaded at run time, draw
 ## the street furniture over a shorter distance and leave the windows without local reflections, see
-## [method texture_max_size], [method emission_scale], [method props_draw_distance] and [method local_reflections].
+## [method texture_max_size], [method props_draw_distance] and [method local_reflections].
 class_name RenderQuality
 extends RefCounted
 
@@ -97,12 +97,6 @@ func texture_max_size() -> int:
 			return _MEDIUM_TEXTURE_SIZE
 		_:
 			return _LOW_TEXTURE_SIZE
-
-
-## Returns the multiplier of the emission of decorative surfaces: full strength in the richest tier and none in the
-## lighter ones.
-func emission_scale() -> float:
-	return 1.0 if tier == Tier.HIGH else 0.0
 
 
 ## Lightens [param world] for the chosen [member tier] and returns the node that holds its sky. The richest tier

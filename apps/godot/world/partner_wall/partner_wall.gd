@@ -1,21 +1,21 @@
-## Wall with a fixed number of slots that shows the logos of the partner companies of RIWI.
+## Board of the reception with the partner companies of RIWI, printed on the wall inside the window of a browser.
 ##
-## The wall is self-contained, so it can be moved anywhere in the world without changing code. It starts with the
+## The board is self-contained, so it can be moved to any wall without changing code. It starts with the
 ## default logos shipped in the build and swaps them as soon as [PartnerDirectory] delivers the list; the visitor
 ## never waits for the backend. The slots are the children of [code]Slots[/code], in the order the partners fill them,
 ## and each one draws its logo with the shared shader [code]partner_logo.gdshader[/code].
 ##
-## A slot without a partner shows a neutral panel. When there are more partners than slots, the wall turns pages every
-## [member page_interval] seconds. A logo that cannot be loaded leaves the slot as it was, and the default wall is
+## A slot without a partner shows the bare wall. When there are more partners than slots, the wall turns pages every
+## [member page_interval] seconds. A logo that cannot be loaded leaves the slot as it was, and the default board is
 ## shown again when the list is empty.
 class_name PartnerWall
 extends Node3D
 
 const _LOGO_SHADER: Shader = preload("res://world/partner_wall/partner_logo.gdshader")
-const _LOGO_EMISSION: float = 0.3
+const _LIGHT_LOGO: float = 0.86
+const _SAMPLE_SIZE: int = 32
 
-## Logos shown until the backend list arrives, or when it is empty. Slot [code]i[/code] shows
-## [code]default_logos[i % size][/code]; with no logos every slot is a neutral panel.
+## Logos shown until the backend list arrives, or when it is empty, one per slot.
 @export var default_logos: Array[Texture2D] = []
 ## Seconds each page of partners stays visible when there are more partners than slots.
 @export_range(5.0, 300.0, 1.0, "suffix:s") var page_interval: float = 20.0
@@ -27,7 +27,6 @@ var _partners: Array[PartnerLogo] = []
 var _textures: Dictionary[String, ImageTexture] = {}
 var _rejected: Dictionary[String, bool] = {}
 var _page: int = 0
-var _emission: float = _LOGO_EMISSION
 
 @onready var _slots: Node3D = $Slots
 @onready var _directory: PartnerDirectory = $PartnerDirectory
@@ -92,13 +91,10 @@ func _ready() -> void:
 	_show_default_wall()
 
 
-## Starts fetching the partner list from the backend configured for the experience, sizing the textures and the
-## emission for [param quality]. Without a backend URL only the default wall is shown.
+## Starts fetching the partner list from the backend configured for the experience, sizing the textures for
+## [param quality]. Without a backend URL only the default board is shown.
 func start(quality: RenderQuality) -> void:
 	_loader.max_texture_dimension = quality.texture_max_size()
-	_emission = _LOGO_EMISSION * quality.emission_scale()
-	for material: ShaderMaterial in _slot_materials:
-		material.set_shader_parameter(&"emission_strength", _emission)
 	_directory.refresh_interval = refresh_interval
 	var base_url: String = BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url())
 	print("[Partners] %s" % ("requesting %s" % base_url if not base_url.is_empty() else "no backend url configured, default wall only"))
@@ -110,7 +106,6 @@ func _register_slot(slot: MeshInstance3D) -> void:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = _LOGO_SHADER
 	material.set_shader_parameter(&"slot_aspect", quad.size.x / quad.size.y)
-	material.set_shader_parameter(&"emission_strength", _emission)
 	slot.material_override = material
 	_slot_materials.append(material)
 
@@ -201,8 +196,7 @@ func _apply_page() -> void:
 
 func _show_default_wall() -> void:
 	for index: int in slot_count:
-		var logo: Texture2D = default_logos[index % default_logos.size()] if not default_logos.is_empty() else null
-		_show(index, logo)
+		_show(index, default_logos[index] if index < default_logos.size() else null)
 
 
 func _show(slot_index: int, texture: Texture2D) -> void:
@@ -211,3 +205,24 @@ func _show(slot_index: int, texture: Texture2D) -> void:
 	material.set_shader_parameter(&"has_logo", texture != null)
 	if texture != null:
 		material.set_shader_parameter(&"logo_aspect", float(texture.get_width()) / float(texture.get_height()))
+		material.set_shader_parameter(&"is_light", is_light_logo(texture.get_image()))
+
+
+## Whether [param image] is a white logo on a transparent background, which would not be seen on a white wall.
+static func is_light_logo(image: Image) -> bool:
+	if image == null or image.is_empty():
+		return false
+	var sample: Image = image.duplicate() as Image
+	if sample.is_compressed() and sample.decompress() != OK:
+		return false
+	sample.convert(Image.FORMAT_RGBA8)
+	sample.resize(_SAMPLE_SIZE, _SAMPLE_SIZE, Image.INTERPOLATE_BILINEAR)
+	var covered: float = 0.0
+	var light: float = 0.0
+	for y: int in _SAMPLE_SIZE:
+		for x: int in _SAMPLE_SIZE:
+			var pixel: Color = sample.get_pixel(x, y)
+			covered += pixel.a
+			light += pixel.a * minf(pixel.r, minf(pixel.g, pixel.b))
+	var area: float = float(_SAMPLE_SIZE * _SAMPLE_SIZE)
+	return covered > 0.0 and covered < area * 0.95 and light / covered > _LIGHT_LOGO

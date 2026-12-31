@@ -17,6 +17,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="LookArea" type="Control" parent="Root" unique_id=1712257123]
@@ -27,6 +29,7 @@ script = ExtResource("2_nrqtp")
 
 [node name="MoveJoystick" type="Control" parent="Root" unique_id=700397156]
 anchors_preset = 0
+mouse_filter = 2
 script = ExtResource("3_tblb8")
 debug_deadzone = false
 debug_clampzone = false

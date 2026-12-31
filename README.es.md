@@ -48,7 +48,7 @@ riwi-experiencia-inmersiva/
 │   │   ├── public/assets/     # Assets de Figma y logos de RIWI
 │   │   ├── public/colaboradores/  # Logos de aliados
 │   │   └── src/               # components, pages, data, services, hooks, types
-│   ├── godot/                 # Proyecto Godot 4.7 (GDScript) — exportación Web
+│   ├── godot/                 # Proyecto Godot 4.8 (GDScript) — exportación Web
 │   └── backend/               # Servicio FastAPI + SQLAlchemy (aún sin implementar)
 ├── docs/
 │   ├── en/                    # Documentación técnica en inglés
@@ -67,7 +67,7 @@ juego funciona sin él.
 ## Requisitos
 
 - Bun 1.1+ (gestor de paquetes y runtime de la app web)
-- Godot 4.7.2 con las plantillas de exportación Web (para ejecutar y compilar el recorrido 3D)
+- Godot 4.8 con las plantillas de exportación Web (para ejecutar y compilar el recorrido 3D)
 - Python 3.12+ (para ejecutar el backend FastAPI)
 
 ## Puesta en marcha

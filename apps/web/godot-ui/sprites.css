@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @source "./sprites.tsx";
+@source "./decals.tsx";
 
 /* The colours of RIWI, the same as in src/index.css. */
 @theme {
@@ -11,4 +12,6 @@
   --color-riwi-night: #211a61;
   --color-riwi-indigo: #3b32a0;
   --color-riwi-coral: #ff9a83;
+  --font-sign: Ubuntu, "Segoe UI", sans-serif;
+  --font-code: "Ubuntu Mono", "Cascadia Mono", Consolas, monospace;
 }

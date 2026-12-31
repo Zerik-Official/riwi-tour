@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cd1cwmqp7aow6"]
 
-[ext_resource type="Script" path="res://world/exterior/reception_desk.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://world/sede/props/reception_desk.glb" id="2_model"]
+[ext_resource type="Script" uid="uid://dmrergtgc3jma" path="res://world/exterior/reception_desk.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://djl0aa46e2kdp" path="res://world/sede/props/reception_desk.glb" id="2_model"]
 
-[node name="ReceptionDesk" type="Node3D"]
+[node name="ReceptionDesk" type="Node3D" unique_id=130802209]
 script = ExtResource("1_script")
 
-[node name="Model" parent="." instance=ExtResource("2_model")]
+[node name="Model" parent="." unique_id=1861446835 instance=ExtResource("2_model")]
