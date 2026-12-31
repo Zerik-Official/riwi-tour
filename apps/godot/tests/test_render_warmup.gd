@@ -32,3 +32,9 @@ func test_the_materials_of_one_shader_are_one_kind() -> void:
 	var second: ShaderMaterial = ShaderMaterial.new()
 	second.shader = shader
 	assert_eq(RenderWarmup.kind_of(first), RenderWarmup.kind_of(second))
+
+
+func test_the_frame_pacing_of_android_is_off() -> void:
+	var project: ConfigFile = ConfigFile.new()
+	assert_eq(project.load("res://project.godot"), OK)
+	assert_eq(project.get_value("display", "window/frame_pacing/android/enable_frame_pacing", true), false)

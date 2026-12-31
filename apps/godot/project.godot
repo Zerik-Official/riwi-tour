@@ -33,7 +33,7 @@ file_logging/enable_file_logging.mobile=true
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-frame_pacing/android/enable_frame_pacing=false
+window/frame_pacing/android/enable_frame_pacing=false
 
 [dotnet]
 
