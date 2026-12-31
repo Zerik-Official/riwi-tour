@@ -1,6 +1,6 @@
 # Game (Godot)
 
-The 3D tour of the campus. It is a Godot 4.8 project written in typed GDScript, rendered with the GL Compatibility renderer so it runs on the Web, with Jolt as the physics engine.
+The 3D tour of the campus. It is a Godot 4.8 project written in typed GDScript, rendered with the GL Compatibility renderer so it runs on the Web (the Android app uses the [Mobile renderer](#renderer-of-the-android-app)), with Jolt as the physics engine.
 
 ## Status
 
@@ -262,6 +262,12 @@ The desktop and Android builds open `ui/lobby/lobby.tscn` instead of the campus.
 - **Graphics quality.** High, medium or low. Inside the campus, the **Ajustes** button and the back button of Android return to this screen.
 - **Updates.** `GameUpdater` runs here, so a version that cannot open the campus can still be replaced.
 - **Crash report.** `StartupWatch` records how far the start got: `loading`, `building` and `drawing`, until the campus has been drawn for five seconds. If the last start did not finish, the screen lowers the quality to low and shows a report to copy, with the device, the GPU, the stage and the last lines of the log. On Android 11 and later it adds why the system closed the game, and since Android 13 the libraries of a native crash. The game never sends the report, and identifiers are removed from it.
+
+## Renderer of the Android app
+
+The Android app uses the Mobile renderer, over Vulkan, and falls back to OpenGL on phones without Vulkan. The OpenGL driver of the PowerVR BXM-8-256, the GPU of phones such as the Moto G54 and G73, is reported to close Godot games as soon as they draw a mesh with the Compatibility renderer ([godot#91916](https://github.com/godotengine/godot/issues/91916)), so a lower quality does not help. The web build opens on those phones, because the browser translates the shaders first, although the high quality can lose the WebGL context.
+
+`project.godot` also turns off the pipeline cache on phones: the Vulkan driver of the same GPU [can crash when it reads a cache saved by an earlier start](https://forums.imgtec.com/t/powervr-b-series-1-15-6133110-on-bxm-8-256-dimensity-7020-ten-vulkan-driver-issues-with-evidence/4334). Check a change of materials or lights in both renderers, because the Mobile one shows the sun a little softer. To see it on a computer, run the project with `--rendering-method mobile`.
 
 ## Day cycle and weather
 

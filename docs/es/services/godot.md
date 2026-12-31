@@ -1,6 +1,6 @@
 # Juego (Godot)
 
-El tour 3D de la sede. Es un proyecto de Godot 4.8 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web, con Jolt como motor de física.
+El tour 3D de la sede. Es un proyecto de Godot 4.8 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web (la app de Android usa el [renderer Mobile](#renderer-de-la-app-de-android)), con Jolt como motor de física.
 
 ## Estado
 
@@ -262,6 +262,12 @@ Las builds de escritorio y Android abren `ui/lobby/lobby.tscn` en vez de la sede
 - **Calidad gráfica.** Alta, media o baja. Dentro de la sede, el botón **Ajustes** y el botón atrás de Android vuelven a esta pantalla.
 - **Actualizaciones.** `GameUpdater` corre aquí, así que una versión que no logra abrir la sede todavía se puede reemplazar.
 - **Informe del cierre.** `StartupWatch` anota hasta dónde llegó el arranque: `loading`, `building` y `drawing`, hasta que la sede lleva cinco segundos dibujándose. Si el último arranque no terminó, la pantalla baja la calidad a baja y muestra un informe para copiar, con el dispositivo, la GPU, la etapa y las últimas líneas del registro. Desde Android 11 añade por qué el sistema cerró el juego, y desde Android 13 las librerías de un cierre nativo. El juego nunca envía el informe, y se le quitan los identificadores.
+
+## Renderer de la app de Android
+
+La app de Android usa el renderer Mobile, sobre Vulkan, y pasa a OpenGL en los teléfonos sin Vulkan. El controlador OpenGL de la PowerVR BXM-8-256, la GPU de teléfonos como el Moto G54 y el G73, cierra, según los reportes, los juegos de Godot en cuanto dibujan una malla con el renderer Compatibility ([godot#91916](https://github.com/godotengine/godot/issues/91916)), así que bajar la calidad no ayuda. La build web sí abre en esos teléfonos, porque el navegador traduce antes los shaders, aunque la calidad alta puede perder el contexto WebGL.
+
+`project.godot` también apaga la caché de pipelines en los teléfonos: el controlador Vulkan de la misma GPU [puede cerrarse al leer una caché guardada por un arranque anterior](https://forums.imgtec.com/t/powervr-b-series-1-15-6133110-on-bxm-8-256-dimensity-7020-ten-vulkan-driver-issues-with-evidence/4334). Revisa en los dos renderers cualquier cambio de materiales o luces, porque Mobile muestra el sol un poco más suave. Para verlo en un computador, ejecuta el proyecto con `--rendering-method mobile`.
 
 ## Ciclo de día y clima
 

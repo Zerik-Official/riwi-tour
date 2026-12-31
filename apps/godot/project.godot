@@ -304,6 +304,7 @@ interact={
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.mobile="mobile"
+rendering_device/pipeline_cache/enable.mobile=false
 textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/directional_shadow/size=2048

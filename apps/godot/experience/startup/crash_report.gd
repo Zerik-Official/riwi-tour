@@ -30,6 +30,9 @@ static func compose(stage: String, quality: String) -> String:
 			RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_vendor(),
 			RenderingServer.get_video_adapter_api_version(),
 		],
+		"Renderer: %s · %s" % [
+			RenderingServer.get_current_rendering_method(), RenderingServer.get_current_rendering_driver_name(),
+		],
 		"Quality: %s · Stage: %s" % [quality, stage if not stage.is_empty() else "finished"],
 	]
 	var exit: String = last_exit()
