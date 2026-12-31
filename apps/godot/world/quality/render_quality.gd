@@ -27,7 +27,7 @@ const _QUALITY_QUERY: String = "new URLSearchParams(window.location.search).get(
 const _RAIN_PARTICLES: Dictionary[Tier, int] = {Tier.HIGH: 2400, Tier.MEDIUM: 700, Tier.LOW: 220}
 const _PROPS_DRAW_DISTANCE: Dictionary[Tier, float] = {Tier.HIGH: 170.0, Tier.MEDIUM: 120.0, Tier.LOW: 85.0}
 const _LEAVES_DRAW_DISTANCE: Dictionary[Tier, float] = {Tier.HIGH: 45.0, Tier.MEDIUM: 28.0, Tier.LOW: 12.0}
-const _STREET_LIGHTS: Dictionary[Tier, int] = {Tier.HIGH: 5, Tier.MEDIUM: 2, Tier.LOW: 0}
+const _STREET_LIGHTS: Dictionary[Tier, int] = {Tier.HIGH: 8, Tier.MEDIUM: 3, Tier.LOW: 0}
 const _MSAA: Dictionary[Tier, Viewport.MSAA] = {
 	Tier.HIGH: Viewport.MSAA_4X, Tier.MEDIUM: Viewport.MSAA_2X, Tier.LOW: Viewport.MSAA_DISABLED,
 }

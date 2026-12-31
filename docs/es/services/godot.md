@@ -275,6 +275,8 @@ Vulkan compila un pipeline por cada tipo de material la primera vez que se dibuj
 
 La app usa ocho hilos de trabajo en todos los teléfonos (`threading/worker_pool/max_threads.mobile`). Con uno por núcleo, un teléfono con pocos núcleos puede quedarse para siempre en la pantalla de carga: el hilo que carga el mundo y el que dibuja esperan los dos a que uno libre compile un shader.
 
+La regulación de fotogramas de Android (Swappy) está apagada. Baja los FPS a un escalón estable cuando los fotogramas son lentos, y tras la larga preparación de los gráficos un Moto G54 se quedaba en 15 FPS hasta salir de la app y volver. El juego no suena hasta que esa preparación termina.
+
 ### Opciones durante la experiencia
 
 `GraphicsOptions` (en `world/quality/`) guarda tres opciones que cambian al momento, por encima del perfil:
@@ -342,7 +344,7 @@ Las horas forzadas son las 22:00 para `night`, las 06:15 para `dawn`, las 10:30 
 
 - **Tiempo real.** El ciclo de día corre en tiempo real con el reloj real como punto de partida. El ciclo anterior de 120 minutos por día desaparece. Un ciclo más rápido para demos se puede añadir después sin tocar el flujo de datos.
 - **Lluvia envolvente.** `RainSounds` cambia lo que se oye según el lugar: afuera la lluvia abierta; bajo techo, las gotas sobre la cubierta, más fuertes cuanto más adentro, y la lluvia de la calle entrando desde cada puerta, ventana o arco. Una puerta abierta deja pasar más. Junto al borde de un techo se oye gotear.
-- **Luces del campus.** `NightLights` enciende de noche las farolas más cercanas y `LitSign` las letras del letrero de RIWI, cada una con su color.
+- **Luces del campus.** `NightLights` enciende de noche todas las farolas: cada una deja un círculo de luz en el suelo, y las más cercanas son luces reales sin sombras, ocho en alta, tres en media y ninguna en baja. `NightSpill` ilumina la plaza desde el pasillo cubierto, y `LitSign` las letras del letrero de RIWI, cada una con su color.
 - **Piso mojado.** `WetGround` oscurece y hace brillar las calles en unos segundos de lluvia y las deja secar poco a poco. `Puddles` es una lámina de agua que solo se dibuja con el piso mojado: en Alta refleja lo que hay en pantalla, en Media solo el cielo y en Baja no hay. `RainSplashes` rompe las gotas donde caen, con un rayo desde arriba, así que nada salpica bajo techo.
 - **Baja.** Baja conserva el clima en color, niebla y una lluvia ligera en lugar de quitarlo.
 - **Suelo mojado.** No se hizo: exigiría cambiar los materiales de los modelos GLB.

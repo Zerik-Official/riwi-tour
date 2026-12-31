@@ -275,6 +275,8 @@ Vulkan compiles a pipeline for each kind of material the first time it is drawn,
 
 The app uses eight worker threads on every phone (`threading/worker_pool/max_threads.mobile`). With one per core, a phone with few cores can stop forever at the loading screen: the thread that loads the world and the one that draws both wait for a free worker to compile a shader.
 
+The frame pacing of Android (Swappy) is off. It lowers the frame rate to a steady step when the frames are slow, and after the long preparation of the graphics a Moto G54 stayed at 15 FPS until the visitor left the app and came back. The game is silent until that preparation ends.
+
 ### Options while the experience runs
 
 `GraphicsOptions` (in `world/quality/`) keeps three options that change on the spot, on top of the profile:
@@ -342,7 +344,7 @@ The forced hours are 22:00 for `night`, 06:15 for `dawn`, 10:30 for `day` and 17
 
 - **Real time.** The day cycle runs in real time with the real clock as the starting point. The previous cycle of 120 minutes per day is gone. A faster demo cycle can be added later without touching the data flow.
 - **Enveloping rain.** `RainSounds` changes what is heard with the place: outside, the open rain; under a roof, the drops on it, louder the deeper inside, and the rain of the street coming in from every door, window or arch. An open door lets more through. Water drips by the edge of a roof.
-- **Campus lights.** `NightLights` switches on the nearest street lamps at night and `LitSign` the letters of the RIWI sign, each in its own colour.
+- **Campus lights.** `NightLights` switches on every street lamp at night: all of them lay a pool of light on the ground, and the nearest ones are real lights without shadows, eight on high, three on medium and none on low. `NightSpill` lights the plaza from the covered passage, and `LitSign` the letters of the RIWI sign, each in its own colour.
 - **Wet ground.** `WetGround` darkens the streets and makes them shine after some seconds of rain, and lets them dry little by little. `Puddles` is a sheet of water drawn only while the ground is wet: on High it mirrors what is on the screen, on Medium only the sky, and Low has none. `RainSplashes` breaks the drops where they land, found with a ray from above, so nothing splashes under a roof.
 - **Low.** Low keeps the weather in colour, fog and a light rain instead of dropping it.
 - **Wet ground.** Not done: it would need changes to the materials of the GLB models.

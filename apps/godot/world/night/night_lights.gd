@@ -1,9 +1,10 @@
 ## Lights of the streets, which turn on at dusk and in the dark of a storm.
 ##
 ## Every street lamp of the models is an empty node named [code]StreetLamp*[/code] under its luminaire. At night its lit
-## face glows and it lays a pool of light on the ground, both plain surfaces that cost almost nothing on any device. The
-## lamps nearest to the camera also get one of a few real lights, as many as the quality tier allows, that replace their
-## pool. The glass blocks of the facades shine from inside, and every node of the group [constant GROUP] receives the
+## face glows and it lays a pool of light on the ground at any distance, both plain surfaces that cost almost nothing on
+## any device. The lamps nearest to the camera also get one of a few real lights without shadows, as many as the quality
+## tier allows: the streets are few large meshes, and a phone draws eight lights on each at most. A real light takes over
+## from the pool little by little, so no lamp goes out while the visitor walks. The glass blocks of the facades shine from inside, and every node of the group [constant GROUP] receives the
 ## level through its [code]set_night_level[/code], such as [LitSign].
 class_name NightLights
 extends Node3D
@@ -17,19 +18,21 @@ const _GLOWING: Dictionary[String, float] = {"streetlamp": 5.0, "glass_block": 0
 const _GLOW_COLORS: Dictionary[String, Color] = {"streetlamp": _LAMP_COLOR, "glass_block": Color(0.93, 0.97, 1.0)}
 const _POOL_SIZE: float = 17.0
 const _POOL_HEIGHT: float = 0.19
-const _POOL_STRENGTH: float = 0.2
-const _POOL_DRAW_DISTANCE: float = 130.0
-const _HALO_SIZE: float = 2.6
+const _POOL_STRENGTH: float = 0.5
+const _HALO_SIZE: float = 3.2
 const _HALO_STRENGTH: float = 0.5
 const _LIGHT_ENERGY: float = 7.0
 const _LIGHT_RANGE: float = 19.0
 const _LIGHT_ANGLE: float = 64.0
-const _LIGHT_REACH: Vector2 = Vector2(34.0, 48.0)
-const _ASSIGN_SECONDS: float = 0.25
+## Distance from the camera where the last real light ends, and the share of it where a light starts to fade.
+const _LIGHT_REACH: float = 70.0
+const _FADE_START: float = 0.65
+const _ASSIGN_SECONDS: float = 0.1
 
 var _level: float = -1.0
 var _markers: Array[Node3D] = []
 var _lights: Array[SpotLight3D] = []
+var _pools: Dictionary[Node3D, StandardMaterial3D] = {}
 var _pool_mesh: QuadMesh
 var _halo_mesh: QuadMesh
 var _glowing: Dictionary[Material, BaseMaterial3D] = {}
@@ -51,7 +54,7 @@ func _process(delta: float) -> void:
 	if _until_assign > 0.0:
 		return
 	_until_assign = _ASSIGN_SECONDS
-	_markers = _markers.filter(func(marker: Variant) -> bool: return is_instance_valid(marker))
+	_forget_freed_lamps()
 	_assign_lights()
 
 
@@ -84,8 +87,7 @@ func set_level(value: float) -> void:
 
 
 func _apply() -> void:
-	(_pool_mesh.material as StandardMaterial3D).albedo_color = _LAMP_COLOR * (_POOL_STRENGTH * level)
-	(_halo_mesh.material as StandardMaterial3D).albedo_color = _LAMP_COLOR * (_HALO_STRENGTH * level)
+	(_halo_mesh.material as StandardMaterial3D).albedo_color = _glow_color(_HALO_STRENGTH * level)
 	for source: Material in _glowing:
 		_glowing[source].emission_energy_multiplier = _glow_strength(source) * level
 	for marker: Node3D in _markers:
@@ -106,13 +108,28 @@ func _assign_lights() -> void:
 	var nearest: Array[Node3D] = _markers.duplicate()
 	nearest.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return a.global_position.distance_squared_to(eye) < b.global_position.distance_squared_to(eye))
-	for i: int in _lights.size():
-		var light: SpotLight3D = _lights[i]
-		light.visible = i < nearest.size() and nearest[i].global_position.distance_to(eye) < _LIGHT_REACH.y
-		if light.visible:
-			light.global_position = nearest[i].global_position
-			var fade: float = 1.0 - smoothstep(_LIGHT_REACH.x, _LIGHT_REACH.y, nearest[i].global_position.distance_to(eye))
-			light.light_energy = _LIGHT_ENERGY * level * fade
+	# A light has to be out when its lamp stops being one of the nearest, so it can move to another unnoticed.
+	var reach: float = _LIGHT_REACH
+	if nearest.size() > _lights.size():
+		reach = minf(reach, nearest[_lights.size()].global_position.distance_to(eye))
+	for i: int in maxi(nearest.size(), _lights.size()):
+		var share: float = 0.0
+		if i < nearest.size() and i < _lights.size():
+			share = 1.0 - smoothstep(reach * _FADE_START, reach, nearest[i].global_position.distance_to(eye))
+		if i < nearest.size():
+			_pools[nearest[i]].albedo_color = _glow_color(_POOL_STRENGTH * level * (1.0 - share))
+		if i < _lights.size():
+			_lights[i].visible = share > 0.0
+			if share > 0.0:
+				_lights[i].global_position = nearest[i].global_position
+				_lights[i].light_energy = _LIGHT_ENERGY * level * share
+
+
+func _forget_freed_lamps() -> void:
+	_markers = _markers.filter(func(marker: Variant) -> bool: return is_instance_valid(marker))
+	for marker: Variant in _pools.keys():
+		if not is_instance_valid(marker):
+			_pools.erase(marker)
 
 
 func _dress_lamp(marker: Node3D) -> void:
@@ -120,9 +137,8 @@ func _dress_lamp(marker: Node3D) -> void:
 	pool.mesh = _pool_mesh
 	pool.rotation.x = -PI * 0.5
 	pool.position.y = _POOL_HEIGHT - marker.position.y
-	pool.visibility_range_end = _POOL_DRAW_DISTANCE
-	if not _lights.is_empty():
-		pool.visibility_range_begin = _LIGHT_REACH.x
+	_pools[marker] = _pool_mesh.material.duplicate()
+	pool.material_override = _pools[marker]
 	var halo: MeshInstance3D = MeshInstance3D.new()
 	halo.mesh = _halo_mesh
 	for part: MeshInstance3D in [pool, halo]:
@@ -143,6 +159,10 @@ func _share_glow(mesh_instance: MeshInstance3D) -> void:
 			glowing.emission_texture = source.albedo_texture
 			_glowing[source] = glowing
 		mesh_instance.set_surface_override_material(surface, _glowing[source])
+
+
+func _glow_color(strength: float) -> Color:
+	return Color(_LAMP_COLOR.r * strength, _LAMP_COLOR.g * strength, _LAMP_COLOR.b * strength)
 
 
 func _glow_name(material: Material) -> String:
