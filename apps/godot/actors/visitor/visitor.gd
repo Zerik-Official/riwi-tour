@@ -52,6 +52,8 @@ var camera_pitch: float:
 func _ready() -> void:
 	_look.setup(self, _head, settings)
 	fly_speed = settings.fly_speed
+	get_viewport().size_changed.connect(_fit_view)
+	_fit_view()
 
 
 func _physics_process(delta: float) -> void:
@@ -84,6 +86,11 @@ func place_at(target: Vector3, yaw: float, pitch: float) -> void:
 func apply_touch_look(drag: Vector2) -> void:
 	if controls_enabled:
 		_look.apply_touch_drag(drag)
+
+
+func _fit_view() -> void:
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	camera.fov = settings.upright_field_of_view if size.y > size.x else settings.field_of_view
 
 
 func _fly(delta: float) -> void:
