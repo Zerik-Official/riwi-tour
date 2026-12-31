@@ -19,7 +19,7 @@ apps/godot/
 ├── experience/                       # Identity, progress and backend
 │   ├── analytics/                    # AnalyticsSession: consent, UUID, session id and backend connection
 │   ├── bridge/                       # PageBridge, PageMessage and LayoutController: talk to the web page
-│   ├── startup/                      # StartupWatch and CrashReport: what happened when the installed game did not open
+│   ├── startup/                      # StartupWatch, CrashReport and RenderWarmup: what happened when the installed game did not open
 │   ├── update/                       # GameUpdater: offers and installs the new versions of the installed game
 │   ├── experience_session.gd         # Orchestrates the progress and the startup flow
 │   ├── uuid_v4.gd                    # Generates and validates UUID v4 values
@@ -268,6 +268,8 @@ The desktop and Android builds open `ui/lobby/lobby.tscn` instead of the campus.
 The Android app uses the Mobile renderer, over Vulkan, and falls back to OpenGL on phones without Vulkan. The OpenGL driver of the PowerVR BXM-8-256, the GPU of phones such as the Moto G54 and G73, is reported to close Godot games as soon as they draw a mesh with the Compatibility renderer ([godot#91916](https://github.com/godotengine/godot/issues/91916)), so a lower quality does not help. The web build opens on those phones, because the browser translates the shaders first, although the high quality can lose the WebGL context.
 
 `project.godot` also turns off the pipeline cache on phones: the Vulkan driver of the same GPU [can crash when it reads a cache saved by an earlier start](https://forums.imgtec.com/t/powervr-b-series-1-15-6133110-on-bxm-8-256-dimensity-7020-ten-vulkan-driver-issues-with-evidence/4334). Check a change of materials or lights in both renderers, because the Mobile one shows the sun a little softer. To see it on a computer, run the project with `--rendering-method mobile`.
+
+Vulkan compiles a pipeline for each kind of material the first time it is drawn, which takes minutes on that GPU. `RenderWarmup` (in `experience/startup/`) draws one kind per frame behind a loading screen, so the bar moves, and logs the slow ones for the crash report. To keep the number of pipelines low, the app never changes the antialiasing at run time, so the 2x of `project.godot` applies to every quality. Shaders for the app can use two varyings at most, because phones allow 16 and Godot takes the others.
 
 ## Day cycle and weather
 

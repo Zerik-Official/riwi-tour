@@ -106,9 +106,11 @@ func texture_max_size() -> int:
 
 ## Lightens [param world] for the chosen [member tier] and returns the node that holds its sky. The richest tier
 ## keeps everything and returns [param sky]. The other tiers replace [param sky] with a lighter background, keep
-## [param sun] as the only light and hide [param flare].
+## [param sun] as the only light and hide [param flare]. The Android app keeps the antialiasing of the project, because
+## a change at run time makes the driver compile every pipeline again.
 func apply(world: Node3D, sky: Sky3D, sun: DirectionalLight3D, flare: SunFlare) -> WorldEnvironment:
-	world.get_viewport().msaa_3d = _MSAA[tier]
+	if not OS.has_feature("mobile"):
+		world.get_viewport().msaa_3d = _MSAA[tier]
 	if tier == Tier.HIGH:
 		return sky
 	flare.visible = false

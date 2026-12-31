@@ -19,7 +19,7 @@ apps/godot/
 ├── experience/                       # Identidad, progreso y backend
 │   ├── analytics/                    # AnalyticsSession: consentimiento, UUID, id de sesión y conexión al backend
 │   ├── bridge/                       # PageBridge, PageMessage y LayoutController: hablan con la página web
-│   ├── startup/                      # StartupWatch and CrashReport: what happened when the installed game did not open
+│   ├── startup/                      # StartupWatch, CrashReport and RenderWarmup: what happened when the installed game did not open
 │   ├── update/                       # GameUpdater: offers and installs the new versions of the installed game
 │   ├── experience_session.gd         # Orquesta el progreso y el flujo de arranque
 │   ├── uuid_v4.gd                    # Genera y valida UUID v4
@@ -268,6 +268,8 @@ Las builds de escritorio y Android abren `ui/lobby/lobby.tscn` en vez de la sede
 La app de Android usa el renderer Mobile, sobre Vulkan, y pasa a OpenGL en los teléfonos sin Vulkan. El controlador OpenGL de la PowerVR BXM-8-256, la GPU de teléfonos como el Moto G54 y el G73, cierra, según los reportes, los juegos de Godot en cuanto dibujan una malla con el renderer Compatibility ([godot#91916](https://github.com/godotengine/godot/issues/91916)), así que bajar la calidad no ayuda. La build web sí abre en esos teléfonos, porque el navegador traduce antes los shaders, aunque la calidad alta puede perder el contexto WebGL.
 
 `project.godot` también apaga la caché de pipelines en los teléfonos: el controlador Vulkan de la misma GPU [puede cerrarse al leer una caché guardada por un arranque anterior](https://forums.imgtec.com/t/powervr-b-series-1-15-6133110-on-bxm-8-256-dimensity-7020-ten-vulkan-driver-issues-with-evidence/4334). Revisa en los dos renderers cualquier cambio de materiales o luces, porque Mobile muestra el sol un poco más suave. Para verlo en un computador, ejecuta el proyecto con `--rendering-method mobile`.
+
+Vulkan compila un pipeline por cada tipo de material la primera vez que se dibuja, y en esa GPU eso tarda minutos. `RenderWarmup` (en `experience/startup/`) dibuja un tipo por cuadro detrás de una pantalla de carga, para que la barra avance, y anota los lentos para el informe del cierre. Para tener pocos pipelines, la app nunca cambia el antialiasing en ejecución, así que el 2x de `project.godot` vale para todas las calidades. Los shaders de la app pueden usar dos varyings como máximo, porque los teléfonos admiten 16 y Godot ocupa los demás.
 
 ## Ciclo de día y clima
 

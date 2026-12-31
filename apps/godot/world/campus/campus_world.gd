@@ -120,6 +120,11 @@ func _ready() -> void:
 
 func _watch_first_frames() -> void:
 	StartupWatch.reach(StartupWatch.DRAWING)
+	if RenderWarmup.is_needed():
+		var warmup: RenderWarmup = RenderWarmup.create()
+		add_child(warmup)
+		warmup.run(self)
+		await warmup.finished
 	get_tree().create_timer(_STABLE_SECONDS).timeout.connect(StartupWatch.finish)
 
 
