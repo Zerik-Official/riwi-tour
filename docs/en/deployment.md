@@ -33,6 +33,16 @@ An exported game cannot read `apps/godot/.env`: Godot ignores hidden files when 
 
 If the variable is empty, the script does nothing and the build runs with local storage only. Use a `wss://` URL: the site is served over HTTPS and browsers block `ws://` from it.
 
+## Backend image
+
+The **Backend CI** workflow publishes the backend as a container image in the GitHub registry on every push to `dev` and `main` that changes `apps/backend`: `ghcr.io/<owner>/riwi-tour-backend`, with the name of the branch and `sha-<commit>` as tags. The image is only published after the tests pass and after it has started against a real database.
+
+Where it runs is not decided yet, so nothing deploys it to a server. Any host that runs containers needs:
+
+- `DATABASE_URL` and `CORS_ORIGINS`, described in `apps/backend/.env.example`. `PORT` is optional and defaults to 8000.
+- `alembic upgrade head`, run with the same image before each new version starts.
+- `/health` as the health check: it answers 200 when the database is reachable and 503 otherwise.
+
 ## Export the game on CI
 
 The **Godot Web Build** workflow exports the game on every relevant change and uploads the result as the artifact `godot-web-<commit>`, kept for 7 days. It can also be started by hand from the **Actions** tab.
