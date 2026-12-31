@@ -40,6 +40,15 @@ func start(base_url: String) -> void:
 	directory.start(base_url)
 
 
+## Shows what the catalog says on the screens of [param model], a part of the world loaded after the catalog arrived.
+func add_model(model: Node3D) -> void:
+	if _catalog == null:
+		return
+	for screen: Node in model.find_children("*", "Node", true, false):
+		if screen is DisplayScreen:
+			_apply_to_screen(screen as DisplayScreen)
+
+
 func _apply(catalog: DisplayCatalog) -> void:
 	_catalog = catalog
 	for node: Node in get_tree().get_nodes_in_group(Computer.GROUP):

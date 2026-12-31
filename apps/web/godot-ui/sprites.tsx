@@ -1,10 +1,11 @@
 import {
   AppWindow, ArrowUpDown, Blinds, Building2, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain,
-  CloudRainWind, CloudSun, DoorOpen, Eye, Monitor, Moon, Plane, Radio, Sun, Sunrise, Sunset, X,
+  CloudRainWind, CloudSun, DoorOpen, Eye, Grid2x2, Monitor, Moon, Plane, Radio, Sun, Sunrise, Sunset, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { DECALS } from "./decals";
 
 /** One texture of the game. `scale` is how many pixels of the file go in one pixel of the page. */
 interface Sprite {
@@ -17,7 +18,7 @@ const ICONS: Record<string, LucideIcon> = {
   clear: Sun, partly_cloudy: CloudSun, cloudy: Cloud, fog: CloudFog, drizzle: CloudDrizzle, rain: CloudRain,
   heavy_rain: CloudRainWind, thunderstorm: CloudLightning, dawn: Sunrise, day: Sun, dusk: Sunset, night: Moon,
   live: Radio, fly: Plane, street: AppWindow, sede: Building2, aerial: Eye, close: X, door: DoorOpen,
-  blind: Blinds, computer: Monitor, elevator: ArrowUpDown,
+  blind: Blinds, computer: Monitor, elevator: ArrowUpDown, window: Grid2x2,
 };
 
 /** Buttons are stretched from their middle, so only the corners and the edges carry detail. */
@@ -87,6 +88,9 @@ createRoot(document.getElementById("sheet")!).render(
   <div className="flex w-[900px] flex-wrap gap-6 p-6">
     {SPRITES.map(({ name, scale, view }) => (
       <div key={name} data-sprite={name} data-scale={scale} className="w-fit self-start">{view}</div>
+    ))}
+    {DECALS.map(({ name, folder, scale, view }) => (
+      <div key={name} data-sprite={name} data-folder={folder} data-scale={scale} className="w-fit self-start">{view}</div>
     ))}
   </div>,
 );

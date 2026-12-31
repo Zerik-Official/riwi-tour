@@ -99,3 +99,15 @@ func test_without_required_rooms_only_the_registration_completes() -> void:
 	_enter(zone)
 	assert_eq(_completions.size(), 0)
 	assert_eq(_tracker.rooms_visited, 1)
+
+
+func test_the_rooms_of_a_model_loaded_later_are_watched() -> void:
+	var model: Node3D = Node3D.new()
+	var zone: RoomZone = RoomZone.new()
+	zone.room_id = "be-labs"
+	zone.is_required = false
+	model.add_child(zone)
+	_tracker.add_model(model)
+	_enter(zone)
+	assert_eq(_entered, ["be-labs"])
+	model.free()

@@ -17,8 +17,10 @@ extends Node3D
 
 ## Emitted when a model has been dressed: the core once and each region every time it loads.
 signal model_added(model: Node3D)
-## Emitted when the visitor goes under the roof of the campus or comes out.
+## Emitted when the visitor goes into the ground floor of the campus, from which the streets are out of view, or leaves it.
 signal indoors_changed(is_inside: bool)
+## Emitted when the visitor comes under the roof of the campus, on any floor, or leaves it.
+signal roof_changed(is_roofed: bool)
 
 const _PROPS_PREFIX: String = "Props_"
 const _RANGE_MARGIN: float = 10.0
@@ -33,6 +35,7 @@ var _loaded: Dictionary[ExteriorRegion, Node3D] = {}
 var _loading: Array[ExteriorRegion] = []
 var _until_check: float = 0.0
 var _is_indoors: bool = false
+var _is_roofed: bool = false
 
 @onready var _model: Node3D = $RiwiExterior
 
@@ -51,7 +54,8 @@ func _process(delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return
-	_set_indoors(CampusArea.is_roofed(camera.global_position))
+	_set_indoors(CampusArea.is_enclosed(camera.global_position))
+	_set_roofed(CampusArea.is_roofed(camera.global_position))
 	var point: Vector3 = to_local(camera.global_position)
 	for region: ExteriorRegion in regions:
 		var distance: float = region.distance_to(point)
@@ -96,6 +100,13 @@ func _set_indoors(is_inside: bool) -> void:
 		_limit_view(_loaded[region])
 		_loaded[region].visible = not is_inside or region.is_campus
 	indoors_changed.emit(is_inside)
+
+
+func _set_roofed(is_roofed: bool) -> void:
+	if is_roofed == _is_roofed:
+		return
+	_is_roofed = is_roofed
+	roof_changed.emit(is_roofed)
 
 
 func _limit_view(model: Node3D) -> void:

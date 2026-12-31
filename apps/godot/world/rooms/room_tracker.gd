@@ -52,6 +52,13 @@ func start() -> void:
 		watch(node as RoomZone)
 
 
+## Watches the zones of [param model], a part of the world loaded after [method start].
+func add_model(model: Node3D) -> void:
+	for zone: Node in model.find_children("*", "Area3D", true, false):
+		if zone is RoomZone:
+			watch(zone as RoomZone)
+
+
 ## Watches [param zone]; its room counts as required when [member RoomZone.is_required] is set.
 func watch(zone: RoomZone) -> void:
 	if zone.is_required:

@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/exterior/reception/models/armchair.glb" id="1_armchair"]
+[ext_resource type="PackedScene" path="res://world/exterior/reception/models/plants.glb" id="2_plants"]
+[ext_resource type="PackedScene" path="res://world/exterior/reception/models/ficus.glb" id="3_ficus"]
+[ext_resource type="PackedScene" path="res://world/exterior/reception/models/bell.glb" id="4_bell"]
+[ext_resource type="PackedScene" path="res://world/exterior/reception/models/extinguisher.glb" id="5_extinguisher"]
+[ext_resource type="Texture2D" path="res://world/exterior/reception/yearbook.png" id="6_yearbook"]
+[ext_resource type="Texture2D" path="res://world/exterior/reception/exit_sign.png" id="7_exit_sign"]
+[ext_resource type="Texture2D" path="res://world/exterior/reception/plan_sign.png" id="8_plan_sign"]
+[ext_resource type="Texture2D" path="res://world/exterior/reception/factory_sign.png" id="9_factory_sign"]
+[ext_resource type="Texture2D" path="res://world/exterior/reception/office_sign.png" id="10_office_sign"]
+[ext_resource type="PackedScene" path="res://world/exterior/reception/models/floor_mark.glb" id="11_mark"]
+[ext_resource type="PackedScene" path="res://world/exterior/reception/models/stretcher.glb" id="12_stretcher"]
+[ext_resource type="PackedScene" path="res://world/exterior/upper/models/first_aid.glb" id="13_first_aid"]
+[ext_resource type="Texture2D" path="res://world/exterior/reception/stretcher_sign.png" id="14_stretcher_sign"]
+[ext_resource type="Texture2D" path="res://world/exterior/reception/first_aid_sign.png" id="15_first_aid_sign"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stretcher_sign"]
+transparency = 1
+albedo_texture = ExtResource("14_stretcher_sign")
+roughness = 0.7
+texture_filter = 5
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_stretcher_sign"]
+material = SubResource("StandardMaterial3D_stretcher_sign")
+size = Vector2(0.27, 0.105)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_first_aid_sign"]
+transparency = 1
+albedo_texture = ExtResource("15_first_aid_sign")
+roughness = 0.7
+texture_filter = 5
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_first_aid_sign"]
+material = SubResource("StandardMaterial3D_first_aid_sign")
+size = Vector2(0.27, 0.105)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yearbook"]
+albedo_texture = ExtResource("6_yearbook")
+roughness = 0.25
+texture_filter = 5
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_yearbook"]
+material = SubResource("StandardMaterial3D_yearbook")
+size = Vector2(1.05, 0.756)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_exit_sign"]
+transparency = 1
+albedo_texture = ExtResource("7_exit_sign")
+roughness = 0.7
+texture_filter = 5
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_exit_sign"]
+material = SubResource("StandardMaterial3D_exit_sign")
+size = Vector2(0.32, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plan_sign"]
+albedo_texture = ExtResource("8_plan_sign")
+roughness = 0.7
+texture_filter = 5
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_plan_sign"]
+material = SubResource("StandardMaterial3D_plan_sign")
+size = Vector2(0.36, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_factory_sign"]
+transparency = 1
+albedo_texture = ExtResource("9_factory_sign")
+roughness = 0.7
+texture_filter = 5
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_factory_sign"]
+material = SubResource("StandardMaterial3D_factory_sign")
+size = Vector2(0.3, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_office_sign"]
+transparency = 1
+albedo_texture = ExtResource("10_office_sign")
+roughness = 0.7
+texture_filter = 5
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_office_sign"]
+material = SubResource("StandardMaterial3D_office_sign")
+size = Vector2(0.3, 0.1)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ficus"]
+height = 1.0
+radius = 0.5
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_plants"]
+height = 1.2
+radius = 0.22
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_chair"]
+height = 0.8
+radius = 0.33
+
+[node name="ReceptionDecor" type="Node3D"]
+
+[node name="Armchair1" parent="." instance=ExtResource("1_armchair")]
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, -7.620, 0.650, 24.645)
+
+[node name="Armchair2" parent="." instance=ExtResource("1_armchair")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, -8.420, 0.650, 24.645)
+
+[node name="Plants" parent="." instance=ExtResource("2_plants")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.820, 0.650, 24.595)
+
+[node name="Ficus" parent="." instance=ExtResource("3_ficus")]
+transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, -7.350, 0.650, 27.475)
+
+[node name="Bell" parent="." instance=ExtResource("4_bell")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.950, 2.700, 24.225)
+
+[node name="Extinguisher" parent="." instance=ExtResource("5_extinguisher")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -8.550, 1.800, 28.175)
+
+[node name="FloorMark" parent="." instance=ExtResource("11_mark")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -8.550, 0.652, 28.175)
+
+[node name="Stretcher" parent="." instance=ExtResource("12_stretcher")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.050, 0.950, 24.225)
+
+[node name="FirstAid" parent="." instance=ExtResource("13_first_aid")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.250, 2.200, 24.225)
+
+[node name="StretcherSign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.050, 2.950, 24.235)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_stretcher_sign")
+
+[node name="FirstAidSign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.250, 2.420, 24.235)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_first_aid_sign")
+
+[node name="Yearbook" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -11.550, 2.800, 28.163)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_yearbook")
+
+[node name="ExitSignFactory" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.650, 3.170, 24.235)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_exit_sign")
+
+[node name="ExitSignOffice" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -9.750, 3.170, 28.165)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_exit_sign")
+
+[node name="FactorySign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.800, 2.400, 24.235)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_factory_sign")
+
+[node name="OfficeSign" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -10.720, 2.400, 28.165)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_office_sign")
+
+[node name="PlanSign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.900, 2.350, 24.235)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_plan_sign")
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Ficus" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.350, 1.150, 27.475)
+shape = SubResource("CylinderShape3D_ficus")
+
+[node name="Plants" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.820, 1.250, 24.595)
+shape = SubResource("CylinderShape3D_plants")
+
+[node name="Armchair1" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.620, 1.050, 24.645)
+shape = SubResource("CylinderShape3D_chair")
+
+[node name="Armchair2" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.420, 1.050, 24.645)
+shape = SubResource("CylinderShape3D_chair")

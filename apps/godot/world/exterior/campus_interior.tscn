@@ -11,8 +11,13 @@
 [ext_resource type="PackedScene" uid="uid://bqdxohvxv6glo" path="res://world/exterior/models/doors/entrance_door.glb" id="9_4quao"]
 [ext_resource type="PackedScene" uid="uid://73any3pwbaqx" path="res://world/interaction/roller_blind.tscn" id="10_a38ek"]
 [ext_resource type="PackedScene" uid="uid://xhklt3p8hom5" path="res://world/interaction/elevator.tscn" id="11_pf0mj"]
-[ext_resource type="Script" path="res://world/exterior/campus_interior.gd" id="12_interior"]
+[ext_resource type="Script" uid="uid://bdu7pjwkcgr1i" path="res://world/exterior/campus_interior.gd" id="12_interior"]
 [ext_resource type="LightmapGIData" path="res://world/exterior/models/baked_light.res" id="13_light"]
+[ext_resource type="PackedScene" path="res://world/exterior/reception/reception_decor.tscn" id="14_reception"]
+[ext_resource type="PackedScene" path="res://world/exterior/upper/upper_floor.tscn" id="15_upper"]
+[ext_resource type="Script" path="res://world/campus/floor_visibility.gd" id="16_visibility"]
+[ext_resource type="PackedScene" path="res://world/exterior/upper/models/ceiling_fan.glb" id="17_fan"]
+[ext_resource type="Script" path="res://world/exterior/ceiling_fan.gd" id="18_fan"]
 
 [node name="CampusInterior" type="Node3D" unique_id=1947311417]
 script = ExtResource("12_interior")
@@ -27,7 +32,13 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.57, 0.65, 26.95)
 [node name="Turnstile" parent="Props" unique_id=1182912805 instance=ExtResource("3_turnstile")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.93, 0.65, 28.025)
 
-[node name="BakedLight" type="LightmapGI" parent="."]
+[node name="CeilingFan" parent="Props" instance=ExtResource("17_fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.65, 5.45, 26.2)
+script = ExtResource("18_fan")
+
+[node name="ReceptionDecor" parent="Props" instance=ExtResource("14_reception")]
+
+[node name="BakedLight" type="LightmapGI" parent="." unique_id=1845495816]
 light_data = ExtResource("13_light")
 
 [node name="Lights" type="Node3D" parent="." unique_id=1025494167]
@@ -35,33 +46,33 @@ light_data = ExtResource("13_light")
 [node name="WestLight1" type="OmniLight3D" parent="Lights" unique_id=1460094485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.95, 32.5)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="WestLight2" type="OmniLight3D" parent="Lights" unique_id=100940009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 4.95, 32)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="WestLight3" type="OmniLight3D" parent="Lights" unique_id=850701988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 4.95, 38.5)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="WestLight4" type="OmniLight3D" parent="Lights" unique_id=1471776867]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 4.95, 26.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 4.2, 26.4)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 1.4
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="StairLight" type="OmniLight3D" parent="Lights" unique_id=1702980199]
@@ -74,111 +85,111 @@ omni_range = 6.0
 [node name="WestLight5" type="OmniLight3D" parent="Lights" unique_id=640477415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 3.9, 20.6)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="WestLight6" type="OmniLight3D" parent="Lights" unique_id=994938274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 3.9, 15)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="WestLight7" type="OmniLight3D" parent="Lights" unique_id=1025748591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 3.9, 20.4)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="WestLight8" type="OmniLight3D" parent="Lights" unique_id=263661713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.6, 36.6)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="HallLight1" type="OmniLight3D" parent="Lights" unique_id=291384582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 4.95, 16.5)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="HallLight2" type="OmniLight3D" parent="Lights" unique_id=724561478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 4.95, 16.5)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="HallLight3" type="OmniLight3D" parent="Lights" unique_id=1974074165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 4.95, 16.5)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="HallLight4" type="OmniLight3D" parent="Lights" unique_id=123146181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 4.95, 16.5)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="EastLight1" type="OmniLight3D" parent="Lights" unique_id=389813059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 4.95, 19.1)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="EastLight2" type="OmniLight3D" parent="Lights" unique_id=583457656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 4.95, 14.3)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="EastLight3" type="OmniLight3D" parent="Lights" unique_id=885354616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.2, 4.95, 14.1)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="EastLight4" type="OmniLight3D" parent="Lights" unique_id=75432552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 4.95, 16.5)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="EastLight5" type="OmniLight3D" parent="Lights" unique_id=883189539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.7, 4.95, 17.5)
 light_color = Color(1, 0.985, 0.95, 1)
+light_energy = 0.9
 light_bake_mode = 1
 light_cull_mask = 2
-light_energy = 0.9
 omni_range = 8.0
 
 [node name="SoftwareFactory" parent="." unique_id=505225100 instance=ExtResource("4_40bt4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3, 0.65, 19.761)
 
-[node name="SoftwareFactoryAmbience" type="ReflectionProbe" parent="."]
+[node name="SoftwareFactoryAmbience" type="ReflectionProbe" parent="." unique_id=2050972723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3, 2.85, 17.95)
 size = Vector3(10.1, 4.6, 12.7)
 interior = true
@@ -204,7 +215,7 @@ focus_offset = Vector3(0.5, 1.1, 0)
 [node name="Model" parent="Doors/AdministrationDoor" unique_id=1726210470 instance=ExtResource("7_vu1hi")]
 
 [node name="ExitDoor" type="Node3D" parent="Doors" unique_id=1125085983]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -19.48, 0.41, 19.73)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -19.48, 0.78, 19.73)
 script = ExtResource("5_1qsfp")
 open_degrees = -90.0
 focus_offset = Vector3(0.44, 1.1, 0)
@@ -249,3 +260,11 @@ drop = 2.733
 
 [node name="Elevator" parent="." unique_id=1667949218 instance=ExtResource("11_pf0mj")]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -13.995, 0.65, 23)
+
+[node name="UpperFloor" parent="." instance=ExtResource("15_upper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.65, 11.5)
+
+[node name="GroundFloorVisibility" type="Node" parent="." node_paths=PackedStringArray("targets")]
+script = ExtResource("16_visibility")
+targets = [NodePath("../SoftwareFactory"), NodePath("../Blinds"), NodePath("../Lights/HallLight1"), NodePath("../Lights/HallLight2"), NodePath("../Lights/HallLight3"), NodePath("../Lights/HallLight4"), NodePath("../Lights/EastLight1"), NodePath("../Lights/EastLight2"), NodePath("../Lights/EastLight3"), NodePath("../Lights/EastLight4"), NodePath("../Lights/EastLight5")]
+to_height = 6.2

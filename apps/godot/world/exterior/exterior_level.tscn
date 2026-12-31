@@ -34,7 +34,7 @@ regions = Array[ExtResource("4_region")]([SubResource("Resource_east_north"), Su
 
 [node name="RiwiExterior" parent="." unique_id=1730452291 instance=ExtResource("1_model")]
 
-[node name="RiwiSign" parent="." instance=ExtResource("5_sign")]
+[node name="RiwiSign" parent="." unique_id=1916054762 instance=ExtResource("5_sign")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 5.26, 26.1)
 
 [node name="Calle40Reflections" type="Node3D" parent="." unique_id=1756526246]

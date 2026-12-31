@@ -1,7 +1,8 @@
 // Foliage of the street trees swaying in the wind: the whole crown leans with slow gusts and the leaves flutter.
 // Vertices move more the higher they stand above crown_base, so the trunk and the lower branches stay still.
 // The leaf cards cut their outline from the alpha of the texture, hardened by its slope on screen so distant leaves keep
-// their mass, and let some sunlight through; both faces of a card are lit by the normal of the crown.
+// their mass, and let some sunlight through; both faces of a card are lit by the normal of the crown. leaf_gain makes up
+// for the light that a real crown scatters between its leaves, so the crowns in the shade are not black.
 shader_type spatial;
 render_mode cull_disabled;
 
@@ -15,6 +16,7 @@ uniform float crown_base = 2.0;
 uniform float crown_span = 5.0;
 uniform bool cut_out = false;
 uniform float light_through : hint_range(0.0, 1.0) = 0.0;
+uniform float leaf_gain = 1.5;
 
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -40,7 +42,7 @@ void fragment() {
 		}
 		BACKLIGHT = leaf.rgb * light_through;
 	}
-	ALBEDO = albedo.rgb * leaf.rgb * COLOR.rgb;
+	ALBEDO = albedo.rgb * leaf.rgb * COLOR.rgb * (cut_out ? leaf_gain : 1.0);
 	ROUGHNESS = roughness;
 	SPECULAR = 0.25;
 }
