@@ -9,7 +9,7 @@ flowchart LR
         landing["Landing and /admin"]
         viewer["GodotViewer<br/>iframe"]
     end
-    game["Game<br/>Godot 4.7 Web export"]
+    game["Game<br/>Godot 4.8 Web export"]
     backend["Backend (planned)<br/>FastAPI + SQLAlchemy"]
     storage[("localStorage")]
 

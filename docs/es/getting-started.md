@@ -7,8 +7,8 @@ Esta guía instala las herramientas que necesita RIWI Tour, configura el entorno
 | Herramienta | Versión | Usada por |
 | --- | --- | --- |
 | Bun | 1.1+ (el CI usa 1.4.4) | `apps/web` |
-| Godot | 4.7.2 (la versión que usa el CI) | `apps/godot` |
-| Plantillas de exportación de Godot | 4.7.2, con las de Web | Exportar el juego en local; opcional |
+| Godot | 4.8 (la versión que usa el CI) | `apps/godot` |
+| Plantillas de exportación de Godot | 4.8, con las de Web | Exportar el juego en local; opcional |
 | uv | La última | El addon Godot AI del editor; opcional |
 | Python | 3.12+ | El sitio de documentación; opcional |
 | Git | 2.40+ | Control de versiones |
@@ -48,9 +48,9 @@ También puedes instalar Bun con Homebrew (`brew install oven-sh/bun/bun`) o con
 
 ## Instalar Godot
 
-El proyecto usa **Godot 4.7.2** con el renderizador **GL Compatibility**, que es el que funciona en Web. Usa la versión estándar, no la .NET: el juego está escrito en GDScript.
+El proyecto usa **Godot 4.8** con el renderizador **GL Compatibility**, que es el que funciona en Web. Usa la versión estándar, no la .NET: el juego está escrito en GDScript.
 
-1. Descarga Godot 4.7.2 desde la [página oficial de descargas](https://godotengine.org/download/archive/4.7.2-stable/) para tu sistema. Es un único ejecutable; no hay instalador.
+1. Descarga Godot 4.8 desde la [página oficial de descargas](https://godotengine.org/download/archive/4.8-stable/) para tu sistema. Es un único ejecutable; no hay instalador.
 2. Déjalo donde prefieras y, si quieres usar los comandos de abajo, agrégalo al `PATH` con el nombre `godot`.
 3. Ábrelo, elige **Importar**, selecciona `apps/godot/project.godot` y abre el proyecto. La primera apertura importa los assets, así que tarda más que las siguientes.
 
@@ -63,7 +63,7 @@ godot --path apps/godot            # ejecutar el juego sin el editor
 
 ### Instalar las plantillas de exportación
 
-Solo las necesitas para exportar el juego en tu máquina. En el editor, abre **Editor → Administrar plantillas de exportación**, elige **Descargar e instalar** y selecciona 4.7.2. Comprueba que estén las de Web (`web_nothreads_*`); el CI hace lo mismo por su cuenta.
+Solo las necesitas para exportar el juego en tu máquina. En el editor, abre **Editor → Administrar plantillas de exportación**, elige **Descargar e instalar** y selecciona 4.8. Comprueba que estén las de Web (`web_nothreads_*`); el CI hace lo mismo por su cuenta.
 
 ### Addon Godot AI
 

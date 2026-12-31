@@ -46,7 +46,7 @@ The export is configured by the preset that `godot-export-web.sh` writes, becaus
 
 ## Export the game locally
 
-Install the Godot 4.7.2 export templates first; see [Getting started](getting-started.md#install-the-export-templates).
+Install the Godot 4.8 export templates first; see [Getting started](getting-started.md#install-the-export-templates).
 
 ```bash
 GODOT=/path/to/godot bash .github/scripts/godot-export-web.sh apps/godot build/web

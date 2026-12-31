@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bt7y4ntuja50s"]
 
 [ext_resource type="Script" uid="uid://c26kn4g2jwk75" path="res://world/computer/computer.gd" id="1_computer"]
-[ext_resource type="PackedScene" path="res://world/sede/props/packed/workstation_live.glb" id="2_monitor"]
+[ext_resource type="PackedScene" uid="uid://dbssgdmh0jcf8" path="res://world/sede/props/packed/workstation_live.glb" id="2_monitor"]
 [ext_resource type="Script" uid="uid://8t2bhfjebxsr" path="res://world/screens/display_screen.gd" id="3_nqsm0"]
 [ext_resource type="Texture2D" uid="uid://cdfnfu485su7x" path="res://world/screens/default_screen.png" id="4_r6o23"]
 

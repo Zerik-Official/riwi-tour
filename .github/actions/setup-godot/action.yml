@@ -3,7 +3,7 @@ description: Download a headless-capable Godot editor (and optionally its export
 
 inputs:
   version:
-    description: Godot release, for example 4.7.2-stable.
+    description: Godot release, for example 4.8-stable.
     required: true
   export-templates:
     description: Also install the export templates.

@@ -32,7 +32,7 @@ permissions:
   deployments: write
 
 env:
-  GODOT_VERSION: 4.7.2-stable
+  GODOT_VERSION: 4.8-stable
   PROJECT_DIR: apps/godot
   EXPORT_DIR: build/web
   CDN_PREFIX: game

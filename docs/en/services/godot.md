@@ -1,6 +1,6 @@
 # Game (Godot)
 
-The 3D tour of the campus. It is a Godot 4.7 project written in typed GDScript, rendered with the GL Compatibility renderer so it runs on the Web, with Jolt as the physics engine.
+The 3D tour of the campus. It is a Godot 4.8 project written in typed GDScript, rendered with the GL Compatibility renderer so it runs on the Web, with Jolt as the physics engine.
 
 ## Status
 

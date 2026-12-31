@@ -1,10 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://caijup6wsfyvm"]
 
-[ext_resource type="Script" path="res://world/effects/sun_flare/sun_flare.gd" id="1_script"]
-[ext_resource type="Shader" path="res://world/effects/sun_flare/sun_flare.gdshader" id="2_shader"]
+[ext_resource type="Script" uid="uid://b24jij8slb2ct" path="res://world/effects/sun_flare/sun_flare.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://4wyqd8t41xdv" path="res://world/effects/sun_flare/sun_flare.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flare"]
 shader = ExtResource("2_shader")
+shader_parameter/sun_position = Vector2(0.5, 0.5)
+shader_parameter/aspect = 1.7778
+shader_parameter/visibility = 0.0
+shader_parameter/sun_color = Vector3(1, 0.95, 0.86)
 
 [node name="SunFlare" type="CanvasLayer" unique_id=1309764218]
 layer = -1

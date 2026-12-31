@@ -4,7 +4,7 @@ RIWI Tour is made of three components that are built and tested separately. The 
 
 | Component | Stack | Responsibility | Folder | Port (local) |
 | --- | --- | --- | --- | --- |
-| [Game](godot.md) | Godot 4.7, typed GDScript, Web export | First-person 3D tour, visitor identity, saving and resuming progress | `apps/godot` | None; run from the editor |
+| [Game](godot.md) | Godot 4.8, typed GDScript, Web export | First-person 3D tour, visitor identity, saving and resuming progress | `apps/godot` | None; run from the editor |
 | [Web app](web.md) | React 18, TypeScript, Vite 6, Tailwind CSS 4, Bun | Landing page, assistant, consent, dashboard, and the viewer that embeds the game | `apps/web` | `5173` (dev), `4173` (preview) |
 | [Backend](backend.md) | FastAPI, SQLAlchemy, WebSockets (planned) | Stores the progress and the analytics | `apps/backend` | Not defined yet |
 

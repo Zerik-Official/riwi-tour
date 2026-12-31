@@ -46,7 +46,7 @@ La exportación se configura con el preset que escribe `godot-export-web.sh`, po
 
 ## Exportar el juego en local
 
-Instala primero las plantillas de exportación de Godot 4.7.2; ver [Primeros pasos](getting-started.md#instalar-las-plantillas-de-exportacion).
+Instala primero las plantillas de exportación de Godot 4.8; ver [Primeros pasos](getting-started.md#instalar-las-plantillas-de-exportacion).
 
 ```bash
 GODOT=/ruta/a/godot bash .github/scripts/godot-export-web.sh apps/godot build/web

@@ -2,7 +2,7 @@
 
 RIWI Tour is an immersive web experience for the RIWI Barranquilla campus. People learn what RIWI is on a landing page, ask the fox assistant their questions, and walk through the campus in a first-person 3D tour that runs in the browser, on desktop and on mobile.
 
-It is made of a web app and a Godot game. The web app (React and TypeScript) is the landing page, the admin dashboard and the shell that embeds the game in an `<iframe>`. The game (Godot 4.7, typed GDScript, exported to Web) is the 3D tour: it identifies each visitor with an anonymous UUID, saves where they stopped and offers to resume from there on the next visit. A backend (FastAPI, SQLAlchemy) will store that progress and the analytics; until it exists, everything falls back to the browser storage.
+It is made of a web app and a Godot game. The web app (React and TypeScript) is the landing page, the admin dashboard and the shell that embeds the game in an `<iframe>`. The game (Godot 4.8, typed GDScript, exported to Web) is the 3D tour: it identifies each visitor with an anonymous UUID, saves where they stopped and offers to resume from there on the next visit. A backend (FastAPI, SQLAlchemy) will store that progress and the analytics; until it exists, everything falls back to the browser storage.
 
 ## Where to start
 

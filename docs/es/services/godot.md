@@ -1,6 +1,6 @@
 # Juego (Godot)
 
-El tour 3D de la sede. Es un proyecto de Godot 4.7 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web, con Jolt como motor de física.
+El tour 3D de la sede. Es un proyecto de Godot 4.8 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web, con Jolt como motor de física.
 
 ## Estado
 
