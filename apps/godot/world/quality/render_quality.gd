@@ -7,7 +7,7 @@
 ##
 ## The tier comes, in order, from the [code]quality[/code] query parameter of the page URL, from
 ## [constant QUALITY_KEY] in the browser storage, which the visitor sets on the page and the page sets to
-## [code]low[/code] after a WebGL context loss, and finally from the device: touch devices on the web start in
+## [code]low[/code] after a WebGL context loss, and finally from the device: phones and touch devices on the web start in
 ## [constant Tier.MEDIUM] and everything else in [constant Tier.HIGH].
 ##
 ## The lighter tiers also shrink the textures downloaded at run time, draw
@@ -157,7 +157,7 @@ func _detect(storage: BrowserStorage) -> Tier:
 	var chosen: String = storage.get_item(QUALITY_KEY)
 	if _TIER_NAMES.has(chosen):
 		return _TIER_NAMES[chosen]
-	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
+	if OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available()):
 		return Tier.MEDIUM
 	return Tier.HIGH
 

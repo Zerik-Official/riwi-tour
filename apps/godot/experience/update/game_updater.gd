@@ -1,7 +1,7 @@
-## Looks for a newer version of the desktop game in the releases of the repository, downloads it and installs it.
+## Looks for a newer version of the installed game in the releases of the repository, downloads it and installs it.
 ##
-## Only the exported builds of [constant _ASSETS] look for updates: the web always serves the last version and Android
-## does not let a game replace itself. Without a connection or a newer version nothing happens. The downloaded file is
+## Only the exported builds of [constant _ASSETS] look for updates: the web always serves the last version. Android
+## does not let a game replace itself, so there the visitor downloads the file in the browser and installs it. Without a connection or a newer version nothing happens. The downloaded file is
 ## only installed when its SHA-256 is the one that GitHub publishes.
 class_name GameUpdater
 extends Node
@@ -10,6 +10,7 @@ const _LATEST_RELEASE_URL: String = "https://api.github.com/repos/Zerik-Official
 const _ASSETS: Dictionary[String, String] = {
 	"Windows": "riwi-tour-windows-x86_64.exe",
 	"Linux": "riwi-tour-linux-x86_64",
+	"Android": "riwi-tour-android.apk",
 }
 const _CHECK_TIMEOUT_SECONDS: float = 10.0
 
@@ -35,7 +36,7 @@ func start() -> void:
 	if not OS.has_feature("template") or not _ASSETS.has(OS.get_name()):
 		return
 	prompt.update_chosen.connect(_on_update_chosen)
-	prompt.page_requested.connect(func() -> void: OS.shell_open(_release.page_url))
+	prompt.page_requested.connect(func() -> void: OS.shell_open(_release.page_url if _can_install() else _release.download_url))
 	var request: HTTPRequest = _create_request(_on_release_received)
 	request.timeout = _CHECK_TIMEOUT_SECONDS
 	request.request(_LATEST_RELEASE_URL, PackedStringArray(["Accept: application/vnd.github+json"]))
@@ -46,7 +47,11 @@ func _on_release_received(result: int, code: int, _headers: PackedStringArray, b
 		return
 	_release = ReleaseInfo.from_response(JSON.parse_string(body.get_string_from_utf8()), _ASSETS[OS.get_name()])
 	if _release != null and _release.is_newer_than(str(ProjectSettings.get_setting("application/config/version", ""))):
-		prompt.show_offer(_release.version)
+		prompt.show_offer(_release.version, _can_install())
+
+
+func _can_install() -> bool:
+	return not OS.has_feature("mobile")
 
 
 func _on_update_chosen() -> void:

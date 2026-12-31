@@ -19,7 +19,7 @@ apps/godot/
 ├── experience/                       # Identidad, progreso y backend
 │   ├── analytics/                    # AnalyticsSession: consentimiento, UUID, id de sesión y conexión al backend
 │   ├── bridge/                       # PageBridge, PageMessage y LayoutController: hablan con la página web
-│   ├── update/                       # GameUpdater: offers and installs the new versions of the desktop builds
+│   ├── update/                       # GameUpdater: offers and installs the new versions of the installed game
 │   ├── experience_session.gd         # Orquesta el progreso y el flujo de arranque
 │   ├── uuid_v4.gd                    # Genera y valida UUID v4
 │   ├── session_context.gd            # Datos compartidos por los estados de arranque
@@ -247,7 +247,7 @@ El shader de Sky3D lee la hora y la dirección del sol, así que Godot redibuja 
 | Media | Sky3D se reemplaza por el cielo procedural de Godot, un degradado con el sol. El sol conserva sus sombras, y no hay glow, reflejos ni lens flare. El ciclo de día y el clima se manejan con valores de color planos, ver [Ciclo de día y clima](#ciclo-de-dia-y-clima). |
 | Baja | Como la media, pero con un color de cielo plano y sin sombras del sol. |
 
-El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de la clave `riwi_graphics_quality` de `localStorage` y del dispositivo: los táctiles empiezan en media y el resto en alta. La página y el juego comparten el origen, así que la landing escribe esa clave: el diálogo de consentimiento deja elegir la calidad antes de entrar, y el botón de engranaje de la experiencia expandida la cambia y recarga el juego. Ambos aconsejan bajarla si la experiencia se cierra, se ve en negro o va lenta.
+El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de la clave `riwi_graphics_quality` de `localStorage` y del dispositivo: los teléfonos y los táctiles empiezan en media y el resto en alta. La página y el juego comparten el origen, así que la landing escribe esa clave: el diálogo de consentimiento deja elegir la calidad antes de entrar, y el botón de engranaje de la experiencia expandida la cambia y recarga el juego. Ambos aconsejan bajarla si la experiencia se cierra, se ve en negro o va lenta.
 
 Los perfiles más ligeros también protegen el muro de aliados. Las texturas descargadas en ejecución se reducen a 1024 px en alta, 512 px en media y 256 px en baja (`RenderQuality.texture_max_size()`).
 

@@ -19,7 +19,7 @@ apps/godot/
 ├── experience/                       # Identity, progress and backend
 │   ├── analytics/                    # AnalyticsSession: consent, UUID, session id and backend connection
 │   ├── bridge/                       # PageBridge, PageMessage and LayoutController: talk to the web page
-│   ├── update/                       # GameUpdater: offers and installs the new versions of the desktop builds
+│   ├── update/                       # GameUpdater: offers and installs the new versions of the installed game
 │   ├── experience_session.gd         # Orchestrates the progress and the startup flow
 │   ├── uuid_v4.gd                    # Generates and validates UUID v4 values
 │   ├── session_context.gd            # Data shared by the startup states
@@ -247,7 +247,7 @@ The Sky3D shader reads the time and the sun direction, so Godot redraws its radi
 | Medium | Sky3D is replaced by Godot's procedural sky, a gradient with the sun. The sun keeps its shadows, and the glow, the reflections and the lens flare are off. The day cycle and the weather are driven by plain colour values, see [Day cycle and weather](#day-cycle-and-weather). |
 | Low | Like medium, but with a flat sky colour and without sun shadows. |
 
-The profile comes, in order, from `?quality=low|medium|high` in the URL of the game, from the `riwi_graphics_quality` key of `localStorage`, and from the device: touch devices start in medium and everything else in high. The page and the game share the origin, so the landing page writes that key: the consent dialog lets the visitor choose the quality before entering, and the gear button of the expanded experience changes it and reloads the game. Both advise lowering it when the experience closes, turns black or runs slowly.
+The profile comes, in order, from `?quality=low|medium|high` in the URL of the game, from the `riwi_graphics_quality` key of `localStorage`, and from the device: phones and touch devices start in medium and everything else in high. The page and the game share the origin, so the landing page writes that key: the consent dialog lets the visitor choose the quality before entering, and the gear button of the expanded experience changes it and reloads the game. Both advise lowering it when the experience closes, turns black or runs slowly.
 
 The lighter profiles also protect the partner wall. The textures downloaded at run time are shrunk to 1024 px in high, 512 px in medium and 256 px in low (`RenderQuality.texture_max_size()`).
 

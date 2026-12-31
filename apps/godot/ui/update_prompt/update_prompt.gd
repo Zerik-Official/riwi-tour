@@ -1,4 +1,4 @@
-## Full-screen prompt that offers a newer version of the desktop game and shows how its download goes. The experience
+## Full-screen prompt that offers a newer version of the installed game and shows how its download goes. The experience
 ## is paused while it is open.
 class_name UpdatePrompt
 extends CanvasLayer
@@ -25,11 +25,15 @@ func _ready() -> void:
 	_later_button.pressed.connect(_close)
 
 
-## Offers the version [param version].
-func show_offer(version: String) -> void:
-	_open(tr(&"update.message") % version, true)
+## Offers the version [param version]. Without [param can_install] the game cannot replace itself, and the prompt only
+## leads to the download.
+func show_offer(version: String, can_install: bool) -> void:
+	_open(tr(&"update.message" if can_install else &"update.message_manual") % version, true)
 	_update_button.text = tr(&"update.now")
-	_page_button.visible = false
+	_update_button.visible = can_install
+	_page_button.visible = not can_install
+	if not can_install:
+		_page_button.text = tr(&"update.download")
 
 
 ## Shows that the download is at [param ratio], from 0 to 1.

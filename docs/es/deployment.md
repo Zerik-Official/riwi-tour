@@ -74,9 +74,9 @@ cd build/web && python -m http.server 8000
 
 Una página local se sirve por `http`, así que ahí se permite una URL `ws://`.
 
-## Builds de escritorio
+## Builds de escritorio y Android
 
-El workflow **Godot App Builds** exporta el juego para Windows y Linux (x86_64), cada uno como un único archivo que lleva dentro el paquete del juego. Iniciado a mano desde la pestaña **Actions**, solo sube el artefacto `godot-desktop-<commit>`. Al subir un tag de versión también publica una release de GitHub con los dos archivos:
+El workflow **Godot App Builds** exporta el juego para Windows y Linux (x86_64), cada uno como un único archivo que lleva dentro el paquete del juego, y un APK firmado para teléfonos Android de 64 bits. Iniciado a mano desde la pestaña **Actions**, solo sube los artefactos `godot-desktop-<commit>` y `godot-android-<commit>`. Al subir un tag de versión también publica una release de GitHub con los tres archivos:
 
 ```bash
 git tag v0.2.0 && git push origin v0.2.0
@@ -84,12 +84,13 @@ git tag v0.2.0 && git push origin v0.2.0
 
 El tag debe tener la forma `v1.2.3`: `godot-set-version.sh` lo escribe en `application/config/version`, y el juego compara ese valor con la última release.
 
-- **Actualizaciones.** Al iniciar, el juego consulta la última release en la API de GitHub. Si es más nueva, ofrece actualizar: descarga el archivo, lo compara con el SHA-256 que publica GitHub, se reemplaza y se vuelve a abrir. Si algo falla, el juego actual queda como estaba. El código está en `apps/godot/experience/update/`.
-- **Nombres de los archivos.** `riwi-tour-windows-x86_64.exe` y `riwi-tour-linux-x86_64` son los nombres que busca el juego, así que cada release debe conservarlos.
-- **Primer inicio.** Los archivos no están firmados, así que Windows muestra un aviso de SmartScreen. En Linux el archivo necesita `chmod +x`.
-- **Sin backend.** Estas builds se exportan sin URL del backend. El permiso de analítica lo pide la página web, y el juego de escritorio todavía no tiene esa pantalla.
+- **Actualizaciones.** Al iniciar, el juego consulta la última release en la API de GitHub. Si es más nueva, ofrece actualizar: descarga el archivo, lo compara con el SHA-256 que publica GitHub, se reemplaza y se vuelve a abrir. Si algo falla, el juego actual queda como estaba. El código está en `apps/godot/experience/update/`. Android no deja que un juego se reemplace a sí mismo: ahí el juego abre la descarga y el visitante instala el APK encima del actual, sin desinstalarlo.
+- **Nombres de los archivos.** `riwi-tour-windows-x86_64.exe`, `riwi-tour-linux-x86_64` y `riwi-tour-android.apk` son los nombres que busca el juego, así que cada release debe conservarlos.
+- **Primer inicio.** Los archivos de escritorio no están firmados, así que Windows muestra un aviso de SmartScreen. En Linux el archivo necesita `chmod +x`. Android pide permiso para instalar apps desde el navegador.
+- **Sin backend.** Estas builds se exportan sin URL del backend. El permiso de analítica lo pide la página web, y el juego instalado todavía no tiene esa pantalla.
+- **Firma de Android.** El APK se firma con el almacén de claves de los secretos `ANDROID_KEYSTORE_BASE64` y `ANDROID_KEYSTORE_PASSWORD`, con el alias `riwi-tour`. Android solo acepta una actualización con la misma firma, el mismo nombre de paquete (`com.zerikofficial.riwitour`) y un código de versión mayor, que sale del tag: `v1.2.3` es 10203. Guarda una copia del almacén fuera de GitHub, porque un secreto no se puede volver a leer.
 
-Para exportarlas en local, con las plantillas de exportación de ambas plataformas instaladas:
+Para exportar las de escritorio en local, con las plantillas de exportación de ambas plataformas instaladas:
 
 ```bash
 GODOT=/ruta/a/godot bash .github/scripts/godot-export-desktop.sh apps/godot build/desktop

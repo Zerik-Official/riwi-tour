@@ -7,7 +7,7 @@
 ## [InteractionSounds].
 ## The partner wall is hidden and disabled, with its collision, until it gets a place that does not block the campus.
 ## The computers of the software factory are used through [ComputerFocus].
-## The desktop builds offer the newer versions of the game, see [GameUpdater].
+## The desktop and Android builds offer the newer versions of the game, see [GameUpdater].
 ## The debug overlay changes the weather and the time, and takes the visitor to the software factory or up in the air over
 ## the campus.
 extends Node3D

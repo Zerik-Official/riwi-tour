@@ -18,10 +18,10 @@ permissions:
 env:
   GODOT_VERSION: 4.8-stable
   PROJECT_DIR: apps/godot
-  OUTPUT_DIR: build/desktop
+  OUTPUT_DIR: build/apps
 
 jobs:
-  build:
+  desktop:
     name: Export for Windows and Linux
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -53,22 +53,78 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  android:
+    name: Export for Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          export-templates: "true"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Write the version of the release
+        if: github.ref_type == 'tag'
+        run: bash .github/scripts/godot-set-version.sh "$PROJECT_DIR" "$GITHUB_REF_NAME"
+
+      - name: Import project
+        run: bash .github/scripts/godot-prepare-project.sh "$PROJECT_DIR"
+
+      - name: Configure the Android SDK
+        run: bash .github/scripts/godot-set-android-sdk.sh
+
+      - name: Export the signed APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: riwi-tour
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          trap 'rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"' EXIT
+          base64 -d <<< "$ANDROID_KEYSTORE_BASE64" > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          bash .github/scripts/godot-export-android.sh "$PROJECT_DIR" "$OUTPUT_DIR"
+
+      - name: Check the signature and the version
+        run: |
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)"
+          "$tools/apksigner" verify --print-certs "$OUTPUT_DIR/riwi-tour-android.apk"
+          "$tools/aapt2" dump badging "$OUTPUT_DIR/riwi-tour-android.apk" | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|native-code)"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-android-${{ github.sha }}
+          path: ${{ env.OUTPUT_DIR }}/riwi-tour-android.apk
+          retention-days: 7
+          if-no-files-found: error
+
   release:
     name: Publish the release
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [desktop, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Download the desktop builds
+      - name: Download the builds
         uses: actions/download-artifact@v4
         with:
-          name: godot-desktop-${{ github.sha }}
-          path: desktop
+          pattern: godot-*-${{ github.sha }}
+          path: builds
+          merge-multiple: true
 
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" desktop/* --verify-tag --title "RIWI Tour ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" builds/* --verify-tag --title "RIWI Tour ${GITHUB_REF_NAME#v}" --generate-notes

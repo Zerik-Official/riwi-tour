@@ -74,9 +74,9 @@ cd build/web && python -m http.server 8000
 
 A local page is served over `http`, so there a `ws://` URL is allowed.
 
-## Desktop builds
+## Desktop and Android builds
 
-The **Godot App Builds** workflow exports the game for Windows and Linux (x86_64), each as a single file that carries the game package. Started by hand from the **Actions** tab, it only uploads the artifact `godot-desktop-<commit>`. Pushing a version tag also publishes a GitHub release with both files:
+The **Godot App Builds** workflow exports the game for Windows and Linux (x86_64), each as a single file that carries the game package, and a signed APK for 64-bit Android phones. Started by hand from the **Actions** tab, it only uploads the artifacts `godot-desktop-<commit>` and `godot-android-<commit>`. Pushing a version tag also publishes a GitHub release with the three files:
 
 ```bash
 git tag v0.2.0 && git push origin v0.2.0
@@ -84,12 +84,13 @@ git tag v0.2.0 && git push origin v0.2.0
 
 The tag must look like `v1.2.3`: `godot-set-version.sh` writes it into `application/config/version`, and the game compares that value with the last release.
 
-- **Updates.** When it starts, the game asks the GitHub API for the last release. If it is newer, it offers to update: it downloads the new file, checks it against the SHA-256 that GitHub publishes, replaces itself and opens again. If something fails, the current game stays as it was. The code is in `apps/godot/experience/update/`.
-- **File names.** `riwi-tour-windows-x86_64.exe` and `riwi-tour-linux-x86_64` are the names the game looks for, so a release must keep them.
-- **First start.** The files are not signed, so Windows shows a SmartScreen warning. On Linux the file needs `chmod +x`.
-- **No backend.** These builds are exported without a backend URL. The analytics permission is asked by the web page, and the desktop game has no such screen yet.
+- **Updates.** When it starts, the game asks the GitHub API for the last release. If it is newer, it offers to update: it downloads the new file, checks it against the SHA-256 that GitHub publishes, replaces itself and opens again. If something fails, the current game stays as it was. The code is in `apps/godot/experience/update/`. Android does not let a game replace itself: there the game opens the download, and the visitor installs the APK over the current one without uninstalling it.
+- **File names.** `riwi-tour-windows-x86_64.exe`, `riwi-tour-linux-x86_64` and `riwi-tour-android.apk` are the names the game looks for, so a release must keep them.
+- **First start.** The desktop files are not signed, so Windows shows a SmartScreen warning. On Linux the file needs `chmod +x`. Android asks for permission to install apps from the browser.
+- **No backend.** These builds are exported without a backend URL. The analytics permission is asked by the web page, and the installed game has no such screen yet.
+- **Android signature.** The APK is signed with the keystore of the secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`, with the alias `riwi-tour`. Android only accepts an update with the same signature, the same package name (`com.zerikofficial.riwitour`) and a higher version code, which comes from the tag: `v1.2.3` is 10203. Keep a copy of the keystore outside GitHub, because a secret cannot be read back.
 
-To export them locally, with the export templates of both platforms installed:
+To export the desktop builds locally, with the export templates of both platforms installed:
 
 ```bash
 GODOT=/path/to/godot bash .github/scripts/godot-export-desktop.sh apps/godot build/desktop
