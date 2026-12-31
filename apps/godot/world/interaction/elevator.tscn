@@ -5,15 +5,25 @@
 [ext_resource type="Script" uid="uid://dkqns6ce7t5k8" path="res://world/interaction/swing_door.gd" id="3_qcmed"]
 [ext_resource type="PackedScene" uid="uid://eg0n2vlife8r" path="res://world/exterior/models/elevator_door.glb" id="4_von7h"]
 [ext_resource type="Script" uid="uid://cslial5jtewpr" path="res://world/interaction/elevator_panel.gd" id="5_bspnj"]
+[ext_resource type="PackedScene" path="res://world/exterior/models/elevator_upper.glb" id="6_upper"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0k2jm"]
 size = Vector3(1.7, 2, 1.95)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3wpo1"]
-size = Vector3(0.1, 4.2, 2.14)
+size = Vector3(0.1, 9, 2.14)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_i8jvd"]
-size = Vector3(0.73, 4.2, 0.1)
+size = Vector3(0.73, 9, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(1.62, 0.3, 1.66)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side"]
+size = Vector3(0.06, 2.1, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(1.6, 2.1, 0.06)
 
 [node name="Elevator" type="Node3D" unique_id=1667949218]
 script = ExtResource("1_3r3d3")
@@ -41,19 +51,78 @@ text = "2"
 font_size = 72
 outline_size = 0
 
-[node name="CabinArea" type="Area3D" parent="." unique_id=725570270]
+[node name="Platform" type="AnimatableBody3D" parent="."]
+
+[node name="Floor" type="CollisionShape3D" parent="Platform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.116, -0.92)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Left" type="CollisionShape3D" parent="Platform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79, 1.08, -0.92)
+shape = SubResource("BoxShape3D_side")
+
+[node name="Right" type="CollisionShape3D" parent="Platform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 1.08, -0.92)
+shape = SubResource("BoxShape3D_side")
+
+[node name="Back" type="CollisionShape3D" parent="Platform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -1.7)
+shape = SubResource("BoxShape3D_back")
+
+[node name="CabinArea" type="Area3D" parent="Platform"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.07)
 collision_layer = 0
 
-[node name="Shape" type="CollisionShape3D" parent="CabinArea" unique_id=541018947]
+[node name="Shape" type="CollisionShape3D" parent="Platform/CabinArea"]
 shape = SubResource("BoxShape3D_0k2jm")
+
+[node name="Panel" type="Node3D" parent="Platform" node_paths=PackedStringArray("elevator")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.75, 1.3, -0.75)
+script = ExtResource("5_bspnj")
+elevator = NodePath("../..")
+place = 2
+
+[node name="Display" type="Label3D" parent="Platform/Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.006)
+pixel_size = 0.001
+modulate = Color(1, 0.16470589, 0.11764706, 1)
+text = "2"
+font_size = 72
+outline_size = 0
+
+[node name="UpperFloor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+
+[node name="Model" parent="UpperFloor" instance=ExtResource("6_upper")]
+
+[node name="Door" type="Node3D" parent="UpperFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, -0.05)
+script = ExtResource("3_qcmed")
+open_degrees = -90.0
+focus_offset = Vector3(0.5, 1.1, 0)
+
+[node name="Model" parent="UpperFloor/Door" instance=ExtResource("4_von7h")]
+
+[node name="Panel" type="Node3D" parent="UpperFloor" node_paths=PackedStringArray("elevator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.285, 1.3, 0.03)
+script = ExtResource("5_bspnj")
+elevator = NodePath("../..")
+place = 1
+
+[node name="Display" type="Label3D" parent="UpperFloor/Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.006)
+pixel_size = 0.001
+modulate = Color(1, 0.16470589, 0.11764706, 1)
+text = "2"
+font_size = 72
+outline_size = 0
 
 [node name="Walls" type="StaticBody3D" parent="." unique_id=572527991]
 
 [node name="Side" type="CollisionShape3D" parent="Walls" unique_id=1279949412]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.915, 2.1, -1.07)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.915, 4.5, -1.07)
 shape = SubResource("BoxShape3D_3wpo1")
 
 [node name="Front" type="CollisionShape3D" parent="Walls" unique_id=786639499]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.1, -0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 4.5, -0.05)
 shape = SubResource("BoxShape3D_i8jvd")

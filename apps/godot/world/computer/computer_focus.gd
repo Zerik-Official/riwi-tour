@@ -1,11 +1,13 @@
 ## Lets the visitor walk up to a [Computer] and use it.
 ##
-## Near a computer that is on, an [InteractionPrompt] appears. Using it moves the camera in front of the screen,
+## Near a computer that is on, with no wall in between, an [InteractionPrompt] appears. Using it moves the camera in front of the screen,
 ## freezes the visitor, hides the touch controls, releases the cursor and opens the [ComputerMenu]. Leaving gives
 ## everything back, with the visitor standing where they were. The flow runs as a [StateMachine]: roaming, entering,
 ## using and leaving.
 class_name ComputerFocus
 extends Node
+
+const _SCAN_SECONDS: float = 0.1
 
 ## Emitted when the visitor sits at [param computer].
 signal computer_opened(computer: Computer)
@@ -31,6 +33,7 @@ var _nearby: Array[Computer] = []
 var _current: Computer = null
 var _mouse_mode_before: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _opened_at_msec: int = 0
+var _until_scan: float = 0.0
 
 ## Computer the visitor is using, or [code]null[/code].
 var current_computer: Computer:
@@ -45,7 +48,10 @@ var state_name: StringName:
 ## Computer the visitor could use right now, or [code]null[/code].
 var available_computer: Computer:
 	get:
-		return null if _nearby.is_empty() else _nearby[0]
+		for computer: Computer in _nearby:
+			if LineOfSight.is_clear(visitor, computer.global_position, computer):
+				return computer
+		return null
 
 
 func _ready() -> void:
@@ -62,6 +68,15 @@ func _ready() -> void:
 	prompt.activated.connect(request_use)
 	menu.exit_requested.connect(request_leave)
 	menu.registration_requested.connect(func() -> void: registration_requested.emit(_current))
+
+
+
+func _process(delta: float) -> void:
+	_until_scan -= delta
+	if _until_scan <= 0.0:
+		_until_scan = _SCAN_SECONDS
+		if not _nearby.is_empty():
+			refresh_prompt()
 
 
 ## Starts watching the computers of the scene. Call it once the scene is ready.

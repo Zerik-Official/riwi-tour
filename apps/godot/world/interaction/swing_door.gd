@@ -16,7 +16,7 @@ signal moved(is_open: bool)
 signal settled(is_open: bool)
 
 ## Turn of the open leaf around the vertical axis.
-@export_range(-120.0, 120.0, 1.0, "suffix:°") var open_degrees: float = 90.0:
+@export_range(-180.0, 180.0, 1.0, "suffix:°") var open_degrees: float = 90.0:
 	set(value):
 		open_degrees = value
 		if is_node_ready():
@@ -28,6 +28,8 @@ signal settled(is_open: bool)
 		_is_open = value
 		if is_node_ready():
 			_pose()
+## Whether the leaves stop the visitor while they are still.
+@export var is_solid: bool = true
 ## Time the leaves take to open or close.
 @export_range(0.1, 3.0, 0.05, "suffix:s") var swing_seconds: float = 0.9
 
@@ -50,7 +52,7 @@ func _ready() -> void:
 	super()
 	for leaf: Node in $Model.find_children(_LEAF_PATTERN, "MeshInstance3D"):
 		_leaves.append(leaf)
-		if not Engine.is_editor_hint():
+		if is_solid and not Engine.is_editor_hint():
 			_add_collider(leaf)
 	if not Engine.is_editor_hint():
 		for leaf: Node in $Model.find_children(_FIXED_PATTERN, "MeshInstance3D"):
@@ -67,7 +69,7 @@ func action_name() -> StringName:
 func interact() -> void:
 	_is_open = not _is_open
 	moved.emit(_is_open)
-	_set_solid(false)
+	_set_blocking(false)
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -86,13 +88,13 @@ func _turn(opening: float) -> void:
 
 
 func _settle() -> void:
-	_set_solid(true)
+	_set_blocking(true)
 	settled.emit(_is_open)
 
 
-func _set_solid(is_solid: bool) -> void:
+func _set_blocking(is_blocking: bool) -> void:
 	for shape: CollisionShape3D in _shapes:
-		shape.set_deferred(&"disabled", not is_solid)
+		shape.set_deferred(&"disabled", not is_blocking)
 
 
 func _add_collider(leaf: MeshInstance3D) -> void:
