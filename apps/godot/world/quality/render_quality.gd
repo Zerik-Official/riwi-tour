@@ -2,7 +2,7 @@
 ##
 ## The Sky3D shader reads the time and the sun direction, so its radiance map is redrawn every frame, and some mobile
 ## GPUs lose the WebGL context or crash while they draw it. The medium and low tiers therefore replace Sky3D with a
-## lighter background. [EnvironmentSync] keeps that background in step with the day and the weather through plain
+## [LightSky]. [EnvironmentSync] keeps that sky in step with the day and the weather through plain
 ## colour values, and the rain is scaled down per tier, see [method rain_particles].
 ##
 ## The tier comes, in order, from the [code]quality[/code] query parameter of the page URL, from
@@ -31,6 +31,9 @@ const _STREET_LIGHTS: Dictionary[Tier, int] = {Tier.HIGH: 5, Tier.MEDIUM: 2, Tie
 const _MSAA: Dictionary[Tier, Viewport.MSAA] = {
 	Tier.HIGH: Viewport.MSAA_4X, Tier.MEDIUM: Viewport.MSAA_2X, Tier.LOW: Viewport.MSAA_DISABLED,
 }
+const _STREET_SHADOW_DISTANCE: Dictionary[Tier, float] = {Tier.HIGH: 90.0, Tier.MEDIUM: 45.0, Tier.LOW: 30.0}
+## Error, in pixels, allowed when a mesh far away is drawn with fewer triangles.
+const _MESH_ERROR: Dictionary[Tier, float] = {Tier.HIGH: 1.0, Tier.MEDIUM: 2.0, Tier.LOW: 3.0}
 const _TONEMAP_EXPOSURE: float = 0.72
 const _TONEMAP_WHITE: float = 3.0
 const _HIGH_TEXTURE_SIZE: int = 1024
@@ -93,6 +96,22 @@ func local_reflections() -> bool:
 	return tier == Tier.HIGH
 
 
+## Returns whether the sun casts shadows in the chosen [member tier] unless the visitor decides, see [GraphicsOptions].
+func sun_shadows() -> bool:
+	return tier != Tier.LOW
+
+
+## Returns whether the visitor can turn the shadows of the sun on and off. On high Sky3D decides, because it turns them
+## on again whenever the sun is up.
+func has_shadow_choice() -> bool:
+	return tier != Tier.HIGH
+
+
+## Returns how far from the camera, in metres, the sun casts shadows on the street in the chosen [member tier].
+func street_shadow_distance() -> float:
+	return _STREET_SHADOW_DISTANCE[tier]
+
+
 ## Returns the longest side, in pixels, that textures downloaded at run time may have in the chosen [member tier].
 func texture_max_size() -> int:
 	match tier:
@@ -111,11 +130,12 @@ func texture_max_size() -> int:
 func apply(world: Node3D, sky: Sky3D, sun: DirectionalLight3D, flare: SunFlare) -> WorldEnvironment:
 	if not OS.has_feature("mobile"):
 		world.get_viewport().msaa_3d = _MSAA[tier]
+	world.get_viewport().mesh_lod_threshold = _MESH_ERROR[tier]
 	if tier == Tier.HIGH:
 		return sky
 	flare.visible = false
 	flare.set_physics_process(false)
-	var environment: Environment = _procedural_environment() if tier == Tier.MEDIUM else _flat_environment()
+	var environment: Environment = _plain_environment()
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = SkyPalette.day().ambient
 	environment.ambient_light_energy = SkyPalette.DAY_AMBIENT_ENERGY
@@ -127,30 +147,17 @@ func apply(world: Node3D, sky: Sky3D, sun: DirectionalLight3D, flare: SunFlare) 
 	background.environment = environment
 	sun.reparent(world)
 	sun.light_energy = SkyPalette.SUN_ENERGY
-	sun.shadow_enabled = tier == Tier.MEDIUM
+	sun.shadow_enabled = sun_shadows()
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = street_shadow_distance()
 	world.remove_child(sky)
 	sky.queue_free()
+	background.add_child(LightSky.new())
 	world.add_child(background)
 	return background
 
 
-func _procedural_environment() -> Environment:
-	var material: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
-	var colors: SkyColors = SkyPalette.day()
-	material.sky_top_color = colors.top
-	material.sky_horizon_color = colors.horizon
-	material.ground_horizon_color = colors.horizon
-	material.ground_bottom_color = colors.ground
-	var procedural_sky: Sky = Sky.new()
-	procedural_sky.sky_material = material
-	procedural_sky.radiance_size = Sky.RADIANCE_SIZE_32
-	var environment: Environment = Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = procedural_sky
-	return environment
-
-
-func _flat_environment() -> Environment:
+func _plain_environment() -> Environment:
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = SkyPalette.day().flat

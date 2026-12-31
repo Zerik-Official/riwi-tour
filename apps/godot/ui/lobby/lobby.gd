@@ -8,10 +8,21 @@ extends Control
 
 const SCENE_PATH: String = "res://ui/lobby/lobby.tscn"
 const _WORLD_PATH: String = "res://world/campus/campus_world.tscn"
+## Loaded after the world, which needs it at once and would stop the screen to load it.
+const _INTERIOR_PATH: String = "res://world/exterior/campus_interior.tscn"
+## Part of the load that the world takes. The rooms take the rest.
+const _WORLD_SHARE: float = 0.8
+## Part of the bar that the load takes when [RenderWarmup] continues it.
+const _LOADING_SHARE: float = 0.4
 const _POLICY_URL: String = "https://riwi.io/terminos/"
 const _QUALITIES: Array[RenderQuality.Tier] = [
 	RenderQuality.Tier.HIGH, RenderQuality.Tier.MEDIUM, RenderQuality.Tier.LOW,
 ]
+
+## Whether the next lobby goes straight to the world, after a change of quality.
+static var enters_at_once: bool = false
+## Keeps the rooms of the campus in memory until the world asks for them. It is shared to outlive this screen.
+static var _interior: PackedScene
 
 @onready var _title: Label = %Title
 @onready var _crash_box: PanelContainer = %CrashBox
@@ -35,6 +46,7 @@ const _QUALITIES: Array[RenderQuality.Tier] = [
 var _storage: BrowserStorage = BrowserStorage.new()
 var _permission: AnalyticsConsent = AnalyticsConsent.new(_storage)
 var _loading_progress: Array = []
+var _world: PackedScene
 
 
 func _ready() -> void:
@@ -52,16 +64,28 @@ func _ready() -> void:
 	_exit_button.pressed.connect(_quit)
 	_copy_button.pressed.connect(_copy_report)
 	_enter_button.grab_focus()
+	if enters_at_once and _permission.is_granted:
+		enters_at_once = false
+		_enter()
+		return
 	_updater.start()
 
 
 func _process(_delta: float) -> void:
-	match ResourceLoader.load_threaded_get_status(_WORLD_PATH, _loading_progress):
+	var path: String = _WORLD_PATH if _world == null else _INTERIOR_PATH
+	match ResourceLoader.load_threaded_get_status(path, _loading_progress):
 		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			_progress.value = _loading_progress[0]
+			var share: float = _loading_progress[0]
+			share = share * _WORLD_SHARE if _world == null else lerpf(_WORLD_SHARE, 1.0, share)
+			_progress.value = share * _loading_share()
 		ResourceLoader.THREAD_LOAD_LOADED:
+			if _world == null:
+				_world = ResourceLoader.load_threaded_get(_WORLD_PATH)
+				ResourceLoader.load_threaded_request(_INTERIOR_PATH)
+				return
 			set_process(false)
-			_open_world(ResourceLoader.load_threaded_get(_WORLD_PATH))
+			_interior = ResourceLoader.load_threaded_get(_INTERIOR_PATH)
+			_open_world(_world)
 		_:
 			set_process(false)
 			_show_failure()
@@ -122,6 +146,7 @@ func _enter() -> void:
 	_loading_box.visible = true
 	_loading_label.text = tr(&"lobby.loading")
 	StartupWatch.reach(StartupWatch.LOADING)
+	_world = null
 	if ResourceLoader.load_threaded_request(_WORLD_PATH) != OK:
 		_show_failure()
 		return
@@ -129,11 +154,15 @@ func _enter() -> void:
 
 
 func _open_world(world: PackedScene) -> void:
-	_progress.value = 1.0
+	_progress.value = _loading_share()
 	_loading_label.text = tr(&"lobby.building")
 	await RenderingServer.frame_post_draw
 	StartupWatch.reach(StartupWatch.BUILDING)
 	get_tree().change_scene_to_packed(world)
+
+
+func _loading_share() -> float:
+	return _LOADING_SHARE if RenderWarmup.is_needed() else 1.0
 
 
 func _show_failure() -> void:

@@ -19,7 +19,7 @@ apps/godot/
 ├── experience/                       # Identity, progress and backend
 │   ├── analytics/                    # AnalyticsSession: consent, UUID, session id and backend connection
 │   ├── bridge/                       # PageBridge, PageMessage and LayoutController: talk to the web page
-│   ├── startup/                      # StartupWatch, CrashReport and RenderWarmup: what happened when the installed game did not open
+│   ├── startup/                      # StartupWatch, CrashReport and RenderWarmup: how the installed game opens
 │   ├── update/                       # GameUpdater: offers and installs the new versions of the installed game
 │   ├── experience_session.gd         # Orchestrates the progress and the startup flow
 │   ├── uuid_v4.gd                    # Generates and validates UUID v4 values
@@ -38,6 +38,8 @@ apps/godot/
 ├── ui/
 │   ├── touch_controls/               # Joystick, look area and jump button
 │   ├── debug_overlay/                # F1 menu: weather, time, flight, destinations and status
+│   ├── fps_counter/                  # Frames per second, in the place the visitor chooses
+│   ├── settings_panel/               # Settings of the installed game over the world
 │   ├── resume_prompt/                # Resume or restart
 │   ├── theme/                        # Theme of the panels and its textures
 │   ├── touch_scale.gd                # Enlarges the interface on phones
@@ -245,8 +247,8 @@ The Sky3D shader reads the time and the sun direction, so Godot redraws its radi
 | Profile | What it draws |
 | --- | --- |
 | High | Everything: Sky3D with clouds and the day cycle, glow and lens flare. |
-| Medium | Sky3D is replaced by Godot's procedural sky, a gradient with the sun. The sun keeps its shadows, and the glow, the reflections and the lens flare are off. The day cycle and the weather are driven by plain colour values, see [Day cycle and weather](#day-cycle-and-weather). |
-| Low | Like medium, but with a flat sky colour and without sun shadows. |
+| Medium | Sky3D is replaced by `LightSky`, a sphere with a gradient, the sun, moving clouds and stars. The sun keeps its shadows up to 45 m, and the glow, the reflections and the lens flare are off. The day cycle and the weather are driven by plain colour values, see [Day cycle and weather](#day-cycle-and-weather). |
+| Low | Like medium, but without sun shadows, so the sun leaves the rooms out: otherwise it would go through the roof. |
 
 The profile comes, in order, from `?quality=low|medium|high` in the URL of the game, from the `riwi_graphics_quality` key of `localStorage`, and from the device: phones and touch devices start in medium and everything else in high. The page and the game share the origin, so the landing page writes that key: the consent dialog lets the visitor choose the quality before entering, and the gear button of the expanded experience changes it and reloads the game. Both advise lowering it when the experience closes, turns black or runs slowly.
 
@@ -259,7 +261,7 @@ The export script also injects `.github/scripts/godot-web-recovery.js` into the 
 The desktop and Android builds open `ui/lobby/lobby.tscn` instead of the campus. The presets add the `installed` feature, and `project.godot` overrides the main scene for it; the web and the editor open the campus directly. The screen is light on purpose, so it works on devices where the campus fails:
 
 - **Analytics permission.** Same rule as the web page: without it the visitor cannot enter. `AnalyticsConsent` keeps the decision under `riwi_analytics_consent`. Withdrawing it deletes the visitor UUID and the queued events and keeps the progress.
-- **Graphics quality.** High, medium or low. Inside the campus, the **Ajustes** button and the back button of Android return to this screen.
+- **Graphics quality.** High, medium or low. A change made inside the campus loads the world again.
 - **Updates.** `GameUpdater` runs here, so a version that cannot open the campus can still be replaced.
 - **Crash report.** `StartupWatch` records how far the start got: `loading`, `building` and `drawing`, until the campus has been drawn for five seconds. If the last start did not finish, the screen lowers the quality to low and shows a report to copy, with the device, the GPU, the stage and the last lines of the log. On Android 11 and later it adds why the system closed the game, and since Android 13 the libraries of a native crash. The game never sends the report, and identifiers are removed from it.
 
@@ -270,6 +272,18 @@ The Android app uses the Mobile renderer, over Vulkan, and falls back to OpenGL 
 `project.godot` also turns off the pipeline cache on phones: the Vulkan driver of the same GPU [can crash when it reads a cache saved by an earlier start](https://forums.imgtec.com/t/powervr-b-series-1-15-6133110-on-bxm-8-256-dimensity-7020-ten-vulkan-driver-issues-with-evidence/4334). Check a change of materials or lights in both renderers, because the Mobile one shows the sun a little softer. To see it on a computer, run the project with `--rendering-method mobile`.
 
 Vulkan compiles a pipeline for each kind of material the first time it is drawn, which takes minutes on that GPU. `RenderWarmup` (in `experience/startup/`) draws one kind per frame behind a loading screen, so the bar moves, and logs the slow ones for the crash report. To keep the number of pipelines low, the app never changes the antialiasing at run time, so the 2x of `project.godot` applies to every quality. Shaders for the app can use two varyings at most, because phones allow 16 and Godot takes the others.
+
+The app uses eight worker threads on every phone (`threading/worker_pool/max_threads.mobile`). With one per core, a phone with few cores can stop forever at the loading screen: the thread that loads the world and the one that draws both wait for a free worker to compile a shader.
+
+### Options while the experience runs
+
+`GraphicsOptions` (in `world/quality/`) keeps three options that change on the spot, on top of the profile:
+
+- **World resolution.** The 3D world is drawn with a share of the pixels of the screen, and the interface stays sharp. A phone starts with the share that is closest to 720 pixels on its short side.
+- **Sun shadows.** On or off in medium and low. In high they stay on, because Sky3D manages them.
+- **Frames per second.** A switch shows the counter and eight buttons choose its place. On the web page, the left and right sides are free of its buttons.
+
+They are in the debug menu everywhere. The installed game also has them in `SettingsPanel`, which the **Ajustes** button and the back button of Android open over the world, so closing it does not load anything.
 
 ## Day cycle and weather
 
@@ -308,8 +322,8 @@ The numbers live in `WeatherCatalog`, the single source of truth. The clear day 
 | Profile | Sky and light | Rain particles at the heaviest rain |
 | --- | --- | --- |
 | High | Sky3D follows the data: it gets the Barranquilla latitude, longitude and time zone, the clock sets its time, and the weather changes its cloud coverage, light energy, exposure and sun disk. The weather fog is the built-in fog of the `Environment`. The sun flare fades under cloud. | 2400 |
-| Medium | The procedural sky takes its colours from `SkyPalette`, greyed and dimmed by the weather. One directional light follows `SunPath` and becomes the moon at night. Fog is the built-in fog. | 700 |
-| Low | Same as medium, with a flat background colour and no sun shadows. | 220, simulated at 30 fps |
+| Medium | The `LightSky` takes its colours from `SkyPalette`, greyed and dimmed by the weather. One directional light follows `SunPath` and becomes the moon at night. Fog is the built-in fog. | 700 |
+| Low | Same as medium, without sun shadows. | 220, simulated at 30 fps |
 
 Medium and Low never run a sky shader that reads the time: the colours and the light are recomputed on the CPU four times per second, or at 30 Hz while the weather fades or lightning flashes. The rain is a `GPUParticles3D` of velocity-aligned quads that follows the camera, never a full-screen pass. The weather is scaled down on phones, not removed.
 

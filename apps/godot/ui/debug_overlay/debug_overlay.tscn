@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://5f8y7s3qr2aq" path="res://ui/theme/textures/icon_fly.png" id="5_fly"]
 [ext_resource type="Texture2D" uid="uid://bkh2t2tn3mwhi" path="res://ui/theme/textures/icon_live.png" id="6_live"]
 [ext_resource type="Theme" path="res://ui/theme/riwi_theme.tres" id="9_theme"]
+[ext_resource type="Script" path="res://ui/settings_panel/graphics_panel.gd" id="10_graphics"]
 
 [node name="DebugOverlay" type="CanvasLayer" unique_id=1148152916]
 layer = 100
@@ -198,6 +199,10 @@ text = "debug.places"
 [node name="Teleports" type="HBoxContainer" parent="Root/Panel/Layout/Scroll/Content/Places/Content" unique_id=1347715257]
 layout_mode = 2
 theme_override_constants/separation = 6
+
+[node name="Graphics" type="VBoxContainer" parent="Root/Panel/Layout/Scroll/Content"]
+layout_mode = 2
+script = ExtResource("10_graphics")
 
 [node name="StatusToggle" type="Button" parent="Root/Panel/Layout/Scroll/Content" unique_id=1013796189]
 layout_mode = 2

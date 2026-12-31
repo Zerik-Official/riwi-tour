@@ -11,6 +11,8 @@ signal finished
 const _SCENE_PATH: String = "res://experience/startup/render_warmup.tscn"
 ## Frames drawn without the world before the first step, so the screen is visible while the driver works.
 const _FRAMES_BEFORE: int = 2
+## Where the bar of the [Lobby] stopped, so this one goes on from there.
+const _FIRST_PROGRESS: float = 0.4
 const _SLOW_STEP_MSEC: int = 1000
 const _LOGGED_STEPS: int = 12
 ## Box that keeps the instance of a step in front of the camera wherever it is.
@@ -38,6 +40,7 @@ func run(world: Node3D) -> void:
 	UiTranslations.ensure_registered()
 	_title.text = tr(&"lobby.title")
 	_label.text = tr(&"lobby.building")
+	_progress.value = _FIRST_PROGRESS
 	var samples: Array[GeometryInstance3D] = _hide_world(world)
 	for frame: int in _FRAMES_BEFORE:
 		await RenderingServer.frame_post_draw
@@ -56,7 +59,7 @@ func run(world: Node3D) -> void:
 					print("[Warmup] %d/%d %s" % [step + 1, samples.size(), slow[-1]])
 			if is_instance_valid(sample):
 				_restore(sample)
-		_progress.value = float(step + 1) / samples.size()
+		_progress.value = lerpf(_FIRST_PROGRESS, 1.0, float(step + 1) / samples.size())
 	for instance: Variant in _instances:
 		if is_instance_valid(instance):
 			_restore(instance)

@@ -25,3 +25,4 @@ func _ready() -> void:
 	for path: NodePath in _LIT_BY_LAMPS:
 		if has_node(path):
 			RoomLighting.receive(get_node(path))
+	RoomLighting.mark_indoors(self)
