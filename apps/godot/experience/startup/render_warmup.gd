@@ -1,7 +1,7 @@
 ## Prepares the graphics of the world behind a loading screen. A Vulkan driver compiles a pipeline for each kind of
 ## material the first time it is drawn, and on some phones each one takes seconds, so drawing the whole world at once
 ## would freeze the first frame for minutes. This draws one kind per frame, shows the progress and records how long the
-## slow ones took. It hides the instances only in the renderer, so the nodes keep their own visibility.
+## slow ones took. The game is silent meanwhile. It hides the instances only in the renderer, so the nodes keep their own visibility.
 class_name RenderWarmup
 extends CanvasLayer
 
@@ -18,11 +18,17 @@ const _LOGGED_STEPS: int = 12
 ## Box that keeps the instance of a step in front of the camera wherever it is.
 const _EVERYWHERE: AABB = AABB(Vector3.ONE * -5000.0, Vector3.ONE * 10000.0)
 
+const _MASTER_BUS: int = 0
+
 var _instances: Array[GeometryInstance3D] = []
 
 @onready var _title: Label = %Title
 @onready var _label: Label = %Label
 @onready var _progress: ProgressBar = %Progress
+
+
+func _exit_tree() -> void:
+	AudioServer.set_bus_mute(_MASTER_BUS, false)
 
 
 ## Returns whether the renderer compiles pipelines, which the Compatibility one does not.
@@ -37,6 +43,7 @@ static func create() -> RenderWarmup:
 
 ## Draws the visible meshes under [param world], kind by kind. It has to be inside the tree.
 func run(world: Node3D) -> void:
+	AudioServer.set_bus_mute(_MASTER_BUS, true)
 	UiTranslations.ensure_registered()
 	_title.text = tr(&"lobby.title")
 	_label.text = tr(&"lobby.building")
