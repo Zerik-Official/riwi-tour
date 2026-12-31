@@ -74,6 +74,27 @@ cd build/web && python -m http.server 8000
 
 A local page is served over `http`, so there a `ws://` URL is allowed.
 
+## Desktop builds
+
+The **Godot App Builds** workflow exports the game for Windows and Linux (x86_64), each as a single file that carries the game package. Started by hand from the **Actions** tab, it only uploads the artifact `godot-desktop-<commit>`. Pushing a version tag also publishes a GitHub release with both files:
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+The tag must look like `v1.2.3`: `godot-set-version.sh` writes it into `application/config/version`, and the game compares that value with the last release.
+
+- **Updates.** When it starts, the game asks the GitHub API for the last release. If it is newer, it offers to update: it downloads the new file, checks it against the SHA-256 that GitHub publishes, replaces itself and opens again. If something fails, the current game stays as it was. The code is in `apps/godot/experience/update/`.
+- **File names.** `riwi-tour-windows-x86_64.exe` and `riwi-tour-linux-x86_64` are the names the game looks for, so a release must keep them.
+- **First start.** The files are not signed, so Windows shows a SmartScreen warning. On Linux the file needs `chmod +x`.
+- **No backend.** These builds are exported without a backend URL. The analytics permission is asked by the web page, and the desktop game has no such screen yet.
+
+To export them locally, with the export templates of both platforms installed:
+
+```bash
+GODOT=/path/to/godot bash .github/scripts/godot-export-desktop.sh apps/godot build/desktop
+```
+
 ## Deploy to Cloudflare
 
 The **Deploy** workflow publishes the web app and the game on every push to `dev` and `main`, and it can be started by hand from the **Actions** tab. `main` is the production site at <https://riwi-tour.zerikapi.site>; `dev` is published as a preview of the same Cloudflare Pages project.

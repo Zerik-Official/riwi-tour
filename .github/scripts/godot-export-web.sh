@@ -17,13 +17,7 @@ output_dir="$(cd "$output_dir" && pwd)"
 loading_css="$(tr -d '\r\n\t' < "$script_dir/godot-web-loading.css")"
 recovery_js="$(tr -d '\r\n\t' < "$script_dir/godot-web-recovery.js")"
 
-# Models that only the Blender scripts read: the game draws the lighter ones they make from them, in props/packed.
-model_sources="world/sede/models/software_factory.glb,world/sede/props/light/*"
-for name in bin chair city_hall_banner city_hall_totem desk fan keyboard monitor mouse remote riwi_totem short_table \
-	tower tower_fan_led tv whiteboard; do
-	model_sources+=",world/sede/props/$name.glb"
-done
-model_sources+=",world/sede/props/city_hall_banner_CityHall.png,world/sede/props/city_hall_totem_CityHall.png"
+source "$script_dir/godot-export-filter.sh"
 
 cat > "$project_dir/export_presets.cfg" <<PRESET
 [preset.0]
@@ -33,7 +27,7 @@ platform="Web"
 runnable=true
 export_filter="all_resources"
 include_filter=""
-exclude_filter="addons/godot_ai/*,tests/*,${model_sources}"
+exclude_filter="${export_exclude_filter}"
 export_path=""
 
 [preset.0.options]

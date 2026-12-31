@@ -1,0 +1,74 @@
+name: Godot App Builds
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - ".github/actions/setup-godot/**"
+      - ".github/scripts/godot-*.sh"
+      - ".github/workflows/godot-apps.yml"
+      - "apps/godot/experience/update/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.8-stable
+  PROJECT_DIR: apps/godot
+  OUTPUT_DIR: build/desktop
+
+jobs:
+  build:
+    name: Export for Windows and Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          export-templates: "true"
+
+      - name: Write the version of the release
+        if: github.ref_type == 'tag'
+        run: bash .github/scripts/godot-set-version.sh "$PROJECT_DIR" "$GITHUB_REF_NAME"
+
+      - name: Import project
+        run: bash .github/scripts/godot-prepare-project.sh "$PROJECT_DIR"
+
+      - name: Export the desktop builds
+        run: bash .github/scripts/godot-export-desktop.sh "$PROJECT_DIR" "$OUTPUT_DIR"
+
+      - name: Upload the desktop builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-desktop-${{ github.sha }}
+          path: ${{ env.OUTPUT_DIR }}
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the desktop builds
+        uses: actions/download-artifact@v4
+        with:
+          name: godot-desktop-${{ github.sha }}
+          path: desktop
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" desktop/* --verify-tag --title "RIWI Tour ${GITHUB_REF_NAME#v}" --generate-notes

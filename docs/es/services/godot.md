@@ -19,6 +19,7 @@ apps/godot/
 ├── experience/                       # Identidad, progreso y backend
 │   ├── analytics/                    # AnalyticsSession: consentimiento, UUID, id de sesión y conexión al backend
 │   ├── bridge/                       # PageBridge, PageMessage y LayoutController: hablan con la página web
+│   ├── update/                       # GameUpdater: offers and installs the new versions of the desktop builds
 │   ├── experience_session.gd         # Orquesta el progreso y el flujo de arranque
 │   ├── uuid_v4.gd                    # Genera y valida UUID v4
 │   ├── session_context.gd            # Datos compartidos por los estados de arranque

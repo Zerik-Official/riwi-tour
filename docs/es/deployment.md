@@ -74,6 +74,27 @@ cd build/web && python -m http.server 8000
 
 Una página local se sirve por `http`, así que ahí se permite una URL `ws://`.
 
+## Builds de escritorio
+
+El workflow **Godot App Builds** exporta el juego para Windows y Linux (x86_64), cada uno como un único archivo que lleva dentro el paquete del juego. Iniciado a mano desde la pestaña **Actions**, solo sube el artefacto `godot-desktop-<commit>`. Al subir un tag de versión también publica una release de GitHub con los dos archivos:
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+El tag debe tener la forma `v1.2.3`: `godot-set-version.sh` lo escribe en `application/config/version`, y el juego compara ese valor con la última release.
+
+- **Actualizaciones.** Al iniciar, el juego consulta la última release en la API de GitHub. Si es más nueva, ofrece actualizar: descarga el archivo, lo compara con el SHA-256 que publica GitHub, se reemplaza y se vuelve a abrir. Si algo falla, el juego actual queda como estaba. El código está en `apps/godot/experience/update/`.
+- **Nombres de los archivos.** `riwi-tour-windows-x86_64.exe` y `riwi-tour-linux-x86_64` son los nombres que busca el juego, así que cada release debe conservarlos.
+- **Primer inicio.** Los archivos no están firmados, así que Windows muestra un aviso de SmartScreen. En Linux el archivo necesita `chmod +x`.
+- **Sin backend.** Estas builds se exportan sin URL del backend. El permiso de analítica lo pide la página web, y el juego de escritorio todavía no tiene esa pantalla.
+
+Para exportarlas en local, con las plantillas de exportación de ambas plataformas instaladas:
+
+```bash
+GODOT=/ruta/a/godot bash .github/scripts/godot-export-desktop.sh apps/godot build/desktop
+```
+
 ## Desplegar en Cloudflare
 
 El workflow **Deploy** publica la web y el juego en cada push a `dev` y `main`, y puede lanzarse a mano desde la pestaña **Actions**. `main` es el sitio de producción en <https://riwi-tour.zerikapi.site>; `dev` se publica como vista previa del mismo proyecto de Cloudflare Pages.

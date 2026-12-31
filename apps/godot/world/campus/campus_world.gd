@@ -7,6 +7,7 @@
 ## [InteractionSounds].
 ## The partner wall is hidden and disabled, with its collision, until it gets a place that does not block the campus.
 ## The computers of the software factory are used through [ComputerFocus].
+## The desktop builds offer the newer versions of the game, see [GameUpdater].
 ## The debug overlay changes the weather and the time, and takes the visitor to the software factory or up in the air over
 ## the campus.
 extends Node3D
@@ -48,6 +49,7 @@ const _ROOFED_SHARP_SHADOW: float = 0.06
 @onready var _rain_sounds: RainSounds = $RainSounds
 @onready var _footsteps: Footsteps = $Footsteps
 @onready var _interaction_sounds: InteractionSounds = $InteractionSounds
+@onready var _game_updater: GameUpdater = $GameUpdater
 
 var _street_position: Vector3
 var _street_yaw: float
@@ -109,6 +111,7 @@ func _ready() -> void:
 	_interest_form.submitted.connect(func(_campus: String, _ref: String) -> void: _room_tracker.notify_registration_submitted())
 	_display_director.start(BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url()))
 	_exterior.model_added.connect(_display_director.add_model)
+	_game_updater.start()
 
 
 func _on_indoors_changed(is_inside: bool) -> void:
