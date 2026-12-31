@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/fps_counter/fps_counter.gd" id="1_counter"]
+[ext_resource type="Theme" uid="uid://6fergmrwhlc8" path="res://ui/theme/riwi_theme.tres" id="2_theme"]
+
+[node name="FpsCounter" type="CanvasLayer"]
+process_mode = 3
+layer = 98
+script = ExtResource("1_counter")
+
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(88, 0)
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"CardPanel"
+
+[node name="Label" type="Label" parent="Panel"]
+auto_translate_mode = 2
+layout_mode = 2
+text = "60 FPS"
+horizontal_alignment = 1

@@ -7,6 +7,7 @@
 ## [InteractionSounds].
 ## The partner wall is hidden and disabled, with its collision, until it gets a place that does not block the campus.
 ## The computers of the software factory are used through [ComputerFocus].
+## In the installed game a button opens the [SettingsPanel]. The [GraphicsOptions] apply while the experience runs.
 ## The debug overlay changes the weather and the time, and takes the visitor to the software factory or up in the air over
 ## the campus.
 extends Node3D
@@ -16,12 +17,13 @@ const _SEDE: StringName = &"sede"
 const _AERIAL: StringName = &"aerial"
 const _AERIAL_POSITION: Vector3 = Vector3(24.0, 44.0, -16.0)
 const _AERIAL_TARGET: Vector3 = Vector3(-24.0, 0.0, 24.0)
-const _STREET_SHADOW_DISTANCE: float = 90.0
 const _INDOOR_SHADOW_DISTANCE: float = 25.0
 ## Share of the shadow distance drawn sharp near the camera. A smaller share under the roof keeps the edges of the sun
 ## clean on the sides of the windows; in the street it would mark the walls with stripes.
 const _STREET_SHARP_SHADOW: float = 0.2
 const _ROOFED_SHARP_SHADOW: float = 0.06
+## Seconds drawing the world after which its start counts as finished, see [StartupWatch].
+const _STABLE_SECONDS: float = 5.0
 
 @onready var _sky: Sky3D = $Sky3D
 @onready var _sun: DirectionalLight3D = $Sky3D/SunLight
@@ -48,7 +50,9 @@ const _ROOFED_SHARP_SHADOW: float = 0.06
 @onready var _rain_sounds: RainSounds = $RainSounds
 @onready var _footsteps: Footsteps = $Footsteps
 @onready var _interaction_sounds: InteractionSounds = $InteractionSounds
+@onready var _settings: SettingsPanel = $SettingsPanel
 
+var _quality: RenderQuality
 var _street_position: Vector3
 var _street_yaw: float
 
@@ -56,7 +60,10 @@ var _street_yaw: float
 func _ready() -> void:
 	TouchScale.follow(get_window())
 	var quality: RenderQuality = RenderQuality.new(BrowserStorage.new())
+	_quality = quality
 	var world_environment: WorldEnvironment = quality.apply(self, _sky, _sun, _sun_flare)
+	GraphicsOptions.shared().changed.connect(_apply_graphics)
+	_apply_graphics()
 	_night_lights.start(quality)
 	_exterior.model_added.connect(_night_lights.add_model)
 	_exterior.model_added.connect(_interaction_sounds.add_model)
@@ -109,10 +116,34 @@ func _ready() -> void:
 	_interest_form.submitted.connect(func(_campus: String, _ref: String) -> void: _room_tracker.notify_registration_submitted())
 	_display_director.start(BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url()))
 	_exterior.model_added.connect(_display_director.add_model)
+	_settings.leaving.connect(_analytics.report_exit.bind("user_exit"))
+	_settings.explore_requested.connect(_debug_overlay.toggle)
+	if OS.has_feature("installed"):
+		_watch_first_frames()
+
+
+func _watch_first_frames() -> void:
+	StartupWatch.reach(StartupWatch.DRAWING)
+	if RenderWarmup.is_needed():
+		var warmup: RenderWarmup = RenderWarmup.create()
+		add_child(warmup)
+		warmup.run(self)
+		await warmup.finished
+	get_tree().create_timer(_STABLE_SECONDS).timeout.connect(StartupWatch.finish)
+
+
+func _apply_graphics() -> void:
+	GraphicsOptions.shared().apply_scale(get_viewport())
+	if not _quality.has_shadow_choice():
+		return
+	_sun.shadow_enabled = GraphicsOptions.shared().shadows(_quality.sun_shadows())
+	RoomLighting.limit_sun(_sun)
 
 
 func _on_indoors_changed(is_inside: bool) -> void:
-	_sun.directional_shadow_max_distance = _INDOOR_SHADOW_DISTANCE if is_inside else _STREET_SHADOW_DISTANCE
+	_sun.directional_shadow_max_distance = (
+		_INDOOR_SHADOW_DISTANCE if is_inside else _quality.street_shadow_distance()
+	)
 
 
 func _on_roof_changed(is_roofed: bool) -> void:

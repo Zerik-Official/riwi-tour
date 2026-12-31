@@ -1,7 +1,66 @@
 [gd_scene format=3 uid="uid://dyc321jhl8k2v"]
 
 [ext_resource type="PackedScene" uid="uid://cwe2xd4pajq3s" path="res://world/fabrica/models/fabrica_cultura.glb" id="1_model"]
+[ext_resource type="Script" path="res://world/night/night_spill.gd" id="2_spill"]
 
 [node name="FabricaLevel" type="Node3D" unique_id=1846203517]
 
 [node name="FabricaCultura" parent="." unique_id=902741563 instance=ExtResource("1_model")]
+
+[node name="PassageSpill" type="Node3D" parent="."]
+script = ExtResource("2_spill")
+
+[node name="Spill1" type="SpotLight3D" parent="PassageSpill"]
+transform = Transform3D(-1, 0, 0, 0, 0.78801, 0.61566, 0, 0.61566, -0.78801, -22.0, 4.2, 20.6)
+light_cull_mask = 1
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 20.0
+spot_range = 17.0
+spot_attenuation = 0.9
+spot_angle = 62.0
+spot_angle_attenuation = 0.6
+
+[node name="Spill2" type="SpotLight3D" parent="PassageSpill"]
+transform = Transform3D(-1, 0, 0, 0, 0.78801, 0.61566, 0, 0.61566, -0.78801, -28.0, 4.2, 20.6)
+light_cull_mask = 1
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 20.0
+spot_range = 17.0
+spot_attenuation = 0.9
+spot_angle = 62.0
+spot_angle_attenuation = 0.6
+
+[node name="Spill3" type="SpotLight3D" parent="PassageSpill"]
+transform = Transform3D(-1, 0, 0, 0, 0.78801, 0.61566, 0, 0.61566, -0.78801, -34.0, 4.2, 20.6)
+light_cull_mask = 1
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 20.0
+spot_range = 17.0
+spot_attenuation = 0.9
+spot_angle = 62.0
+spot_angle_attenuation = 0.6
+
+[node name="Spill4" type="SpotLight3D" parent="PassageSpill"]
+transform = Transform3D(-1, 0, 0, 0, 0.78801, 0.61566, 0, 0.61566, -0.78801, -47.85, 4.2, 20.6)
+light_cull_mask = 1
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 20.0
+spot_range = 17.0
+spot_attenuation = 0.9
+spot_angle = 62.0
+spot_angle_attenuation = 0.6
+
+[node name="Spill5" type="SpotLight3D" parent="PassageSpill"]
+transform = Transform3D(-1, 0, 0, 0, 0.78801, 0.61566, 0, 0.61566, -0.78801, -57.8, 4.2, 20.6)
+light_cull_mask = 1
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 20.0
+spot_range = 17.0
+spot_attenuation = 0.9
+spot_angle = 62.0
+spot_angle_attenuation = 0.6

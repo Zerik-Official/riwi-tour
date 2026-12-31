@@ -6,7 +6,7 @@ El juego corre en un `<iframe>` de la página web, servido desde el mismo origen
 
 - Cada mensaje es un objeto JSON con un `type` que empieza por `riwi:` y `version: 1`. Todo lo demás se ignora.
 - El juego solo acepta mensajes cuya fuente es su ventana padre y cuyo origen es el suyo. La página hace lo mismo con el iframe y envía con su propio origen como destino, así que ningún otro sitio puede leer ni inyectar mensajes.
-- Sin ventana padre, que es el caso del editor, de escritorio y de las pruebas, el puente queda inerte. Entonces el editor y la versión de escritorio hacen seguimiento como si el visitante hubiera aceptado, y un juego abierto solo en un navegador no lo hace.
+- Sin ventana padre, que es el caso del editor, de escritorio y de las pruebas, el puente queda inerte. Entonces el editor hace seguimiento como si el visitante hubiera aceptado, el juego instalado sigue lo que el visitante eligió en su [primera pantalla](services/godot.md#primera-pantalla-del-juego-instalado), y un juego abierto solo en un navegador no lo hace.
 
 ## Mensajes
 

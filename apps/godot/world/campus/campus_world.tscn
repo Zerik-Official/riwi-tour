@@ -42,6 +42,8 @@
 [ext_resource type="Script" uid="uid://06tqra0f0mhe" path="res://world/audio/interaction_sounds.gd" id="43_sounds"]
 [ext_resource type="Script" uid="uid://blms7my0rgk4o" path="res://world/audio/rain_sounds.gd" id="44_rain_sounds"]
 [ext_resource type="Script" uid="uid://pw2bob0lhk0l" path="res://world/ground/wet_ground.gd" id="wet_ground"]
+[ext_resource type="PackedScene" path="res://ui/settings_panel/settings_panel.tscn" id="60_lobby"]
+[ext_resource type="PackedScene" path="res://ui/fps_counter/fps_counter.tscn" id="61_fps"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -288,3 +290,7 @@ bridge = NodePath("../PageBridge")
 script = ExtResource("38_interaction")
 visitor = NodePath("../Visitor")
 prompt = NodePath("../ActionPrompt")
+
+[node name="SettingsPanel" parent="." instance=ExtResource("60_lobby")]
+
+[node name="FpsCounter" parent="." instance=ExtResource("61_fps")]

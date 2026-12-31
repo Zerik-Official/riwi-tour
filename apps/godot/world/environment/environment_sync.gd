@@ -98,8 +98,8 @@ func _process(delta: float) -> void:
 
 
 ## Starts the synchronisation for the sky that [param world_environment] holds. The sky is the Sky3D node on the high
-## tier and the plain background that [RenderQuality] built on the others. [param sun] is the light that follows the
-## sun and [param rain] receives the particle budget of the tier.
+## tier and the background with a [LightSky] that [RenderQuality] built on the others. [param sun] is the light that
+## follows the sun and [param rain] receives the particle budget of the tier.
 func start(quality: RenderQuality, world_environment: WorldEnvironment, sun: DirectionalLight3D, flare: SunFlare,
 		rain: RainEffect) -> void:
 	_rain = rain
@@ -151,7 +151,7 @@ func _create_applier(quality: RenderQuality, world_environment: WorldEnvironment
 		flare: SunFlare) -> AtmosphereApplier:
 	if quality.tier == RenderQuality.Tier.HIGH:
 		return Sky3DAtmosphere.new(world_environment as Sky3D, flare)
-	return SimpleSkyAtmosphere.new(world_environment.environment, sun)
+	return SimpleSkyAtmosphere.new(world_environment.environment, sun, world_environment.get_child(0) as LightSky)
 
 
 func _apply() -> void:

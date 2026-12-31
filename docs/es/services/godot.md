@@ -1,6 +1,6 @@
 # Juego (Godot)
 
-El tour 3D de la sede. Es un proyecto de Godot 4.8 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web, con Jolt como motor de física.
+El tour 3D de la sede. Es un proyecto de Godot 4.8 escrito en GDScript tipado, renderizado con GL Compatibility para que funcione en Web (la app de Android usa el [renderer Mobile](#renderer-de-la-app-de-android)), con Jolt como motor de física.
 
 ## Estado
 
@@ -19,6 +19,8 @@ apps/godot/
 ├── experience/                       # Identidad, progreso y backend
 │   ├── analytics/                    # AnalyticsSession: consentimiento, UUID, id de sesión y conexión al backend
 │   ├── bridge/                       # PageBridge, PageMessage y LayoutController: hablan con la página web
+│   ├── startup/                      # StartupWatch, CrashReport and RenderWarmup: how the installed game opens
+│   ├── update/                       # GameUpdater: offers and installs the new versions of the installed game
 │   ├── experience_session.gd         # Orquesta el progreso y el flujo de arranque
 │   ├── uuid_v4.gd                    # Genera y valida UUID v4
 │   ├── session_context.gd            # Datos compartidos por los estados de arranque
@@ -36,6 +38,8 @@ apps/godot/
 ├── ui/
 │   ├── touch_controls/               # Joystick, área de mirada y botón de salto
 │   ├── debug_overlay/                # Menú de F1: clima, hora, vuelo, destinos y estado
+│   ├── fps_counter/                  # Fotogramas por segundo, en el lugar que elige el visitante
+│   ├── settings_panel/               # Ajustes del juego instalado sobre el mundo
 │   ├── resume_prompt/                # Continuar o empezar de nuevo
 │   ├── theme/                        # Tema de los paneles y sus texturas
 │   ├── touch_scale.gd                # Agranda la interfaz en los teléfonos
@@ -243,14 +247,45 @@ El shader de Sky3D lee la hora y la dirección del sol, así que Godot redibuja 
 | Perfil | Qué dibuja |
 | --- | --- |
 | Alta | Todo: Sky3D con nubes y ciclo de día, glow y lens flare. |
-| Media | Sky3D se reemplaza por el cielo procedural de Godot, un degradado con el sol. El sol conserva sus sombras, y no hay glow, reflejos ni lens flare. El ciclo de día y el clima se manejan con valores de color planos, ver [Ciclo de día y clima](#ciclo-de-dia-y-clima). |
-| Baja | Como la media, pero con un color de cielo plano y sin sombras del sol. |
+| Media | Sky3D se reemplaza por `LightSky`, una esfera con un degradado, el sol, nubes que se mueven y estrellas. El sol conserva sus sombras hasta 45 m, y no hay glow, reflejos ni lens flare. El ciclo de día y el clima se manejan con valores de color planos, ver [Ciclo de día y clima](#ciclo-de-dia-y-clima). |
+| Baja | Como la media, pero sin sombras del sol, así que el sol no ilumina las salas: si no, atravesaría el techo. |
 
-El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de la clave `riwi_graphics_quality` de `localStorage` y del dispositivo: los táctiles empiezan en media y el resto en alta. La página y el juego comparten el origen, así que la landing escribe esa clave: el diálogo de consentimiento deja elegir la calidad antes de entrar, y el botón de engranaje de la experiencia expandida la cambia y recarga el juego. Ambos aconsejan bajarla si la experiencia se cierra, se ve en negro o va lenta.
+El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de la clave `riwi_graphics_quality` de `localStorage` y del dispositivo: los teléfonos y los táctiles empiezan en media y el resto en alta. La página y el juego comparten el origen, así que la landing escribe esa clave: el diálogo de consentimiento deja elegir la calidad antes de entrar, y el botón de engranaje de la experiencia expandida la cambia y recarga el juego. Ambos aconsejan bajarla si la experiencia se cierra, se ve en negro o va lenta.
 
 Los perfiles más ligeros también protegen el muro de aliados. Las texturas descargadas en ejecución se reducen a 1024 px en alta, 512 px en media y 256 px en baja (`RenderQuality.texture_max_size()`).
 
 El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL pone `riwi_graphics_quality` en `low`, recarga una vez y, si vuelve a ocurrir, muestra un aviso con el nombre de la GPU y un botón "Reintentar". Cuando el navegador tiene WebGL2 desactivado, algo que Chrome hace tras varios fallos de la GPU, explica que hay que cerrar el navegador por completo y volver a abrirlo.
+
+## Primera pantalla del juego instalado
+
+Las builds de escritorio y Android abren `ui/lobby/lobby.tscn` en vez de la sede. Los presets añaden la característica `installed`, y `project.godot` cambia la escena principal para ella; la web y el editor abren la sede directamente. La pantalla es liviana a propósito, para que funcione en los dispositivos donde la sede falla:
+
+- **Permiso de analítica.** La misma regla de la página web: sin él, el visitante no puede entrar. `AnalyticsConsent` guarda la decisión en `riwi_analytics_consent`. Retirarlo borra el UUID del visitante y los eventos en cola, y conserva el progreso.
+- **Calidad gráfica.** Alta, media o baja. Un cambio hecho dentro de la sede vuelve a cargar el mundo.
+- **Actualizaciones.** `GameUpdater` corre aquí, así que una versión que no logra abrir la sede todavía se puede reemplazar.
+- **Informe del cierre.** `StartupWatch` anota hasta dónde llegó el arranque: `loading`, `building` y `drawing`, hasta que la sede lleva cinco segundos dibujándose. Si el último arranque no terminó, la pantalla baja la calidad a baja y muestra un informe para copiar, con el dispositivo, la GPU, la etapa y las últimas líneas del registro. Desde Android 11 añade por qué el sistema cerró el juego, y desde Android 13 las librerías de un cierre nativo. El juego nunca envía el informe, y se le quitan los identificadores.
+
+## Renderer de la app de Android
+
+La app de Android usa el renderer Mobile, sobre Vulkan, y pasa a OpenGL en los teléfonos sin Vulkan. El controlador OpenGL de la PowerVR BXM-8-256, la GPU de teléfonos como el Moto G54 y el G73, cierra, según los reportes, los juegos de Godot en cuanto dibujan una malla con el renderer Compatibility ([godot#91916](https://github.com/godotengine/godot/issues/91916)), así que bajar la calidad no ayuda. La build web sí abre en esos teléfonos, porque el navegador traduce antes los shaders, aunque la calidad alta puede perder el contexto WebGL.
+
+`project.godot` también apaga la caché de pipelines en los teléfonos: el controlador Vulkan de la misma GPU [puede cerrarse al leer una caché guardada por un arranque anterior](https://forums.imgtec.com/t/powervr-b-series-1-15-6133110-on-bxm-8-256-dimensity-7020-ten-vulkan-driver-issues-with-evidence/4334). Revisa en los dos renderers cualquier cambio de materiales o luces, porque Mobile muestra el sol un poco más suave. Para verlo en un computador, ejecuta el proyecto con `--rendering-method mobile`.
+
+Vulkan compila un pipeline por cada tipo de material la primera vez que se dibuja, y en esa GPU eso tarda minutos. `RenderWarmup` (en `experience/startup/`) dibuja un tipo por cuadro detrás de una pantalla de carga, para que la barra avance, y anota los lentos para el informe del cierre. Para tener pocos pipelines, la app nunca cambia el antialiasing en ejecución, así que el 2x de `project.godot` vale para todas las calidades. Los shaders de la app pueden usar dos varyings como máximo, porque los teléfonos admiten 16 y Godot ocupa los demás.
+
+La app usa ocho hilos de trabajo en todos los teléfonos (`threading/worker_pool/max_threads.mobile`). Con uno por núcleo, un teléfono con pocos núcleos puede quedarse para siempre en la pantalla de carga: el hilo que carga el mundo y el que dibuja esperan los dos a que uno libre compile un shader.
+
+La regulación de fotogramas de Android (Swappy) está apagada. Baja los FPS a un escalón estable cuando los fotogramas son lentos, y tras la larga preparación de los gráficos un Moto G54 se quedaba en 15 FPS hasta salir de la app y volver. El juego no suena hasta que esa preparación termina.
+
+### Opciones durante la experiencia
+
+`GraphicsOptions` (en `world/quality/`) guarda tres opciones que cambian al momento, por encima del perfil:
+
+- **Resolución del mundo.** El mundo 3D se dibuja con una parte de los píxeles de la pantalla y la interfaz sigue nítida. Un teléfono empieza con la parte más cercana a 720 píxeles en su lado corto.
+- **Sombras del sol.** Encendidas o apagadas en media y baja. En alta siempre están, porque las maneja Sky3D.
+- **Fotogramas por segundo.** Un interruptor muestra el contador y ocho botones eligen su lugar. En la página web, los lados izquierdo y derecho están libres de sus botones.
+
+Están en el menú de depuración en todas partes. El juego instalado también las tiene en `SettingsPanel`, que el botón **Ajustes** y el botón atrás de Android abren sobre el mundo, así que cerrarlo no carga nada.
 
 ## Ciclo de día y clima
 
@@ -289,8 +324,8 @@ Los números viven en `WeatherCatalog`, la única fuente de verdad. El día desp
 | Perfil | Cielo y luz | Partículas de lluvia con la lluvia más fuerte |
 | --- | --- | --- |
 | Alta | Sky3D sigue los datos: recibe la latitud, la longitud y la zona horaria de Barranquilla, el reloj le pone la hora y el clima cambia su cobertura de nubes, la energía de la luz, la exposición y el disco solar. La niebla del clima es la niebla integrada del `Environment`. El destello del sol se apaga con las nubes. | 2400 |
-| Media | El cielo procedural toma sus colores de `SkyPalette`, grises y atenuados por el clima. Una luz direccional sigue a `SunPath` y hace de luna de noche. La niebla es la integrada. | 700 |
-| Baja | Igual que la media, con un color de fondo plano y sin sombras del sol. | 220, simuladas a 30 fps |
+| Media | El `LightSky` toma sus colores de `SkyPalette`, grises y atenuados por el clima. Una luz direccional sigue a `SunPath` y hace de luna de noche. La niebla es la integrada. | 700 |
+| Baja | Igual que la media, sin sombras del sol. | 220, simuladas a 30 fps |
 
 Media y Baja nunca ejecutan un shader de cielo que lea el tiempo: los colores y la luz se recalculan en la CPU cuatro veces por segundo, o a 30 Hz mientras el clima cambia o cae un relámpago. La lluvia es un `GPUParticles3D` de quads alineados con la velocidad que sigue a la cámara, nunca una pasada a pantalla completa. En los teléfonos el clima se reduce, no se quita.
 
@@ -309,7 +344,7 @@ Las horas forzadas son las 22:00 para `night`, las 06:15 para `dawn`, las 10:30 
 
 - **Tiempo real.** El ciclo de día corre en tiempo real con el reloj real como punto de partida. El ciclo anterior de 120 minutos por día desaparece. Un ciclo más rápido para demos se puede añadir después sin tocar el flujo de datos.
 - **Lluvia envolvente.** `RainSounds` cambia lo que se oye según el lugar: afuera la lluvia abierta; bajo techo, las gotas sobre la cubierta, más fuertes cuanto más adentro, y la lluvia de la calle entrando desde cada puerta, ventana o arco. Una puerta abierta deja pasar más. Junto al borde de un techo se oye gotear.
-- **Luces del campus.** `NightLights` enciende de noche las farolas más cercanas y `LitSign` las letras del letrero de RIWI, cada una con su color.
+- **Luces del campus.** `NightLights` enciende de noche todas las farolas: cada una deja un círculo de luz en el suelo, y las más cercanas son luces reales sin sombras, ocho en alta, tres en media y ninguna en baja. `NightSpill` ilumina la plaza desde el pasillo cubierto, y `LitSign` las letras del letrero de RIWI, cada una con su color.
 - **Piso mojado.** `WetGround` oscurece y hace brillar las calles en unos segundos de lluvia y las deja secar poco a poco. `Puddles` es una lámina de agua que solo se dibuja con el piso mojado: en Alta refleja lo que hay en pantalla, en Media solo el cielo y en Baja no hay. `RainSplashes` rompe las gotas donde caen, con un rayo desde arriba, así que nada salpica bajo techo.
 - **Baja.** Baja conserva el clima en color, niebla y una lluvia ligera en lugar de quitarlo.
 - **Suelo mojado.** No se hizo: exigiría cambiar los materiales de los modelos GLB.
