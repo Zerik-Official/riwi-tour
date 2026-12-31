@@ -27,6 +27,7 @@ cat > "$project_dir/export_presets.cfg" <<PRESET
 name="Android"
 platform="Android"
 runnable=true
+custom_features="installed"
 export_filter="all_resources"
 include_filter=""
 exclude_filter="${export_exclude_filter}"
@@ -46,6 +47,7 @@ package/name="RIWI Tour"
 package/signed=true
 screen/immersive_mode=true
 permissions/internet=true
+permissions/vibrate=true
 PRESET
 
 "$GODOT" --headless --path "$project_dir" --export-release "Android" "$output_dir/riwi-tour-android.apk"

@@ -13,6 +13,8 @@ config_version=5
 config/name="RIWI Tour"
 config/version="0.1.0"
 run/main_scene="res://world/campus/campus_world.tscn"
+run/main_scene.installed="res://ui/lobby/lobby.tscn"
+run/flush_stdout_on_print.installed=true
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.0901961, 0.117647, 0.290196, 1)
 boot_splash/image="res://ui/splash/riwi_splash.png"
@@ -22,6 +24,10 @@ config/icon="res://icon.svg"
 
 UpdateStarter="*res://experience/update/update_startup.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+
+[debug]
+
+file_logging/enable_file_logging.mobile=true
 
 [display]
 

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/lobby/lobby_return.gd" id="1_return"]
+[ext_resource type="Theme" uid="uid://6fergmrwhlc8" path="res://ui/theme/riwi_theme.tres" id="2_theme"]
+
+[node name="LobbyReturn" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_return")
+
+[node name="Button" type="Button" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 116.0
+offset_bottom = 60.0
+focus_mode = 0
+theme = ExtResource("2_theme")

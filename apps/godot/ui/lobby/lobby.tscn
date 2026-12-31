@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/lobby/lobby.gd" id="1_lobby"]
+[ext_resource type="Theme" uid="uid://6fergmrwhlc8" path="res://ui/theme/riwi_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://ui/update_prompt/update_prompt.tscn" id="3_update"]
+[ext_resource type="Script" path="res://experience/update/game_updater.gd" id="4_updater"]
+
+[node name="Lobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_lobby")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.0901961, 0.117647, 0.290196, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 12.0
+offset_bottom = -12.0
+horizontal_scroll_mode = 0
+
+[node name="Center" type="CenterContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Panel" type="PanelContainer" parent="Scroll/Center"]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Scroll/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Content" type="VBoxContainer" parent="Scroll/Center/Panel/Margin"]
+layout_mode = 2
+custom_minimum_size = Vector2(400, 0)
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Scroll/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CrashBox" type="PanelContainer" parent="Scroll/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Box" type="VBoxContainer" parent="Scroll/Center/Panel/Margin/Content/CrashBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CrashMessage" type="Label" parent="Scroll/Center/Panel/Margin/Content/CrashBox/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="CrashReport" type="Label" parent="Scroll/Center/Panel/Margin/Content/CrashBox/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+autowrap_mode = 3
+max_lines_visible = 7
+
+[node name="CopyButton" type="Button" parent="Scroll/Center/Panel/Margin/Content/CrashBox/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+
+[node name="ChoiceBox" type="VBoxContainer" parent="Scroll/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Consent" type="Label" parent="Scroll/Center/Panel/Margin/Content/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="QualityHeading" type="Label" parent="Scroll/Center/Panel/Margin/Content/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+
+[node name="Qualities" type="HBoxContainer" parent="Scroll/Center/Panel/Margin/Content/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="QualityAdvice" type="Label" parent="Scroll/Center/Panel/Margin/Content/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+autowrap_mode = 3
+
+[node name="EnterButton" type="Button" parent="Scroll/Center/Panel/Margin/Content/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+theme_type_variation = &"PrimaryButton"
+
+[node name="PolicyButton" type="Button" parent="Scroll/Center/Panel/Margin/Content/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+
+[node name="WithdrawButton" type="Button" parent="Scroll/Center/Panel/Margin/Content/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+
+[node name="ExitButton" type="Button" parent="Scroll/Center/Panel/Margin/Content/ChoiceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+
+[node name="LoadingBox" type="VBoxContainer" parent="Scroll/Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LoadingLabel" type="Label" parent="Scroll/Center/Panel/Margin/Content/LoadingBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Progress" type="ProgressBar" parent="Scroll/Center/Panel/Margin/Content/LoadingBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 28)
+max_value = 1.0
+step = 0.001
+
+[node name="UpdatePrompt" parent="." instance=ExtResource("3_update")]
+
+[node name="GameUpdater" type="Node" parent="." node_paths=PackedStringArray("prompt")]
+script = ExtResource("4_updater")
+prompt = NodePath("../UpdatePrompt")

@@ -19,6 +19,7 @@ apps/godot/
 ├── experience/                       # Identity, progress and backend
 │   ├── analytics/                    # AnalyticsSession: consent, UUID, session id and backend connection
 │   ├── bridge/                       # PageBridge, PageMessage and LayoutController: talk to the web page
+│   ├── startup/                      # StartupWatch and CrashReport: what happened when the installed game did not open
 │   ├── update/                       # GameUpdater: offers and installs the new versions of the installed game
 │   ├── experience_session.gd         # Orchestrates the progress and the startup flow
 │   ├── uuid_v4.gd                    # Generates and validates UUID v4 values
@@ -252,6 +253,15 @@ The profile comes, in order, from `?quality=low|medium|high` in the URL of the g
 The lighter profiles also protect the partner wall. The textures downloaded at run time are shrunk to 1024 px in high, 512 px in medium and 256 px in low (`RenderQuality.texture_max_size()`).
 
 The export script also injects `.github/scripts/godot-web-recovery.js` into the page. It caps the pixel ratio (1.5 on touch devices and 1 in the low profile), and when the browser loses the WebGL context it sets `riwi_graphics_quality` to `low`, reloads once and, if it happens again, shows a notice with the name of the GPU and a "Reintentar" button. When the browser has WebGL2 disabled, which Chrome does after the GPU fails several times, it explains that the browser has to be closed and opened again.
+
+## First screen of the installed game
+
+The desktop and Android builds open `ui/lobby/lobby.tscn` instead of the campus. The presets add the `installed` feature, and `project.godot` overrides the main scene for it; the web and the editor open the campus directly. The screen is light on purpose, so it works on devices where the campus fails:
+
+- **Analytics permission.** Same rule as the web page: without it the visitor cannot enter. `AnalyticsConsent` keeps the decision under `riwi_analytics_consent`. Withdrawing it deletes the visitor UUID and the queued events and keeps the progress.
+- **Graphics quality.** High, medium or low. Inside the campus, the **Ajustes** button and the back button of Android return to this screen.
+- **Updates.** `GameUpdater` runs here, so a version that cannot open the campus can still be replaced.
+- **Crash report.** `StartupWatch` records how far the start got: `loading`, `building` and `drawing`, until the campus has been drawn for five seconds. If the last start did not finish, the screen lowers the quality to low and shows a report to copy, with the device, the GPU, the stage and the last lines of the log. On Android 11 and later it adds why the system closed the game, and since Android 13 the libraries of a native crash. The game never sends the report, and identifiers are removed from it.
 
 ## Day cycle and weather
 

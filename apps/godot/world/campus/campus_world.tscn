@@ -42,8 +42,7 @@
 [ext_resource type="Script" uid="uid://06tqra0f0mhe" path="res://world/audio/interaction_sounds.gd" id="43_sounds"]
 [ext_resource type="Script" uid="uid://blms7my0rgk4o" path="res://world/audio/rain_sounds.gd" id="44_rain_sounds"]
 [ext_resource type="Script" uid="uid://pw2bob0lhk0l" path="res://world/ground/wet_ground.gd" id="wet_ground"]
-[ext_resource type="PackedScene" path="res://ui/update_prompt/update_prompt.tscn" id="60_update"]
-[ext_resource type="Script" path="res://experience/update/game_updater.gd" id="61_updater"]
+[ext_resource type="PackedScene" path="res://ui/lobby/lobby_return.tscn" id="60_lobby"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k6t7y"]
 shader = ExtResource("2_ym3kr")
@@ -291,8 +290,4 @@ script = ExtResource("38_interaction")
 visitor = NodePath("../Visitor")
 prompt = NodePath("../ActionPrompt")
 
-[node name="UpdatePrompt" parent="." instance=ExtResource("60_update")]
-
-[node name="GameUpdater" type="Node" parent="." node_paths=PackedStringArray("prompt")]
-script = ExtResource("61_updater")
-prompt = NodePath("../UpdatePrompt")
+[node name="LobbyReturn" parent="." instance=ExtResource("60_lobby")]

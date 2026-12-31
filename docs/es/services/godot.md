@@ -19,6 +19,7 @@ apps/godot/
 ├── experience/                       # Identidad, progreso y backend
 │   ├── analytics/                    # AnalyticsSession: consentimiento, UUID, id de sesión y conexión al backend
 │   ├── bridge/                       # PageBridge, PageMessage y LayoutController: hablan con la página web
+│   ├── startup/                      # StartupWatch and CrashReport: what happened when the installed game did not open
 │   ├── update/                       # GameUpdater: offers and installs the new versions of the installed game
 │   ├── experience_session.gd         # Orquesta el progreso y el flujo de arranque
 │   ├── uuid_v4.gd                    # Genera y valida UUID v4
@@ -252,6 +253,15 @@ El perfil sale, en orden, de `?quality=low|medium|high` en la URL del juego, de 
 Los perfiles más ligeros también protegen el muro de aliados. Las texturas descargadas en ejecución se reducen a 1024 px en alta, 512 px en media y 256 px en baja (`RenderQuality.texture_max_size()`).
 
 El script de exportación también inyecta `.github/scripts/godot-web-recovery.js` en la página. Limita la relación de píxeles (1,5 en táctiles y 1 en el perfil bajo), y cuando el navegador pierde el contexto WebGL pone `riwi_graphics_quality` en `low`, recarga una vez y, si vuelve a ocurrir, muestra un aviso con el nombre de la GPU y un botón "Reintentar". Cuando el navegador tiene WebGL2 desactivado, algo que Chrome hace tras varios fallos de la GPU, explica que hay que cerrar el navegador por completo y volver a abrirlo.
+
+## Primera pantalla del juego instalado
+
+Las builds de escritorio y Android abren `ui/lobby/lobby.tscn` en vez de la sede. Los presets añaden la característica `installed`, y `project.godot` cambia la escena principal para ella; la web y el editor abren la sede directamente. La pantalla es liviana a propósito, para que funcione en los dispositivos donde la sede falla:
+
+- **Permiso de analítica.** La misma regla de la página web: sin él, el visitante no puede entrar. `AnalyticsConsent` guarda la decisión en `riwi_analytics_consent`. Retirarlo borra el UUID del visitante y los eventos en cola, y conserva el progreso.
+- **Calidad gráfica.** Alta, media o baja. Dentro de la sede, el botón **Ajustes** y el botón atrás de Android vuelven a esta pantalla.
+- **Actualizaciones.** `GameUpdater` corre aquí, así que una versión que no logra abrir la sede todavía se puede reemplazar.
+- **Informe del cierre.** `StartupWatch` anota hasta dónde llegó el arranque: `loading`, `building` y `drawing`, hasta que la sede lleva cinco segundos dibujándose. Si el último arranque no terminó, la pantalla baja la calidad a baja y muestra un informe para copiar, con el dispositivo, la GPU, la etapa y las últimas líneas del registro. Desde Android 11 añade por qué el sistema cerró el juego, y desde Android 13 las librerías de un cierre nativo. El juego nunca envía el informe, y se le quitan los identificadores.
 
 ## Ciclo de día y clima
 

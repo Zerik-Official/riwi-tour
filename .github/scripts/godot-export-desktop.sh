@@ -21,6 +21,7 @@ write_preset() {
 name="$name"
 platform="$platform"
 runnable=true
+custom_features="installed"
 export_filter="all_resources"
 include_filter=""
 exclude_filter="${export_exclude_filter}"

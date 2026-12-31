@@ -9,7 +9,9 @@ on:
       - ".github/actions/setup-godot/**"
       - ".github/scripts/godot-*.sh"
       - ".github/workflows/godot-apps.yml"
+      - "apps/godot/experience/startup/**"
       - "apps/godot/experience/update/**"
+      - "apps/godot/ui/lobby/**"
   workflow_dispatch:
 
 permissions:
@@ -41,6 +43,11 @@ jobs:
 
       - name: Import project
         run: bash .github/scripts/godot-prepare-project.sh "$PROJECT_DIR"
+
+      - name: Configure backend URL
+        env:
+          RIWI_BACKEND_URL: ${{ vars.RIWI_BACKEND_URL }}
+        run: bash .github/scripts/godot-set-backend-url.sh "$PROJECT_DIR"
 
       - name: Export the desktop builds
         run: bash .github/scripts/godot-export-desktop.sh "$PROJECT_DIR" "$OUTPUT_DIR"
@@ -79,6 +86,11 @@ jobs:
 
       - name: Import project
         run: bash .github/scripts/godot-prepare-project.sh "$PROJECT_DIR"
+
+      - name: Configure backend URL
+        env:
+          RIWI_BACKEND_URL: ${{ vars.RIWI_BACKEND_URL }}
+        run: bash .github/scripts/godot-set-backend-url.sh "$PROJECT_DIR"
 
       - name: Configure the Android SDK
         run: bash .github/scripts/godot-set-android-sdk.sh

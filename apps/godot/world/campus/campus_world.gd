@@ -7,7 +7,7 @@
 ## [InteractionSounds].
 ## The partner wall is hidden and disabled, with its collision, until it gets a place that does not block the campus.
 ## The computers of the software factory are used through [ComputerFocus].
-## The desktop and Android builds offer the newer versions of the game, see [GameUpdater].
+## In the installed game a button goes back to the [Lobby], which opened this level, see [LobbyReturn].
 ## The debug overlay changes the weather and the time, and takes the visitor to the software factory or up in the air over
 ## the campus.
 extends Node3D
@@ -23,6 +23,8 @@ const _INDOOR_SHADOW_DISTANCE: float = 25.0
 ## clean on the sides of the windows; in the street it would mark the walls with stripes.
 const _STREET_SHARP_SHADOW: float = 0.2
 const _ROOFED_SHARP_SHADOW: float = 0.06
+## Seconds drawing the world after which its start counts as finished, see [StartupWatch].
+const _STABLE_SECONDS: float = 5.0
 
 @onready var _sky: Sky3D = $Sky3D
 @onready var _sun: DirectionalLight3D = $Sky3D/SunLight
@@ -49,7 +51,7 @@ const _ROOFED_SHARP_SHADOW: float = 0.06
 @onready var _rain_sounds: RainSounds = $RainSounds
 @onready var _footsteps: Footsteps = $Footsteps
 @onready var _interaction_sounds: InteractionSounds = $InteractionSounds
-@onready var _game_updater: GameUpdater = $GameUpdater
+@onready var _lobby_return: LobbyReturn = $LobbyReturn
 
 var _street_position: Vector3
 var _street_yaw: float
@@ -111,7 +113,14 @@ func _ready() -> void:
 	_interest_form.submitted.connect(func(_campus: String, _ref: String) -> void: _room_tracker.notify_registration_submitted())
 	_display_director.start(BackendRestUrl.from_websocket_url(EnvironmentConfig.resolve_backend_url()))
 	_exterior.model_added.connect(_display_director.add_model)
-	_game_updater.start()
+	_lobby_return.leaving.connect(_analytics.report_exit.bind("user_exit"))
+	if OS.has_feature("installed"):
+		_watch_first_frames()
+
+
+func _watch_first_frames() -> void:
+	StartupWatch.reach(StartupWatch.DRAWING)
+	get_tree().create_timer(_STABLE_SECONDS).timeout.connect(StartupWatch.finish)
 
 
 func _on_indoors_changed(is_inside: bool) -> void:

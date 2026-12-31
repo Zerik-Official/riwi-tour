@@ -6,7 +6,7 @@ The game runs in an `<iframe>` of the web page, served from the same origin. The
 
 - Every message is a JSON object with a `type` that starts with `riwi:` and `version: 1`. Anything else is ignored.
 - The game only accepts messages whose source is its parent window and whose origin is its own. The page does the same with the iframe and sends with its own origin as the target, so no other site can read or inject messages.
-- Without a parent window, which is the case in the editor, on desktop and in the tests, the bridge is inert. Then the editor and the desktop build track as if the visitor had accepted, and a game opened alone in a browser does not track.
+- Without a parent window, which is the case in the editor, on desktop and in the tests, the bridge is inert. Then the editor tracks as if the visitor had accepted, the installed game follows what the visitor chose in its [first screen](services/godot.md#first-screen-of-the-installed-game), and a game opened alone in a browser does not track.
 
 ## Messages
 

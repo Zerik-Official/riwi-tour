@@ -47,7 +47,12 @@ func _init(storage: BrowserStorage) -> void:
 
 ## Returns the storage name of [member tier], as accepted by [constant QUALITY_KEY].
 func tier_name() -> String:
-	return _TIER_NAMES.find_key(tier)
+	return name_of(tier)
+
+
+## Returns the storage name of [param which], as accepted by [constant QUALITY_KEY].
+static func name_of(which: Tier) -> String:
+	return _TIER_NAMES.find_key(which)
 
 
 ## Returns how many rain particles the chosen [member tier] may draw at the heaviest rain.

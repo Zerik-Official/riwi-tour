@@ -1,6 +1,6 @@
 ## Waits for the visitor to decide on the analytics consent. No identifier exists and nothing is sent meanwhile.
-## Without a page that embeds the game there is nobody to ask: the editor and the desktop build track, as they did
-## before the consent existed, and a game opened alone in a browser does not.
+## Without a page that embeds the game, the installed game uses what the visitor chose in the [Lobby], the editor tracks,
+## as it did before the consent existed, and a game opened alone in a browser does not.
 class_name AwaitingConsentState
 extends State
 
@@ -16,7 +16,7 @@ func _init(bridge: PageBridge) -> void:
 
 func enter() -> void:
 	if not _bridge.is_embedded:
-		_decide(not OS.has_feature("web"))
+		_decide(OS.has_feature("editor") or _is_granted_in_lobby())
 		return
 	_bridge.consent_received.connect(_decide)
 
@@ -24,6 +24,10 @@ func enter() -> void:
 func exit() -> void:
 	if _bridge.consent_received.is_connected(_decide):
 		_bridge.consent_received.disconnect(_decide)
+
+
+func _is_granted_in_lobby() -> bool:
+	return OS.has_feature("installed") and AnalyticsConsent.new(BrowserStorage.new()).is_granted
 
 
 func _decide(granted: bool) -> void:
