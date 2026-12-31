@@ -7,6 +7,8 @@ const _SHADER: Shader = preload("res://world/environment/sky/light_sky.gdshader"
 const _NOISE: Texture2D = preload("res://world/environment/sky/cloud_noise.png")
 const _CLEAR_CLOUDS: float = 0.22
 const _FULL_CLOUDS: float = 0.95
+const _CLOUD_WHITE: float = 0.8
+const _NIGHT_CLOUD_LIGHT: float = 0.55
 const _DRIFT_PER_SECOND: Vector2 = Vector2(0.0011, 0.0004)
 ## Box that keeps the sky in view wherever the camera is.
 const _EVERYWHERE: AABB = AABB(Vector3.ONE * -10000.0, Vector3.ONE * 20000.0)
@@ -43,5 +45,6 @@ func paint(colors: SkyColors, to_sun: Vector3, cloud_cover: float, daylight: flo
 	_material.set_shader_parameter(&"sun_color", colors.light)
 	_material.set_shader_parameter(&"to_sun", to_sun)
 	_material.set_shader_parameter(&"cloud_cover", lerpf(_CLEAR_CLOUDS, _FULL_CLOUDS, cloud_cover))
-	_material.set_shader_parameter(&"cloud_light", clampf(colors.horizon.get_luminance() * 1.25, 0.012, 1.0))
+	_material.set_shader_parameter(&"cloud_light", lerpf(_NIGHT_CLOUD_LIGHT, clampf(colors.horizon.get_luminance() * 1.25, 0.0, 1.0), daylight))
+	_material.set_shader_parameter(&"cloud_white", _CLOUD_WHITE * daylight)
 	_material.set_shader_parameter(&"stars", (1.0 - daylight) * (1.0 - cloud_cover))
