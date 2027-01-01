@@ -21,7 +21,7 @@ flowchart LR
     landing -. "REST /analytics/*" .-> backend
 ```
 
-Las líneas punteadas son conexiones al backend, que todavía no forma parte del repositorio. Sin él, la web usa métricas simuladas y el juego guarda el progreso en `localStorage`.
+Las líneas punteadas son conexiones al backend, que todavía no forma parte del repositorio. Sin él, el panel de administración no está disponible y el juego guarda el progreso en `localStorage`.
 
 | Componente | Responsabilidad | Es dueño de |
 | --- | --- | --- |

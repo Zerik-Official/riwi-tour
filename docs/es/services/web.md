@@ -1,6 +1,6 @@
 # Aplicación web
 
-La cara pública de RIWI Tour: una landing en español e inglés, el asistente zorrito, el aviso de consentimiento, el visor a pantalla completa que aloja el tour 3D y el panel de analítica. Es 100% client-side y funciona sin backend, con datos simulados.
+La cara pública de RIWI Tour: una landing en español e inglés, el asistente zorrito, el aviso de consentimiento, el visor a pantalla completa que aloja el tour 3D y el panel de administración. Las páginas públicas son 100% client-side y funcionan sin backend. El panel sí lo necesita.
 
 ## Stack
 
@@ -25,12 +25,12 @@ apps/web/
 │   └── colaboradores/    # Logos de aliados
 └── src/
     ├── App.tsx           # Rutas
-    ├── pages/            # HomePage y AdminDashboard
+    ├── pages/            # HomePage
     ├── components/       # GodotViewer, ConsentModal, RiwiAiAssistant, Navbar, carruseles y secciones
-    ├── admin/            # Panel: sesión, layout protegido, página de inicio de sesión, textos y estilos
+    ├── admin/            # Panel: sesión, layout protegido, páginas, textos y estilos
     ├── services/http.ts  # Solicitudes al backend y sus errores
-    ├── services/api.ts   # Captura de UTM, eventos de analítica, métricas y el asistente
-    ├── data/             # Contenido de la landing y métricas simuladas
+    ├── services/api.ts   # Captura de UTM, eventos de analítica y el asistente
+    ├── data/             # Contenido de la landing
     ├── hooks/            # Scroll y visibilidad de secciones
     └── types/            # Tipos compartidos de la analítica
 ```
@@ -40,7 +40,8 @@ apps/web/
 | Ruta | Contenido |
 | --- | --- |
 | `/` | La landing pública: secciones de inicio, pilares, recorrido, espacios y aliados, el asistente y el visor 3D. Captura `utm_source`, `utm_medium` y `utm_campaign` de la URL. |
-| `/admin` | El panel de métricas: KPIs, embudo por sala, tráfico por origen, tabla geográfica, filtro de 7 días, 30 días o histórico y exportación a CSV. Se carga bajo demanda para que la landing sea ligera en navegadores móviles. Requiere una sesión. |
+| `/admin` | Métricas de la experiencia 3D: visitas, duración, salas, computadores, formulario de interés y confiabilidad. Se carga bajo demanda para que la landing sea ligera en navegadores móviles. Requiere una sesión. |
+| `/admin/assistant` | Métricas del asistente zorrito: preguntas, resultados, entradas de conocimiento, límites y costo. Requiere una sesión. |
 | `/admin/login` | El inicio de sesión del panel, protegido con Turnstile. |
 | Cualquier otra | Redirige a `/`. |
 
@@ -55,7 +56,24 @@ apps/web/
 - **Roles.** `SECTIONS`, en `AdminLayout`, dice qué roles pueden abrir cada sección. La autoridad es el backend.
 - **Preferencias.** El idioma y el tema del panel se guardan en `localStorage`, en `riwi_admin_locale` y `riwi_admin_theme`.
 
-El panel necesita `VITE_API_URL` y `VITE_TURNSTILE_SITE_KEY`. Sin backend avisa que no está disponible. Mientras las métricas no vengan del backend (#17), el panel muestra datos de ejemplo con una etiqueta visible.
+El panel necesita `VITE_API_URL` y `VITE_TURNSTILE_SITE_KEY`. Sin backend avisa que no está disponible.
+
+### Métricas
+
+Los dos informes comparten `MetricsView`: rango de fechas, exportación y estados de carga, vacío y error. El panel nunca inventa cifras.
+
+| Endpoint | Consulta | Origen |
+| --- | --- | --- |
+| `GET /admin/metrics/experience` | `from`, `to`, `device_class` | Contrato de #42 |
+| `GET /admin/metrics/assistant` | `from`, `to` | Propuesto por la web para #17. El backend no lo ha confirmado |
+| `GET /admin/metrics/{report}/export` | La misma del informe | Propuesto por la web. Responde con un archivo CSV |
+
+- **Rango.** `from` y `to` son días de Bogotá y van en la URL de la página, así que un informe se puede compartir. La exportación envía la misma consulta que la vista.
+- **Datos de ejemplo.** Cuando una respuesta trae `demo: true`, el informe muestra una etiqueta visible.
+- **Grupos pequeños.** Cuando `suppressed` es `true`, los desgloses se ocultan para proteger a los visitantes.
+- **Privacidad.** Los informes solo traen conteos. El texto de las preguntas nunca se pide.
+
+Los tipos están en `admin/services/metricsApi.ts`.
 
 ## El visor 3D
 
@@ -65,12 +83,11 @@ El panel necesita `VITE_API_URL` y `VITE_TURNSTILE_SITE_KEY`. Sin backend avisa 
 
 ## Analítica y backend
 
-`src/services/api.ts` es el único lugar que habla con el backend. Sin `VITE_API_URL`, la web sigue funcionando con datos locales:
+`src/services/api.ts` tiene las solicitudes de las páginas públicas. Sin `VITE_API_URL`, la web sigue funcionando con datos locales:
 
 | Función | Con `VITE_API_URL` | Sin ella |
 | --- | --- | --- |
 | `trackEvent` | Envía `POST /analytics/events` y además guarda los últimos 200 eventos en `sessionStorage` | Los guarda solo en `sessionStorage` |
-| `fetchMetrics` | `GET /analytics/metrics?range=7d`, `30d` o `all` | Devuelve métricas simuladas tras una breve demora simulada |
 | `askRiwiAssistant` | `POST /assistant/chat` con un timeout de 5 segundos | Responde con respuestas locales por palabra clave |
 
 Cualquier fallo de red recurre al comportamiento local en silencio: el tracking nunca rompe la experiencia. `trackEvent` no guarda ni envía nada si la analítica no fue aceptada. Los tipos de evento son `tour_started`, `tour_completed`, `tour_exited`, `room_viewed`, `cta_coder_clicked` y `cta_business_clicked`.

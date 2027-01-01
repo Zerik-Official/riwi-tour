@@ -22,9 +22,8 @@
 </p>
 
 An immersive landing page for the RIWI Barranquilla campus: a first-person 3D tour served
-through an isolated `<iframe>`, a partner carousel with real logos, and an analytics dashboard
-at `/admin`. The web app is fully client-side and works with mocked metrics until the REST
-backend is connected.
+through an isolated `<iframe>`, a partner carousel with real logos, and an admin panel
+at `/admin`. The public pages are fully client-side; the panel needs the REST backend.
 
 ## Tech stack
 
@@ -36,8 +35,8 @@ backend is connected.
 | Delivery | Vite static build, Godot Web export | Client-side deployment; the web app consumes the REST API when `VITE_API_URL` is set |
 
 The Godot project is written in GDScript so it can be exported to Web and embedded in the
-React app. The backend uses SQLAlchemy as its ORM foundation; the web app falls back to local
-mock data when the API is not configured.
+React app. The backend uses SQLAlchemy as its ORM foundation; the public pages keep
+working when the API is not configured.
 
 ## Repository structure
 
@@ -83,7 +82,7 @@ bun run preview  # serves the build at http://localhost:4173
 ```
 
 Copy `apps/web/.env.example` to `apps/web/.env` and set `VITE_API_URL` to connect the REST
-backend. Without that variable, metrics are mocked locally and events are kept in
+backend. Without that variable, the admin panel is not available and events are kept in
 `sessionStorage`.
 
 ## Documentation
@@ -95,8 +94,8 @@ published at <https://zerik-official.github.io/riwi-tour/docs/>. Start with
 ## Routes
 
 - `/` — Public experience; captures `utm_source`, `utm_medium` and `utm_campaign` from the URL.
-- `/admin` — Metrics dashboard: KPIs, per-room funnel, social/QR traffic, geographic table,
-  date filter (7 / 30 days / all) and **Export CSV** (UTF-8 BOM, `;` separator).
+- `/admin` — Admin panel with a login: metrics of the 3D experience and of the assistant, with a date
+  range and **Export CSV**.
 
 ## Godot Web export
 
@@ -115,7 +114,7 @@ published at <https://zerik-official.github.io/riwi-tour/docs/>. Start with
 The planned FastAPI service in `apps/backend/` exposes:
 
 - `POST /analytics/events` — anonymous event ingestion (room view, tour start, consent).
-- `GET /analytics/metrics?range=7d|30d|all` — aggregated data for the `/admin` dashboard.
+- `GET /admin/metrics/experience` and `GET /admin/metrics/assistant` — aggregated data for the panel.
 
 SQLAlchemy models will back both endpoints; the web app only needs `VITE_API_URL` to use them.
 
