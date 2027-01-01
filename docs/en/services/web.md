@@ -42,6 +42,7 @@ apps/web/
 | `/` | The public landing: hero, pillars, tour, spaces and allies sections, the assistant and the 3D viewer. Captures `utm_source`, `utm_medium` and `utm_campaign` from the URL. |
 | `/admin` | Metrics of the 3D experience: visits, duration, rooms, computers, interest form and reliability. Loaded on demand so the landing stays light on mobile browsers. It needs a session. |
 | `/admin/assistant` | Metrics of the fox assistant: questions, outcomes, knowledge entries, limits and cost. It needs a session. |
+| `/admin/screens` | The screens of the campus: their content, their power and the uploaded files. Only for the `admin` role. |
 | `/admin/login` | The login page of the panel, protected with Turnstile. |
 | Anything else | Redirects to `/`. |
 
@@ -74,6 +75,17 @@ Both reports share `MetricsView`: date range, export and the loading, empty and 
 - **Privacy.** The reports carry counts only. The text of the questions is never requested.
 
 The types are in `admin/services/metricsApi.ts`.
+
+### Screens
+
+`/admin/screens` shows the devices of `GET /admin/displays` (#34) grouped by room, with their content and their power. Only the `admin` role can open it.
+
+- **Power.** A screen has its own switch and an effective state, which the backend calculates: it is off when its computer is off.
+- **Changes.** A switch does not move until the backend accepts the change. The confirmation shows the new `revision` of the catalog.
+- **Files.** `admin/files/inspectFile.ts` checks the real type, the weight, the size in pixels and the duration before the upload. Images: PNG, JPEG or WebP, up to 2 MB and 2048 px. Videos: Ogg Theora, up to 20 MB and 60 s.
+- **Videos.** Most browsers do not play Theora, so the panel shows the name of the video in place of its picture.
+
+The web app expects three details that #34 does not define yet: every change answers with the whole catalog, `content` carries `media_id` and `name`, and a wrong file answers `422` with `invalid_type`, `too_large` or `invalid_dimensions`.
 
 ## The 3D viewer
 

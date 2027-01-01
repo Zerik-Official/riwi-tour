@@ -42,6 +42,7 @@ apps/web/
 | `/` | La landing pública: secciones de inicio, pilares, recorrido, espacios y aliados, el asistente y el visor 3D. Captura `utm_source`, `utm_medium` y `utm_campaign` de la URL. |
 | `/admin` | Métricas de la experiencia 3D: visitas, duración, salas, computadores, formulario de interés y confiabilidad. Se carga bajo demanda para que la landing sea ligera en navegadores móviles. Requiere una sesión. |
 | `/admin/assistant` | Métricas del asistente zorrito: preguntas, resultados, entradas de conocimiento, límites y costo. Requiere una sesión. |
+| `/admin/screens` | Las pantallas de la sede: su contenido, su encendido y los archivos subidos. Solo para el rol `admin`. |
 | `/admin/login` | El inicio de sesión del panel, protegido con Turnstile. |
 | Cualquier otra | Redirige a `/`. |
 
@@ -74,6 +75,17 @@ Los dos informes comparten `MetricsView`: rango de fechas, exportación y estado
 - **Privacidad.** Los informes solo traen conteos. El texto de las preguntas nunca se pide.
 
 Los tipos están en `admin/services/metricsApi.ts`.
+
+### Pantallas
+
+`/admin/screens` muestra los dispositivos de `GET /admin/displays` (#34) agrupados por sala, con su contenido y su encendido. Solo la puede abrir el rol `admin`.
+
+- **Encendido.** Una pantalla tiene su propio interruptor y un estado efectivo, que calcula el backend: está apagada cuando su computador está apagado.
+- **Cambios.** Un interruptor no se mueve hasta que el backend acepta el cambio. La confirmación muestra la nueva `revision` del catálogo.
+- **Archivos.** `admin/files/inspectFile.ts` revisa el tipo real, el peso, las medidas en píxeles y la duración antes de subir. Imágenes: PNG, JPEG o WebP, hasta 2 MB y 2048 px. Videos: Ogg Theora, hasta 20 MB y 60 s.
+- **Videos.** La mayoría de navegadores no reproduce Theora, así que el panel muestra el nombre del video en lugar de su imagen.
+
+La web espera tres detalles que #34 todavía no define: cada cambio responde con el catálogo completo, `content` trae `media_id` y `name`, y un archivo inválido responde `422` con `invalid_type`, `too_large` o `invalid_dimensions`.
 
 ## El visor 3D
 
