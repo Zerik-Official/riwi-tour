@@ -2,11 +2,10 @@ import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 
-// El dashboard (Recharts) carga bajo demanda: la landing pública queda ligera
-// para navegadores móviles de Instagram/TikTok.
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+/** The panel loads on demand, so the landing stays light in the mobile browsers of the social networks. */
+const AdminApp = lazy(() => import('./admin/AdminApp'));
 
-// Página de prueba de Turnstile: solo existe en desarrollo y no llega al build.
+/** Test bench of Turnstile. It only exists in development and never reaches the build. */
 const TurnstileTestPage = import.meta.env.DEV ? lazy(() => import('./pages/TurnstileTestPage')) : null;
 
 export default function App() {
@@ -14,16 +13,16 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route
-        path="/admin"
+        path="/admin/*"
         element={
           <Suspense
             fallback={
               <div className="flex min-h-screen items-center justify-center bg-[#f8f9fa] font-sans text-sm font-semibold text-[#697077]">
-                Cargando panel de analítica…
+                Cargando el panel…
               </div>
             }
           >
-            <AdminDashboard />
+            <AdminApp />
           </Suspense>
         }
       />

@@ -1,8 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
-  BarChart3,
   Clock3,
   Download,
   Eye,
@@ -27,7 +24,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import RiwiLogo from '../components/RiwiLogo';
 import { RANGE_LABELS, getMockMetrics } from '../data/mockMetrics';
 import { fetchMetrics } from '../services/api';
 import type { DateRange, MetricsDataset } from '../types/analytics';
@@ -191,34 +187,14 @@ export default function AdminDashboard() {
   }));
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] font-sans text-[#1d2125]">
-      <header className="sticky top-0 z-40 border-b border-[#ececf0] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#dee2e6] px-3 text-xs font-semibold text-[#697077] transition hover:border-[#6b5cff] hover:text-[#6b5cff]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Experiencia pública
-            </Link>
-            <RiwiLogo />
-          </div>
-          <span className="hidden items-center gap-2 text-sm font-bold text-[#171e4a] sm:inline-flex">
-            <BarChart3 className="h-5 w-5 text-[#6b5cff]" />
-            Panel de Analítica · Sede Barranquilla
-          </span>
-          <span className="rounded-full bg-[#e1deff] px-3 py-1 text-[11px] font-bold text-[#5849eb]">
-            Datos de demostración (mock)
-          </span>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+    <div className="mx-auto max-w-7xl font-sans text-[#1d2125]">
+        <p className="mb-4 w-fit rounded-full bg-[#e1deff] px-3 py-1 text-xs font-bold text-[#5849eb]">
+          Datos de demostración (mock)
+        </p>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[9px] font-extrabold tracking-[1.8px] text-[#6b5cff]">COORDINACIÓN REGIONAL</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] sm:text-[32px]">
+            <h1 className="mt-1 text-[color:var(--adm-text)] text-2xl font-bold tracking-[-0.03em] sm:text-[32px]">
               Métricas de la Experiencia 3D
             </h1>
             <p className="mt-1 text-sm text-[#697077]">
@@ -405,7 +381,6 @@ export default function AdminDashboard() {
         <p className="mt-6 pb-4 text-center text-xs text-[#697077]/80">
           RIWI · Sede Barranquilla — Calle 40 #46-223 · Panel interno de coordinación regional
         </p>
-      </main>
     </div>
   );
 }

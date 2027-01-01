@@ -27,6 +27,8 @@ apps/web/
     ├── App.tsx           # Rutas
     ├── pages/            # HomePage y AdminDashboard
     ├── components/       # GodotViewer, ConsentModal, RiwiAiAssistant, Navbar, carruseles y secciones
+    ├── admin/            # Panel: sesión, layout protegido, página de inicio de sesión, textos y estilos
+    ├── services/http.ts  # Solicitudes al backend y sus errores
     ├── services/api.ts   # Captura de UTM, eventos de analítica, métricas y el asistente
     ├── data/             # Contenido de la landing y métricas simuladas
     ├── hooks/            # Scroll y visibilidad de secciones
@@ -38,10 +40,22 @@ apps/web/
 | Ruta | Contenido |
 | --- | --- |
 | `/` | La landing pública: secciones de inicio, pilares, recorrido, espacios y aliados, el asistente y el visor 3D. Captura `utm_source`, `utm_medium` y `utm_campaign` de la URL. |
-| `/admin` | El panel de métricas: KPIs, embudo por sala, tráfico por origen, tabla geográfica, filtro de 7 días, 30 días o histórico y exportación a CSV. Se carga bajo demanda para que la landing sea ligera en navegadores móviles. |
+| `/admin` | El panel de métricas: KPIs, embudo por sala, tráfico por origen, tabla geográfica, filtro de 7 días, 30 días o histórico y exportación a CSV. Se carga bajo demanda para que la landing sea ligera en navegadores móviles. Requiere una sesión. |
+| `/admin/login` | El inicio de sesión del panel, protegido con Turnstile. |
 | Cualquier otra | Redirige a `/`. |
 
-El panel todavía no tiene autenticación. Las reglas de negocio exigen autorización antes de mostrar datos reales, así que debe existir antes de conectarlo a un backend real.
+## Panel de administración
+
+`admin/AdminApp.tsx` tiene las rutas del panel. `AdminLayout` las protege: no renderiza ninguna vista ni hace solicitudes de administración hasta que `GET /admin/auth/me` confirma la sesión.
+
+- **Sesión.** El backend la guarda en una cookie `HttpOnly`, así que cada solicitud de administración usa `credentials: 'include'`. El backend debe responder con el origen exacto de la web y `Access-Control-Allow-Credentials: true`.
+- **Sesión vencida.** Cualquier `401` de `adminRequest` vuelve al inicio de sesión con un mensaje. Al entrar, el administrador regresa a la página que estaba abriendo.
+- **Inicio de sesión.** `POST /admin/auth/login` recibe `email`, `password` y `turnstile_token`, y responde con `email`, `role` (`admin` o `analyst`) y un `name` opcional. Cada token se envía una sola vez. El correo y la contraseña solo quedan en memoria.
+- **Errores.** `429` desactiva el formulario hasta que termina `retry_after`. `captcha_failed`, `captcha_unavailable`, las credenciales incorrectas y los fallos de red tienen su propio mensaje. Un correo desconocido se ve igual que una contraseña incorrecta.
+- **Roles.** `SECTIONS`, en `AdminLayout`, dice qué roles pueden abrir cada sección. La autoridad es el backend.
+- **Preferencias.** El idioma y el tema del panel se guardan en `localStorage`, en `riwi_admin_locale` y `riwi_admin_theme`.
+
+El panel necesita `VITE_API_URL` y `VITE_TURNSTILE_SITE_KEY`. Sin backend avisa que no está disponible. Mientras las métricas no vengan del backend (#17), el panel muestra datos de ejemplo con una etiqueta visible.
 
 ## El visor 3D
 
@@ -72,7 +86,7 @@ Cualquier fallo de red recurre al comportamiento local en silencio: el tracking 
 
 ## Protección contra bots con Turnstile
 
-`TurnstileWidget` muestra un desafío de [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) y devuelve un token. Está listo para el inicio de sesión de administración; ninguna página pública lo usa todavía. El script de Cloudflare se descarga solo cuando el componente se renderiza, así que carga con `lazy` la página que lo use, como hace `/admin`.
+`TurnstileWidget` muestra un desafío de [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) y devuelve un token. Lo usa el inicio de sesión del panel; ninguna página pública lo usa. El script de Cloudflare se descarga solo cuando el componente se renderiza, así que carga con `lazy` la página que lo use, como hace `/admin`.
 
 El widget por sí solo no protege nada: el backend debe validar cada token con Cloudflare.
 
