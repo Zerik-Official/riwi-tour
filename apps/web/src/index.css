@@ -21,7 +21,13 @@
 }
 
 @layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
   html {
+    --scrollbar-thumb: #8f85f5;
+    scrollbar-color: var(--scrollbar-thumb) var(--color-lavender-soft);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
