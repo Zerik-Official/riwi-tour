@@ -249,6 +249,25 @@ html:has(.adm[data-theme="light"]) { scrollbar-color: var(--scrollbar-thumb) #f4
 .adm-toast .adm-icon-button { color: #c0c6ea; }
 .adm-toast .adm-icon-button:hover { background: #2a3370; color: #ffffff; }
 
+.adm-partner-hint { margin-top: 22px; }
+.adm-partners { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 18px; margin-top: 14px; }
+.adm-partner { display: grid; gap: 12px; align-content: start; border: 1px solid var(--adm-line); border-radius: 14px; padding: 14px 16px 8px; background: var(--adm-surface); cursor: grab; }
+.adm-partner[data-dragging="true"] { border: 1px dashed var(--adm-accent); opacity: .5; }
+/* The wall of the experience: one neutral tone where white and dark logos are both readable. */
+.adm-partner-logo { display: grid; height: 132px; place-items: center; overflow: hidden; border-radius: 9px; padding: 18px; background: #8a93c4; color: #0e1330; font-size: 14px; font-weight: 600; text-align: center; }
+.adm-partner-logo img { width: auto; height: auto; max-width: 100%; max-height: 96px; object-fit: contain; }
+.adm-partner[data-hidden="true"] .adm-partner-logo { background: var(--adm-raised); }
+.adm-partner[data-hidden="true"] img { opacity: .35; }
+.adm-partner-name { min-width: 0; min-height: 50px; }
+.adm-partner-name :is(h2, a) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-partner-name h2 { font-size: 17px; }
+.adm-partner-name a { color: var(--adm-muted); font-size: 14px; }
+.adm-partner-name a:hover { color: var(--adm-accent); text-decoration: underline; }
+.adm-partner-tools { display: flex; margin: 0 -10px; border-top: 1px solid var(--adm-line); padding-top: 6px; }
+.adm-partner-tools .adm-icon-button:nth-of-type(3) { margin-left: auto; }
+.adm-field > strong { font-size: 14px; }
+.adm h1:focus-visible { outline: none; }
+
 @media (max-width: 960px) {
   .adm-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .adm-rail { position: static; height: auto; flex-flow: row wrap; align-items: center; gap: 10px 20px; padding: 12px 18px; }

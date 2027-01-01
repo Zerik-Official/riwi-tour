@@ -43,6 +43,7 @@ apps/web/
 | `/admin` | Metrics of the 3D experience: visits, duration, rooms, computers, interest form and reliability. Loaded on demand so the landing stays light on mobile browsers. It needs a session. |
 | `/admin/assistant` | Metrics of the fox assistant: questions, outcomes, knowledge entries, limits and cost. It needs a session. |
 | `/admin/screens` | The screens of the campus: their content, their power and the uploaded files. Only for the `admin` role. |
+| `/admin/partners` | The companies of the partners wall. Only for the `admin` role. |
 | `/admin/login` | The login page of the panel, protected with Turnstile. |
 | Anything else | Redirects to `/`. |
 
@@ -86,6 +87,16 @@ The types are in `admin/services/metricsApi.ts`.
 - **Videos.** Most browsers do not play Theora, so the panel shows the name of the video in place of its picture.
 
 The web app expects three details that #34 does not define yet: every change answers with the whole catalog, `content` carries `media_id` and `name`, and a wrong file answers `422` with `invalid_type`, `too_large` or `invalid_dimensions`.
+
+### Partners
+
+`/admin/partners` manages the companies of the partners wall with the endpoints of #51. Only the `admin` role can open it.
+
+- **Logo.** The limits come from `limits` in `GET /admin/partners`. The browser checks the file with them and shows a preview before saving.
+- **Order.** A card moves by dragging it or with its arrows. Both send the full list of ids to `PUT /admin/partners/order`.
+- **Errors.** The `422` codes `required`, `too_long`, `already_used` and `invalid_format` appear next to their field.
+
+The web app expects every change to answer with the same body as `GET /admin/partners`, with the new `revision`.
 
 ## The 3D viewer
 

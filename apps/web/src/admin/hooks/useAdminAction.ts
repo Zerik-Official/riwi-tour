@@ -16,6 +16,7 @@ interface ActionTexts<T> {
  * Runs the changes of a view and keeps their result to announce it.
  *
  * `run` resolves to `true` when the backend accepted the change. Until then the view keeps its previous state.
+ * `announce` shows the result of a change that a form made on its own.
  */
 export function useAdminAction() {
   const { copy } = useAdminPreferences();
@@ -44,5 +45,5 @@ export function useAdminAction() {
   };
 
   const dismiss = useCallback(() => setResult(null), []);
-  return { busy, result, run, dismiss };
+  return { busy, result, run, announce: setResult, dismiss };
 }
