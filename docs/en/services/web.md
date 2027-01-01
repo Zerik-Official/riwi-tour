@@ -27,6 +27,8 @@ apps/web/
     ├── App.tsx           # Routes
     ├── pages/            # HomePage and AdminDashboard
     ├── components/       # GodotViewer, ConsentModal, RiwiAiAssistant, Navbar, carousels and sections
+    ├── admin/            # Panel: session, guarded layout, login page, texts and styles
+    ├── services/http.ts  # Requests to the backend and their errors
     ├── services/api.ts   # UTM capture, analytics events, metrics and the assistant
     ├── data/             # Landing content and mock metrics
     ├── hooks/            # Section scrolling and visibility
@@ -38,10 +40,22 @@ apps/web/
 | Route | Content |
 | --- | --- |
 | `/` | The public landing: hero, pillars, tour, spaces and allies sections, the assistant and the 3D viewer. Captures `utm_source`, `utm_medium` and `utm_campaign` from the URL. |
-| `/admin` | The metrics dashboard: KPIs, per-room funnel, traffic by source, geographic table, a 7 days, 30 days or all time filter and CSV export. Loaded on demand so the landing stays light on mobile browsers. |
+| `/admin` | The metrics dashboard: KPIs, per-room funnel, traffic by source, geographic table, a 7 days, 30 days or all time filter and CSV export. Loaded on demand so the landing stays light on mobile browsers. It needs a session. |
+| `/admin/login` | The login page of the panel, protected with Turnstile. |
 | Anything else | Redirects to `/`. |
 
-The dashboard has no authentication yet. The business rules require authorization before showing real data, so that must exist before it is connected to a real backend.
+## Admin panel
+
+`admin/AdminApp.tsx` holds the routes of the panel. `AdminLayout` guards them: it renders no view and makes no admin request until `GET /admin/auth/me` confirms the session.
+
+- **Session.** The backend keeps it in an `HttpOnly` cookie, so every admin request uses `credentials: 'include'`. The backend must answer with the exact origin of the web app and `Access-Control-Allow-Credentials: true`.
+- **Expired session.** Any `401` of `adminRequest` returns to the login page with a message. After signing in, the administrator goes back to the page they were opening.
+- **Login.** `POST /admin/auth/login` receives `email`, `password` and `turnstile_token`, and answers with `email`, `role` (`admin` or `analyst`) and an optional `name`. Each token is sent once. The email and the password stay in memory only.
+- **Errors.** `429` disables the form until `retry_after` ends. `captcha_failed`, `captcha_unavailable`, wrong credentials and network failures have their own message. An unknown email looks the same as a wrong password.
+- **Roles.** `SECTIONS`, in `AdminLayout`, says which roles can open each section. The backend is the authority.
+- **Preferences.** The language and the theme of the panel are kept in `localStorage`, in `riwi_admin_locale` and `riwi_admin_theme`.
+
+The panel needs `VITE_API_URL` and `VITE_TURNSTILE_SITE_KEY`. Without a backend it says that it is not available. Until the metrics come from the backend (#17), the dashboard shows sample data with a visible label.
 
 ## The 3D viewer
 
@@ -72,7 +86,7 @@ Any network failure falls back silently: tracking never breaks the experience. `
 
 ## Bot protection with Turnstile
 
-`TurnstileWidget` shows a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) challenge and returns a token. It is ready for the admin login; no public page uses it yet. The Cloudflare script is downloaded only when the component is rendered, so load the page that uses it with `lazy`, as `/admin` does.
+`TurnstileWidget` shows a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) challenge and returns a token. The login page of the panel uses it; no public page does. The Cloudflare script is downloaded only when the component is rendered, so load the page that uses it with `lazy`, as `/admin` does.
 
 The widget alone protects nothing: the backend must validate every token with Cloudflare.
 
