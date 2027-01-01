@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Locale } from '../types/analytics';
 import { ADMIN_COPY, type AdminCopy } from './adminCopy';
-
-export type AdminTheme = 'light' | 'dark';
+import { initialTheme, THEME_KEY, type AdminTheme } from './adminTheme';
 
 interface AdminPreferencesValue {
   locale: Locale;
@@ -14,7 +13,6 @@ interface AdminPreferencesValue {
 }
 
 const LOCALE_KEY = 'riwi_admin_locale';
-const THEME_KEY = 'riwi_admin_theme';
 
 const AdminPreferencesContext = createContext<AdminPreferencesValue | null>(null);
 
@@ -32,12 +30,6 @@ function write(key: string, value: string): void {
   } catch {
     /* Without storage the preference only lasts until the page is closed. */
   }
-}
-
-function initialTheme(): AdminTheme {
-  const stored = read(THEME_KEY);
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 /** Language and theme of the panel, remembered in this browser. */

@@ -6,7 +6,8 @@ import ContentDialog from '../components/screens/ContentDialog';
 import MediaLibrary from '../components/screens/MediaLibrary';
 import MediaUpload from '../components/screens/MediaUpload';
 import RoomSection, { groupByRoom } from '../components/screens/RoomSection';
-import { LoadingPanel, MessagePanel } from '../components/StatusPanel';
+import { PageSkeleton } from '../components/PanelSkeleton';
+import { MessagePanel } from '../components/StatusPanel';
 import { errorText } from '../errorText';
 import { createFormatter } from '../format';
 import { useAdminAction } from '../hooks/useAdminAction';
@@ -45,7 +46,7 @@ export default function ScreensPage() {
   const error = displays.error ?? library.error;
   const ready = displays.data && library.data;
   if (!ready) {
-    if (!error) return <LoadingPanel label={copy.loading} />;
+    if (!error) return <PageSkeleton label={copy.loading} shape="screens" />;
     return (
       <MessagePanel title={copy.loadFailed} text={errorText(error, copy)} alert>
         <div className="adm-actions">

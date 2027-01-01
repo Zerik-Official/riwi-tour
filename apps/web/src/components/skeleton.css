@@ -1,0 +1,12 @@
+/* Shape of something that is on its way. It takes the colour of the text around it, so it works on any background. */
+.skeleton {
+  display: block;
+  border-radius: .5rem;
+  background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, currentColor 12%, transparent) 50%, transparent 60%) 120% 0 / 250% 100%
+    color-mix(in srgb, currentColor 11%, transparent);
+  animation: skeleton-sweep 1.6s linear infinite;
+}
+
+@keyframes skeleton-sweep { to { background-position-x: -45%; } }
+
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

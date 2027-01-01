@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import AdminBootSkeleton from './admin/AdminBootSkeleton';
 import HomePage from './pages/HomePage';
 
 /** The panel loads on demand, so the landing stays light in the mobile browsers of the social networks. */
@@ -15,13 +16,7 @@ export default function App() {
       <Route
         path="/admin/*"
         element={
-          <Suspense
-            fallback={
-              <div className="flex min-h-screen items-center justify-center bg-[#f8f9fa] font-sans text-sm font-semibold text-[#697077]">
-                Cargando el panel…
-              </div>
-            }
-          >
+          <Suspense fallback={<AdminBootSkeleton />}>
             <AdminApp />
           </Suspense>
         }

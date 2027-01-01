@@ -6,7 +6,8 @@ import type { AdminCopy } from './adminCopy';
 import { useAdminPreferences } from './AdminPreferences';
 import { useAdminSession } from './AdminSession';
 import PreferenceControls from './components/PreferenceControls';
-import { LoadingPanel, MessagePanel } from './components/StatusPanel';
+import { PageSkeleton, pageShape, ShellSkeleton } from './components/PanelSkeleton';
+import { MessagePanel } from './components/StatusPanel';
 import { errorText } from './errorText';
 import type { AdminRole } from './services/adminApi';
 
@@ -36,7 +37,7 @@ export default function AdminLayout() {
   const [leaving, setLeaving] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
 
-  if (session.status === 'checking') return <LoadingPanel label={copy.checking} />;
+  if (session.status === 'checking') return <ShellSkeleton label={copy.checking} shape={pageShape(location.pathname)} />;
   if (session.status === 'anonymous') {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname + location.search }} />;
   }
@@ -107,7 +108,7 @@ export default function AdminLayout() {
       </header>
       <main className="adm-main">
         {allowed ? (
-          <Suspense fallback={<LoadingPanel label={copy.loading} />}>
+          <Suspense fallback={<PageSkeleton label={copy.loading} shape={pageShape(location.pathname)} />}>
             <Outlet />
           </Suspense>
         ) : (

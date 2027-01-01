@@ -5,7 +5,8 @@ import ActionNotice from '../components/ActionNotice';
 import { ConfirmDialog } from '../components/AdminDialog';
 import PartnerCard, { type Step } from '../components/partners/PartnerCard';
 import PartnerDialog from '../components/partners/PartnerDialog';
-import { LoadingPanel, MessagePanel } from '../components/StatusPanel';
+import { PageSkeleton } from '../components/PanelSkeleton';
+import { MessagePanel } from '../components/StatusPanel';
 import { errorText } from '../errorText';
 import { createFormatter } from '../format';
 import { useAdminAction } from '../hooks/useAdminAction';
@@ -50,7 +51,7 @@ export default function PartnersPage() {
   }, [focusTarget]);
 
   if (!data) {
-    if (!error) return <LoadingPanel label={copy.loading} />;
+    if (!error) return <PageSkeleton label={copy.loading} shape="partners" />;
     return (
       <MessagePanel title={copy.loadFailed} text={errorText(error, copy)} alert>
         <div className="adm-actions">

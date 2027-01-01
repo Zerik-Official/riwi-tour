@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import RiwiLogo from '../../components/RiwiLogo';
+import { Skeleton, SkeletonView } from '../../components/Skeleton';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '../../components/TurnstileWidget';
 import { useCountdown } from '../../hooks/useCountdown';
 import { ApiError } from '../../services/http';
@@ -9,7 +10,7 @@ import type { AdminCopy } from '../adminCopy';
 import { useAdminPreferences } from '../AdminPreferences';
 import { useAdminSession } from '../AdminSession';
 import PreferenceControls from '../components/PreferenceControls';
-import { LoadingPanel } from '../components/StatusPanel';
+import { LoginSkeleton } from '../components/PanelSkeleton';
 import { errorText } from '../errorText';
 import { login } from '../services/adminApi';
 
@@ -56,7 +57,7 @@ export default function LoginPage() {
     if (failure?.status === 401) passwordRef.current?.focus();
   }, [failure]);
 
-  if (session.status === 'checking') return <LoadingPanel label={copy.checking} />;
+  if (session.status === 'checking') return <LoginSkeleton label={copy.checking} />;
   if (session.status === 'authenticated') return <Navigate to={target} replace />;
 
   const failureText = () => {
@@ -169,6 +170,11 @@ export default function LoginPage() {
           </fieldset>
 
           <div className="adm-challenge" role="group" aria-label={text.challengeLabel}>
+            {!token && !challengeFailed && !sending && (
+              <SkeletonView label={text.challengeLoading} className="adm-challenge-skeleton">
+                <Skeleton width="300px" height="65px" />
+              </SkeletonView>
+            )}
             <TurnstileWidget
               key={`${theme}-${locale}`}
               ref={turnstile}
@@ -185,7 +191,6 @@ export default function LoginPage() {
                 setChallengeFailed(true);
               }}
             />
-            {!token && !challengeFailed && !sending && <p role="status">{text.challengeLoading}</p>}
           </div>
 
           <button type="submit" className="adm-button adm-button-wide" disabled={!token || sending || wait > 0}>

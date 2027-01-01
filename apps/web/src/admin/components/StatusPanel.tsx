@@ -1,15 +1,4 @@
 import type { ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
-
-/** Placeholder of a view that is loading. */
-export function LoadingPanel({ label }: { label: string }) {
-  return (
-    <p className="adm-status" role="status">
-      <Loader2 className="adm-spin" aria-hidden="true" />
-      {label}
-    </p>
-  );
-}
 
 interface MessagePanelProps {
   title: string;
