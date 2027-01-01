@@ -43,6 +43,7 @@ apps/web/
 | `/admin` | Métricas de la experiencia 3D: visitas, duración, salas, computadores, formulario de interés y confiabilidad. Se carga bajo demanda para que la landing sea ligera en navegadores móviles. Requiere una sesión. |
 | `/admin/assistant` | Métricas del asistente zorrito: preguntas, resultados, entradas de conocimiento, límites y costo. Requiere una sesión. |
 | `/admin/screens` | Las pantallas de la sede: su contenido, su encendido y los archivos subidos. Solo para el rol `admin`. |
+| `/admin/partners` | Las empresas del muro de aliados. Solo para el rol `admin`. |
 | `/admin/login` | El inicio de sesión del panel, protegido con Turnstile. |
 | Cualquier otra | Redirige a `/`. |
 
@@ -86,6 +87,16 @@ Los tipos están en `admin/services/metricsApi.ts`.
 - **Videos.** La mayoría de navegadores no reproduce Theora, así que el panel muestra el nombre del video en lugar de su imagen.
 
 La web espera tres detalles que #34 todavía no define: cada cambio responde con el catálogo completo, `content` trae `media_id` y `name`, y un archivo inválido responde `422` con `invalid_type`, `too_large` o `invalid_dimensions`.
+
+### Aliados
+
+`/admin/partners` administra las empresas del muro de aliados con los endpoints de #51. Solo la puede abrir el rol `admin`.
+
+- **Logo.** Los límites vienen de `limits` en `GET /admin/partners`. El navegador revisa el archivo con ellos y muestra una vista previa antes de guardar.
+- **Orden.** Una tarjeta se mueve arrastrándola o con sus flechas. Ambas envían la lista completa de ids a `PUT /admin/partners/order`.
+- **Errores.** Los códigos `422` `required`, `too_long`, `already_used` e `invalid_format` aparecen junto a su campo.
+
+La web espera que cada cambio responda con el mismo cuerpo de `GET /admin/partners`, con la nueva `revision`.
 
 ## El visor 3D
 
