@@ -1,0 +1,58 @@
+/* Interest form of the landing page: the data on paper white, the legal part on the lilac of RIWI. */
+.interest-dialog { width: min(1040px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; overflow: auto; border: 0; border-radius: 24px; padding: 0; background: #ffffff; color: #131a38; font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; font-size: 15px; line-height: 1.5; overscroll-behavior: contain; }
+.interest-dialog::backdrop { background: rgb(19 26 56 / .66); }
+.interest-dialog form { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.interest-dialog :is(h2, h3) { text-wrap: balance; letter-spacing: -.02em; }
+.interest-dialog h2 { font-size: 30px; font-weight: 800; line-height: 1.15; }
+.interest-dialog h3 { padding-right: 44px; font-size: 16px; font-weight: 800; line-height: 1.3; }
+.interest-dialog :is(a, button, input, select, [tabindex="0"]):focus-visible { outline: 3px solid #5849eb; outline-offset: 2px; }
+.interest-main { padding: 36px 36px 40px; }
+.interest-intro { max-width: 46ch; margin-top: 8px; color: #475069; }
+.interest-legal { display: grid; align-content: start; gap: 16px; padding: 36px 32px 32px; background: #ece8ff; }
+
+.interest-close { position: absolute; z-index: 1; top: 14px; right: 14px; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: #3b32a0; }
+.interest-close:hover { background: rgb(88 73 235 / .14); }
+.interest-close svg { width: 20px; height: 20px; }
+
+.interest-fields { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px 20px; margin-top: 26px; }
+.interest-field { display: grid; gap: 6px; }
+.interest-field label { font-size: 14px; font-weight: 700; }
+.interest-field select, .interest-input { width: 100%; min-height: 48px; border: 1px solid #7a7fa3; border-radius: 12px; background: #ffffff; }
+.interest-field select { padding: 0 12px; }
+.interest-input { display: flex; align-items: center; }
+.interest-input > span { padding-left: 14px; color: #475069; font-weight: 700; }
+.interest-input input { width: 100%; min-width: 0; min-height: 46px; border-radius: 11px; padding: 0 14px; background: transparent; }
+.interest-dialog .interest-input input:focus-visible { outline: none; }
+.interest-input:focus-within { outline: 3px solid #5849eb; outline-offset: 2px; }
+.interest-field select[aria-invalid="true"], .interest-input:has([aria-invalid="true"]) { border-color: #b3291c; box-shadow: inset 0 0 0 1px #b3291c; }
+.interest-hint { color: #475069; font-size: 13px; }
+.interest-error { color: #b3291c; font-size: 13px; font-weight: 700; }
+
+.interest-notice { display: grid; max-height: 250px; gap: 12px; overflow-y: auto; border-radius: 12px; padding: 16px 18px; background: #ffffff; font-size: 14px; }
+.interest-notice a { color: #4638cf; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.interest-consent { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.interest-consent input { width: 22px; height: 22px; flex: none; accent-color: #5849eb; }
+.interest-alert { border-radius: 10px; padding: 11px 14px; background: #ffe2db; color: #8f1e13; font-size: 14px; font-weight: 600; }
+.interest-submit { min-height: 52px; border-radius: 26px; padding: 0 28px; background: #5849eb; color: #ffffff; font-size: 16px; font-weight: 800; transition: background-color .15s; }
+.interest-submit:hover { background: #4638cf; }
+.interest-submit:disabled { background: #cbc5ee; color: #4f4a78; cursor: not-allowed; }
+
+.interest-success { display: grid; justify-items: center; gap: 14px; padding: 44px 28px 48px; text-align: center; }
+.interest-dialog[data-status="sent"] { width: min(520px, calc(100vw - 32px)); }
+.interest-success img { width: 200px; height: auto; }
+:is(.interest-success h2, .interest-alert):focus-visible { outline: none; }
+.interest-success p { max-width: 42ch; color: #475069; }
+.interest-success button { margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .interest-dialog form { grid-template-columns: minmax(0, 1fr); }
+  .interest-main { padding: 28px 24px 30px; }
+  .interest-legal { padding: 26px 24px 28px; }
+  .interest-legal h3 { padding-right: 0; }
+}
+@media (max-width: 520px) {
+  .interest-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; border-radius: 0; }
+  .interest-dialog[data-status="sent"] { width: calc(100vw - 32px); height: fit-content; border-radius: 24px; }
+  .interest-dialog h2 { padding-right: 40px; font-size: 26px; }
+  .interest-fields { grid-template-columns: minmax(0, 1fr); }
+}
