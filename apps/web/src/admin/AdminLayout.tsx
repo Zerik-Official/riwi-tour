@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Box, ExternalLink, LogOut, type LucideIcon, MessagesSquare } from 'lucide-react';
+import { Box, ExternalLink, LogOut, type LucideIcon, MessagesSquare, MonitorPlay } from 'lucide-react';
 import RiwiLogo from '../components/RiwiLogo';
 import type { AdminCopy } from './adminCopy';
 import { useAdminPreferences } from './AdminPreferences';
@@ -21,6 +21,7 @@ interface Section {
 const SECTIONS: readonly Section[] = [
   { path: '/admin', label: (copy) => copy.experience, icon: Box, roles: ['admin', 'analyst'] },
   { path: '/admin/assistant', label: (copy) => copy.assistant, icon: MessagesSquare, roles: ['admin', 'analyst'] },
+  { path: '/admin/screens', label: (copy) => copy.screens, icon: MonitorPlay, roles: ['admin'] },
 ];
 
 /**
