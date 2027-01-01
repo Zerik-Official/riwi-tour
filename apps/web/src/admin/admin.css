@@ -90,11 +90,8 @@ html:has(.adm[data-theme="light"]) { scrollbar-color: var(--scrollbar-thumb) #f4
 .adm-notice { border-radius: 10px; padding: 12px 14px; background: var(--adm-accent-soft); font-weight: 600; }
 .adm-notice-error { background: var(--adm-danger-soft); color: var(--adm-danger); }
 
-.adm-status { display: flex; min-height: 50dvh; align-items: center; justify-content: center; gap: 10px; color: var(--adm-muted); font-weight: 600; }
 .adm-message { display: grid; max-width: 460px; gap: 12px; margin: 0 auto; padding: 18dvh 20px 40px; }
 .adm-message p { color: var(--adm-muted); }
-.adm-spin { animation: adm-spin 1s linear infinite; }
-@keyframes adm-spin { to { transform: rotate(1turn); } }
 
 .adm-shell { display: grid; min-height: 100dvh; grid-template-columns: 236px minmax(0, 1fr); }
 .adm-rail {
@@ -171,8 +168,15 @@ html:has(.adm[data-theme="light"]) { scrollbar-color: var(--scrollbar-thumb) #f4
 .adm-password { position: relative; }
 .adm-password input { padding-right: 54px; }
 .adm-password .adm-icon-button { position: absolute; top: 1px; right: 2px; }
-.adm-challenge { display: grid; min-height: 65px; align-content: center; }
-.adm-challenge > p { color: var(--adm-muted); font-size: 14px; }
+.adm-challenge { position: relative; display: grid; min-height: 65px; align-content: center; }
+.adm-challenge > * { position: relative; }
+.adm-challenge > .adm-challenge-skeleton { position: absolute; top: 0; left: 0; }
+
+.adm-skeleton-lines { display: grid; align-content: start; gap: 12px; }
+.adm-skeleton-body { margin-top: 32px; }
+.adm-skeleton-card { padding-bottom: 16px; cursor: default; }
+.adm-skeleton-screen { aspect-ratio: 16 / 9; }
+.adm-skeleton-login { display: grid; width: min(400px, 100% - 40px); gap: 18px; margin: auto; }
 
 .adm-room { margin-top: 32px; }
 .adm-stations { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); align-items: start; gap: 18px; margin-top: 16px; }
@@ -287,6 +291,5 @@ html:has(.adm[data-theme="light"]) { scrollbar-color: var(--scrollbar-thumb) #f4
   .adm-account p { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .adm-spin { animation-duration: 3s; }
   .adm :is(.adm-switch i, .adm-switch i::after, .adm-screen > div > *) { transition: none; }
 }

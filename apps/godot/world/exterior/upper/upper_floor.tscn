@@ -1047,22 +1047,6 @@ blind = NodePath("../../Blinds/Blind34")
 
 [node name="Model" parent="Windows/Window34" instance=ExtResource("44_window_120")]
 
-[node name="Window35" type="Node3D" parent="Windows"]
-transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -7.2, 1.1, 28.75)
-script = ExtResource("40_window_casement")
-open_degrees = -95.0
-focus_offset = Vector3(0, 0.6, 0)
-
-[node name="Model" parent="Windows/Window35" instance=ExtResource("44_window_120")]
-
-[node name="Window36" type="Node3D" parent="Windows"]
-transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -3.8, 1.1, 28.75)
-script = ExtResource("40_window_casement")
-open_degrees = -95.0
-focus_offset = Vector3(0, 0.6, 0)
-
-[node name="Model" parent="Windows/Window36" instance=ExtResource("44_window_120")]
-
 [node name="Signs" type="Node3D" parent="."]
 
 [node name="Room2Sign60" type="MeshInstance3D" parent="Signs"]

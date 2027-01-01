@@ -11,6 +11,7 @@ The public face of RIWI Tour: a landing page in Spanish and English, the fox ass
 | Styling | Tailwind CSS 4 |
 | Routing | React Router 6 |
 | Charts and icons | Recharts and lucide-react |
+| 3D model of the campus | three.js |
 | Package manager and runtime | Bun |
 
 ## Structure
@@ -103,6 +104,15 @@ The web app expects every change to answer with the same body as `GET /admin/par
 1. The visitor presses the tour button and the **analytics permission** opens. The scene never loads without accepting it.
 2. On acceptance, `GodotViewer` opens a full-screen dialog with an `<iframe>` that loads `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` and `allow="autoplay; fullscreen; gamepad"`.
 3. The topbar offers to finish the tour, which opens the conversion step, or to exit it.
+
+## The model of the campus
+
+The `maqueta` section shows a reduced model of the Barranquilla campus with three.js. `components/maquette/CampusMaquetteSection.tsx` loads it only when it comes near the screen, and shows a skeleton until it is ready.
+
+- **Models.** `public/assets/campus/` holds the building and the furniture, exported from the scripts that build the campus of the 3D experience and compressed with meshopt.
+- **Levels and rooms.** A click takes the roof off. A click on a room moves the camera inside, and scrolling walks through the whole campus along `journeyPlan.ts`.
+- **Evacuation routes.** `evacuationPlan.ts` holds the routes, and the simulation shows people following them. It is illustrative and does not replace the official plan.
+- **Light.** It follows the time of Barranquilla and can be changed by hand.
 
 ## Analytics and the backend
 

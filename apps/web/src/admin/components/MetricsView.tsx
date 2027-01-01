@@ -7,7 +7,8 @@ import { useAdminResource } from '../hooks/useAdminResource';
 import { RANGE_PRESETS, useMetricsRange } from '../hooks/useMetricsRange';
 import { METRICS_COPY } from '../metricsCopy';
 import { exportMetrics, type MetricsReport } from '../services/metricsApi';
-import { LoadingPanel, MessagePanel } from './StatusPanel';
+import { PageSkeleton } from './PanelSkeleton';
+import { MessagePanel } from './StatusPanel';
 
 interface MetricsViewProps<T> {
   report: MetricsReport;
@@ -70,7 +71,7 @@ export default function MetricsView<T extends { computed_at: number; timezone: s
         </MessagePanel>
       );
     }
-    if (!data) return <LoadingPanel label={copy.loading} />;
+    if (!data) return <PageSkeleton label={copy.loading} shape="report" hasHead={false} />;
     return (
       <div className="adm-report" aria-busy={loading}>
         {data.demo && <p className="adm-notice">{labels.demo}</p>}
