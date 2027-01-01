@@ -1,3 +1,5 @@
+import { forgetIdentity, VISITOR_KEY } from './visitIdentity';
+
 /** Decision of the visitor about the usage analytics. It never covers the personal data of the interest form. */
 export type AnalyticsConsent = 'granted' | 'denied';
 
@@ -5,9 +7,6 @@ const CONSENT_KEY = 'riwi_analytics_consent';
 
 /** Web events kept in the tab. See `trackEvent`. */
 export const EVENTS_KEY = 'riwi_analytics_events';
-
-/** Identifier that the game creates once the analytics is accepted. */
-const VISITOR_KEY = 'riwi_visitor_uuid';
 
 let current: AnalyticsConsent | null = null;
 
@@ -30,6 +29,7 @@ export function getAnalyticsConsent(): AnalyticsConsent | null {
  */
 export function saveAnalyticsConsent(consent: AnalyticsConsent): void {
   current = consent;
+  if (consent === 'denied') forgetIdentity();
   try {
     localStorage.setItem(CONSENT_KEY, consent);
     if (consent === 'denied') {
