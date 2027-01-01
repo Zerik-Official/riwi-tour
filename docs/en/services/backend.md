@@ -23,7 +23,7 @@ An analytics API, used when `VITE_API_URL` is set:
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /analytics/events` | Anonymous event ingestion: room view, tour start and completion, consent, calls to action |
-| `GET /analytics/metrics?range=7d\|30d\|all` | Aggregated data for the `/admin` dashboard |
+| `GET /admin/metrics/experience`, `GET /admin/metrics/assistant` | Aggregated data for the panel, described in [Web app](web.md#metrics) |
 | `POST /assistant/chat` | Optional: answers of the fox assistant. The web app has local replies as a fallback |
 
 The metrics are anonymous: time per room, UTM source and approximate city, without storing full IP addresses.

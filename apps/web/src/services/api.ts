@@ -1,15 +1,9 @@
-import type { AnalyticsEvent, DateRange, MetricsDataset, UtmParams } from '../types/analytics';
-import { getMockMetrics } from '../data/mockMetrics';
+import type { AnalyticsEvent, UtmParams } from '../types/analytics';
 import { EVENTS_KEY, getAnalyticsConsent } from './analyticsConsent';
 
 const STORAGE_KEY = 'riwi_utm_params';
 
-/**
- * Capa de servicios HTTP lista para conectar el Backend REST de RIWI.
- * Si se define VITE_API_URL en el entorno, los eventos y métricas se
- * consultan contra ese backend; en caso contrario se usan datos mock
- * locales (útiles para demostración y desarrollo sin backend).
- */
+/** Base URL of the RIWI REST backend. Without `VITE_API_URL`, the events stay in the browser. */
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
 export function readUtmFromLocation(): UtmParams {
@@ -69,20 +63,6 @@ export async function trackEvent(event: AnalyticsEvent): Promise<void> {
   } catch {
     /* fallo de red silencioso: la experiencia continúa */
   }
-}
-
-export async function fetchMetrics(range: DateRange): Promise<MetricsDataset> {
-  if (API_BASE) {
-    try {
-      const res = await fetch(`${API_BASE}/analytics/metrics?range=${range}`);
-      if (res.ok) return (await res.json()) as MetricsDataset;
-    } catch {
-      /* fallback a mock si el backend no responde */
-    }
-  }
-  // Pequeña latencia simulada para que el panel se sienta como un servicio real.
-  await new Promise((resolve) => setTimeout(resolve, 220));
-  return getMockMetrics(range);
 }
 
 export interface AssistantReply {

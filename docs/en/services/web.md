@@ -1,6 +1,6 @@
 # Web app
 
-The public face of RIWI Tour: a landing page in Spanish and English, the fox assistant, the consent notice, the full-screen viewer that hosts the 3D tour, and the analytics dashboard. It is fully client-side and works without a backend, using mock data.
+The public face of RIWI Tour: a landing page in Spanish and English, the fox assistant, the consent notice, the full-screen viewer that hosts the 3D tour, and the admin panel. The public pages are fully client-side and work without a backend. The panel needs one.
 
 ## Stack
 
@@ -25,12 +25,12 @@ apps/web/
 │   └── colaboradores/    # Partner logos
 └── src/
     ├── App.tsx           # Routes
-    ├── pages/            # HomePage and AdminDashboard
+    ├── pages/            # HomePage
     ├── components/       # GodotViewer, ConsentModal, RiwiAiAssistant, Navbar, carousels and sections
-    ├── admin/            # Panel: session, guarded layout, login page, texts and styles
+    ├── admin/            # Panel: session, guarded layout, pages, texts and styles
     ├── services/http.ts  # Requests to the backend and their errors
-    ├── services/api.ts   # UTM capture, analytics events, metrics and the assistant
-    ├── data/             # Landing content and mock metrics
+    ├── services/api.ts   # UTM capture, analytics events and the assistant
+    ├── data/             # Landing content
     ├── hooks/            # Section scrolling and visibility
     └── types/            # Shared types of the analytics
 ```
@@ -40,7 +40,8 @@ apps/web/
 | Route | Content |
 | --- | --- |
 | `/` | The public landing: hero, pillars, tour, spaces and allies sections, the assistant and the 3D viewer. Captures `utm_source`, `utm_medium` and `utm_campaign` from the URL. |
-| `/admin` | The metrics dashboard: KPIs, per-room funnel, traffic by source, geographic table, a 7 days, 30 days or all time filter and CSV export. Loaded on demand so the landing stays light on mobile browsers. It needs a session. |
+| `/admin` | Metrics of the 3D experience: visits, duration, rooms, computers, interest form and reliability. Loaded on demand so the landing stays light on mobile browsers. It needs a session. |
+| `/admin/assistant` | Metrics of the fox assistant: questions, outcomes, knowledge entries, limits and cost. It needs a session. |
 | `/admin/login` | The login page of the panel, protected with Turnstile. |
 | Anything else | Redirects to `/`. |
 
@@ -55,7 +56,24 @@ apps/web/
 - **Roles.** `SECTIONS`, in `AdminLayout`, says which roles can open each section. The backend is the authority.
 - **Preferences.** The language and the theme of the panel are kept in `localStorage`, in `riwi_admin_locale` and `riwi_admin_theme`.
 
-The panel needs `VITE_API_URL` and `VITE_TURNSTILE_SITE_KEY`. Without a backend it says that it is not available. Until the metrics come from the backend (#17), the dashboard shows sample data with a visible label.
+The panel needs `VITE_API_URL` and `VITE_TURNSTILE_SITE_KEY`. Without a backend it says that it is not available.
+
+### Metrics
+
+Both reports share `MetricsView`: date range, export and the loading, empty and error states. The panel never invents numbers.
+
+| Endpoint | Query | Source |
+| --- | --- | --- |
+| `GET /admin/metrics/experience` | `from`, `to`, `device_class` | Contract of #42 |
+| `GET /admin/metrics/assistant` | `from`, `to` | Proposed by the web app for #17. The backend has not confirmed it |
+| `GET /admin/metrics/{report}/export` | The same as the report | Proposed by the web app. Answers with a CSV file |
+
+- **Range.** `from` and `to` are days of Bogotá and are part of the URL of the page, so a report can be shared. The export sends the same query as the view.
+- **Sample data.** When an answer has `demo: true`, the report shows a visible label.
+- **Small groups.** When `suppressed` is `true`, the breakdowns are hidden to protect the visitors.
+- **Privacy.** The reports carry counts only. The text of the questions is never requested.
+
+The types are in `admin/services/metricsApi.ts`.
 
 ## The 3D viewer
 
@@ -65,12 +83,11 @@ The panel needs `VITE_API_URL` and `VITE_TURNSTILE_SITE_KEY`. Without a backend 
 
 ## Analytics and the backend
 
-`src/services/api.ts` is the only place that talks to the backend. Without `VITE_API_URL`, the web app keeps working with local data:
+`src/services/api.ts` holds the requests of the public pages. Without `VITE_API_URL`, the web app keeps working with local data:
 
 | Function | With `VITE_API_URL` | Without it |
 | --- | --- | --- |
 | `trackEvent` | Sends `POST /analytics/events` and also keeps the last 200 events in `sessionStorage` | Keeps them in `sessionStorage` only |
-| `fetchMetrics` | `GET /analytics/metrics?range=7d`, `30d` or `all` | Returns mock metrics after a short simulated delay |
 | `askRiwiAssistant` | `POST /assistant/chat` with a 5 second timeout | Answers with local replies by keyword |
 
 Any network failure falls back silently: tracking never breaks the experience. `trackEvent` stores and sends nothing unless the analytics was accepted. The event types are `tour_started`, `tour_completed`, `tour_exited`, `room_viewed`, `cta_coder_clicked` and `cta_business_clicked`.

@@ -21,7 +21,7 @@ flowchart LR
     landing -. "REST /analytics/*" .-> backend
 ```
 
-Dotted lines are connections to the backend, which is not part of the repository yet. Without it, the web app uses mock metrics and the game keeps the progress in `localStorage`.
+Dotted lines are connections to the backend, which is not part of the repository yet. Without it, the admin panel is not available and the game keeps the progress in `localStorage`.
 
 | Component | Responsibility | Owns |
 | --- | --- | --- |

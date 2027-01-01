@@ -23,7 +23,7 @@ Una API de analítica, usada cuando se define `VITE_API_URL`:
 | Endpoint | Propósito |
 | --- | --- |
 | `POST /analytics/events` | Ingesta anónima de eventos: visita a sala, inicio y fin del tour, consentimiento, llamadas a la acción |
-| `GET /analytics/metrics?range=7d\|30d\|all` | Datos agregados para el panel `/admin` |
+| `GET /admin/metrics/experience`, `GET /admin/metrics/assistant` | Datos agregados para el panel, descritos en [App web](web.md#métricas) |
 | `POST /assistant/chat` | Opcional: respuestas del asistente zorrito. La web tiene respuestas locales como respaldo |
 
 Las métricas son anónimas: tiempo por sala, origen UTM y ciudad aproximada, sin almacenar direcciones IP completas.

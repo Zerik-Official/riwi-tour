@@ -6,7 +6,8 @@ import { AdminSessionProvider } from './AdminSession';
 import './admin.css';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
-const ExperiencePage = lazy(() => import('../pages/AdminDashboard'));
+const ExperienceMetricsPage = lazy(() => import('./pages/ExperienceMetricsPage'));
+const AssistantMetricsPage = lazy(() => import('./pages/AssistantMetricsPage'));
 
 /** Admin panel. Every view except the login is a child of the guarded layout and is downloaded on demand. */
 export default function AdminApp() {
@@ -16,7 +17,8 @@ export default function AdminApp() {
         <Routes>
           <Route path="login" element={<Suspense fallback={null}><LoginPage /></Suspense>} />
           <Route element={<AdminLayout />}>
-            <Route index element={<ExperiencePage />} />
+            <Route index element={<ExperienceMetricsPage />} />
+            <Route path="assistant" element={<AssistantMetricsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>

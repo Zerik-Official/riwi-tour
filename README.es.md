@@ -22,8 +22,8 @@
 </p>
 
 Landing inmersiva de la sede RIWI Barranquilla: recorrido 3D en primera persona servido en un
-`<iframe>` aislado, carrusel de aliados con logos reales y panel de analítica en `/admin`. La
-app web es 100% client-side y funciona con métricas simuladas hasta conectar el backend REST.
+`<iframe>` aislado, carrusel de aliados con logos reales y panel de administración en `/admin`. Las
+páginas públicas son 100% client-side; el panel necesita el backend REST.
 
 ## Stack tecnológico
 
@@ -35,8 +35,8 @@ app web es 100% client-side y funciona con métricas simuladas hasta conectar el
 | Entrega | Build estático de Vite, exportación Web de Godot | Despliegue client-side; la web consume la REST cuando se define `VITE_API_URL` |
 
 El proyecto de Godot está escrito en GDScript para poder exportarse a Web e incrustarse en la
-app React. El backend usa SQLAlchemy como base ORM; la app web cae a datos simulados locales
-cuando la API no está configurada.
+app React. El backend usa SQLAlchemy como base ORM; las páginas públicas siguen
+funcionando cuando la API no está configurada.
 
 ## Estructura del repositorio
 
@@ -83,7 +83,7 @@ bun run preview  # sirve el build en http://localhost:4173
 ```
 
 Copia `apps/web/.env.example` a `apps/web/.env` y define `VITE_API_URL` para conectar el
-backend REST. Sin esa variable, las métricas son simuladas locales y los eventos se guardan en
+backend REST. Sin esa variable, el panel no está disponible y los eventos se guardan en
 `sessionStorage`.
 
 ## Documentación
@@ -95,8 +95,8 @@ en <https://zerik-official.github.io/riwi-tour/docs/>. Empieza por
 ## Rutas
 
 - `/` — Experiencia pública; captura `utm_source`, `utm_medium` y `utm_campaign` de la URL.
-- `/admin` — Panel de métricas: KPIs, embudo por sala, tráfico por red social/QR, tabla
-  geográfica, filtro de fechas (7 / 30 días / histórico) y **Exportar CSV** (BOM UTF-8, `;`).
+- `/admin` — Panel con inicio de sesión: métricas de la experiencia 3D y del asistente, con rango de
+  fechas y **Exportar CSV**.
 
 ## Exportación Web de Godot
 
@@ -115,7 +115,7 @@ en <https://zerik-official.github.io/riwi-tour/docs/>. Empieza por
 El servicio FastAPI previsto en `apps/backend/` expone:
 
 - `POST /analytics/events` — ingesta anónima de eventos (visita a sala, inicio del recorrido, consentimiento).
-- `GET /analytics/metrics?range=7d|30d|all` — datos agregados para el panel `/admin`.
+- `GET /admin/metrics/experience` y `GET /admin/metrics/assistant` — datos agregados para el panel.
 
 Los modelos SQLAlchemy darán soporte a ambos endpoints; la web solo necesita `VITE_API_URL`.
 
