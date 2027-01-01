@@ -21,6 +21,7 @@ import RiwiColombiaSection from '../components/RiwiColombiaSection';
 import RiwiLogo from '../components/RiwiLogo';
 import RevealSection from '../components/RevealSection';
 import CoderCta from '../components/interest/CoderCta';
+import CampusMaquetteSection from '../components/maquette/CampusMaquetteSection';
 import RiwiAiAssistant, { type LandingSectionId } from '../components/RiwiAiAssistant';
 import { useAutoSectionScroll } from '../hooks/useAutoSectionScroll';
 import { OFFICIAL, PILLARS, UI, type RoomContent } from '../data/riwiContent';
@@ -79,13 +80,14 @@ const SECTION_IDS: readonly (LandingSectionId | 'sedes')[] = [
   'pilares',
   'sedes',
   'recorrido',
+  'maqueta',
   'espacios',
   'aliados',
 ] as const;
 
 const SECTION_TOOLTIPS: Record<Locale, readonly string[]> = {
-  es: ['01 Inicio', '02 Pilares', '03 Sedes', '04 Recorrido', '05 Espacios', '06 Aliados'],
-  en: ['01 Home', '02 Pillars', '03 Campuses', '04 3D Tour', '05 Spaces', '06 Allies'],
+  es: ['01 Inicio', '02 Pilares', '03 Sedes', '04 Recorrido', '05 Maqueta', '06 Espacios', '07 Aliados'],
+  en: ['01 Home', '02 Pillars', '03 Campuses', '04 3D Tour', '05 Model', '06 Spaces', '07 Allies'],
 };
 
 const SECTION_FRAME =
@@ -473,6 +475,8 @@ export default function HomePage() {
           </div>
         </section>
 
+        <CampusMaquetteSection id="maqueta" locale={locale} onEnterTour={() => openConsent(null)} />
+
         <section id="espacios" className="riwi-section-spaces" role="region" aria-labelledby="spaces-title">
           <RevealSection className="riwi-spaces-content mx-auto w-full">
             <header className="riwi-spaces-header">
@@ -722,7 +726,7 @@ export default function HomePage() {
       {/* Salto rápido en móvil (< 768px) */}
       <nav
         aria-label="Salto rápido entre secciones"
-        className="riwi-section-nav fixed inset-x-0 bottom-0 z-30 flex items-center justify-center gap-1 border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur md:hidden"
+        className="riwi-section-nav fixed inset-x-0 bottom-0 z-30 flex items-center justify-center gap-0.5 border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur md:hidden"
       >
         {SECTION_IDS.map((id, i) => (
           <button
@@ -730,11 +734,11 @@ export default function HomePage() {
             type="button"
             onClick={() => goToSection(id)}
             aria-current={activeSection === i ? 'step' : undefined}
-            className={`rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition ${
+            className={`rounded-full px-[7px] py-1.5 text-[11px] font-semibold transition ${
               activeSection === i ? 'bg-[#6B5CE7] text-white' : 'text-[#475569]'
             }`}
           >
-            {['Inicio', 'Pilares', locale === 'es' ? 'Sedes' : 'Campuses', '3D', 'Espacios', 'Aliados'][i]}
+            {['Inicio', 'Pilares', locale === 'es' ? 'Sedes' : 'Campuses', '3D', locale === 'es' ? 'Maqueta' : 'Model', 'Espacios', 'Aliados'][i]}
           </button>
         ))}
       </nav>

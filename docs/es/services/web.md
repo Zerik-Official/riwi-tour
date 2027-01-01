@@ -11,6 +11,7 @@ La cara pública de RIWI Tour: una landing en español e inglés, el asistente z
 | Estilos | Tailwind CSS 4 |
 | Rutas | React Router 6 |
 | Gráficas e iconos | Recharts y lucide-react |
+| Modelo 3D de la sede | three.js |
 | Gestor de paquetes y runtime | Bun |
 
 ## Estructura
@@ -103,6 +104,15 @@ La web espera que cada cambio responda con el mismo cuerpo de `GET /admin/partne
 1. El visitante pulsa el botón del tour y se abre el **permiso de analítica**. La escena nunca carga sin aceptarlo.
 2. Al aceptar, `GodotViewer` abre un diálogo a pantalla completa con un `<iframe>` que carga `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` y `allow="autoplay; fullscreen; gamepad"`.
 3. La barra superior ofrece finalizar el recorrido, lo que abre el paso de conversión, o salir de él.
+
+## La maqueta de la sede
+
+La sección `maqueta` muestra un modelo reducido de la sede de Barranquilla con three.js. `components/maquette/CampusMaquetteSection.tsx` lo carga solo cuando se acerca a la pantalla, y muestra un esqueleto hasta que está listo.
+
+- **Modelos.** `public/assets/campus/` tiene el edificio y los muebles, exportados desde los scripts que construyen la sede de la experiencia 3D y comprimidos con meshopt.
+- **Niveles y salas.** Un clic quita el techo. Un clic en una sala lleva la cámara adentro, y el desplazamiento recorre toda la sede según `journeyPlan.ts`.
+- **Rutas de evacuación.** `evacuationPlan.ts` tiene las rutas, y la simulación muestra personas que las siguen. Es ilustrativa y no reemplaza el plan oficial.
+- **Luz.** Sigue la hora de Barranquilla y se puede cambiar a mano.
 
 ## Analítica y backend
 

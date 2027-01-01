@@ -6,7 +6,7 @@ import type { Locale } from '../types/analytics';
 const FOX_IMG = '/assets/figma/riwi-fox-astronaut.png';
 const CHAT_STORAGE_KEY = 'riwi_ai_assistant_history_v1';
 
-export type LandingSectionId = 'inicio' | 'pilares' | 'recorrido' | 'espacios' | 'aliados' | 'sedes';
+export type LandingSectionId = 'inicio' | 'pilares' | 'recorrido' | 'maqueta' | 'espacios' | 'aliados' | 'sedes';
 
 interface ChatMessage {
   id: string;
@@ -28,6 +28,7 @@ const CONTEXT_BUBBLES: Record<Locale, Record<LandingSectionId, string>> = {
     inicio: '¡Hola! Soy el Zorro de RIWI 🦊. ¿Quieres que te guíe por Barranquilla o entramos directo al 3D?',
     pilares: 'Aquí formamos talento Tech con IA, inglés diario y habilidades para la vida.',
     recorrido: 'En esta ventana puedes abrir el recorrido 3D sin instalar nada. ¿Listo?',
+    maqueta: 'Haz clic en la maqueta: se le quita el techo y ves cada piso por dentro.',
     espacios: 'Estas son las 6 salas de la Calle 40 #46-223. Pregúntame por cualquiera.',
     sedes: '¡Hola! ¿Quieres conocer nuestras sedes en Colombia?',
     aliados: 'Empresas líderes contratan a nuestros coders. ¿Quieres postularte?',
@@ -36,6 +37,7 @@ const CONTEXT_BUBBLES: Record<Locale, Record<LandingSectionId, string>> = {
     inicio: "Hi! I'm RIWI's Fox 🦊. Want a tour around Barranquilla or jump straight into 3D?",
     pilares: 'Here we train Tech talent with AI, daily English, and life skills.',
     recorrido: 'In this window you can launch the 3D tour with zero installs. Ready?',
+    maqueta: 'Click the model: its roof comes off and you can see every floor inside.',
     espacios: 'These are the 6 rooms at Calle 40 #46-223. Ask me about any of them!',
     sedes: 'Hi! Would you like to discover our campuses in Colombia?',
     aliados: 'Leading companies hire our coders. Ready to apply?',
