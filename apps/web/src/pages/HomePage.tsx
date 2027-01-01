@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -20,12 +20,15 @@ import AlliesCarousel from '../components/AlliesCarousel';
 import RiwiColombiaSection from '../components/RiwiColombiaSection';
 import RiwiLogo from '../components/RiwiLogo';
 import RevealSection from '../components/RevealSection';
+import CoderCta from '../components/interest/CoderCta';
 import RiwiAiAssistant, { type LandingSectionId } from '../components/RiwiAiAssistant';
 import { useAutoSectionScroll } from '../hooks/useAutoSectionScroll';
 import { OFFICIAL, PILLARS, UI, type RoomContent } from '../data/riwiContent';
 import { type AnalyticsConsent, getAnalyticsConsent, saveAnalyticsConsent } from '../services/analyticsConsent';
 import { getStoredUtm, trackEvent } from '../services/api';
 import type { Locale } from '../types/analytics';
+
+const InterestFormDialog = lazy(() => import('../components/interest/InterestFormDialog'));
 
 const FOX_IMG = '/assets/figma/riwi-fox-astronaut.png';
 
@@ -96,6 +99,8 @@ export default function HomePage() {
   const [viewerExpanded, setViewerExpanded] = useState(false);
   const [pendingRoom, setPendingRoom] = useState<RoomContent | null>(null);
 
+  const [interestOpen, setInterestOpen] = useState(false);
+
   const consentOpen = consentMode !== null;
   const utm = useMemo(() => getStoredUtm(), []);
   const t = UI[locale];
@@ -103,7 +108,7 @@ export default function HomePage() {
   const learnMoreLabel = locale === 'es' ? 'Conocer más' : 'Learn more';
 
   const { activeSection, scrollToSection } = useAutoSectionScroll(SECTION_IDS, {
-    disabled: consentOpen || viewerExpanded,
+    disabled: consentOpen || viewerExpanded || interestOpen,
   });
 
   useEffect(() => {
@@ -119,6 +124,13 @@ export default function HomePage() {
     }
     setPendingRoom(room);
     setConsentMode('start');
+  };
+
+  const trackCoderCta = () => void trackEvent({ type: 'cta_coder_clicked', at: new Date().toISOString(), utm });
+
+  const openInterestForm = () => {
+    trackCoderCta();
+    setInterestOpen(true);
   };
 
   const collapseViewer = useCallback(() => setViewerExpanded(false), []);
@@ -492,15 +504,7 @@ export default function HomePage() {
             <AlliesCarousel className="mt-6 sm:mt-8" label={t.partnersLabel} />
 
             <div className="riwi-allies-cards">
-              <a
-                href={OFFICIAL.riwiUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  void trackEvent({ type: 'cta_coder_clicked', at: new Date().toISOString(), utm })
-                }
-                className="riwi-allies-card riwi-cta-coder"
-              >
+              <CoderCta className="riwi-allies-card riwi-cta-coder" onOpenForm={openInterestForm} onFollow={trackCoderCta}>
                 <img
                   className="riwi-allies-illustration"
                   src={`${import.meta.env.BASE_URL}assets/allies/laptop-natural.png`}
@@ -518,7 +522,7 @@ export default function HomePage() {
                     <ArrowRight />
                   </span>
                 </div>
-              </a>
+              </CoderCta>
 
               <a
                 href={OFFICIAL.riwiUrl}
@@ -604,19 +608,14 @@ export default function HomePage() {
               </h3>
               <ul className="mt-4 space-y-3">
                 <li>
-                  <a
-                    href={OFFICIAL.riwiUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group block"
-                  >
+                  <CoderCta className="group block" onOpenForm={() => setInterestOpen(true)}>
                     <b className="block text-[13px] font-semibold text-white transition group-hover:text-[#AAA2FF]">
                       {t.ctaCoder}
                     </b>
                     <small className="block text-[11px] text-slate-400">
                       {locale === 'es' ? 'Becas 100% condonables' : '100% forgivable scholarships'}
                     </small>
-                  </a>
+                  </CoderCta>
                 </li>
                 <li>
                   <a
@@ -756,6 +755,18 @@ export default function HomePage() {
         onClose={() => setConsentMode(null)}
         onDecide={decideConsent}
       />
+
+      {interestOpen && (
+        <Suspense
+          fallback={
+            <p role="status" className="fixed inset-0 z-[70] grid place-items-center bg-[#131A38]/66 font-semibold text-white">
+              {locale === 'es' ? 'Abriendo el formulario…' : 'Opening the form…'}
+            </p>
+          }
+        >
+          <InterestFormDialog locale={locale} onClose={() => setInterestOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

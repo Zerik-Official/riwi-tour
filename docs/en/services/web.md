@@ -115,6 +115,10 @@ The web app expects every change to answer with the same body as `GET /admin/par
 
 Any network failure falls back silently: tracking never breaks the experience. `trackEvent` stores and sends nothing unless the analytics was accepted. The event types are `tour_started`, `tour_completed`, `tour_exited`, `room_viewed`, `cta_coder_clicked` and `cta_business_clicked`.
 
+### Events of the contract
+
+`src/services/webEvents.ts` sends the events of the [analytics contract](../analytics-contract.md) with their envelope, only after the visitor accepted the analytics. `src/services/visitIdentity.ts` gives them the identity that the game announced. Without the game, it uses `riwi_visitor_uuid`, or creates it, and a `session_id` that lives in memory. The events of `trackEvent` still use their own format.
+
 ### Analytics permission
 
 `ConsentModal` asks only for the analytics permission. It does not cover the personal data of the interest form, which has its own authorization (`docs/generals/consent-requirements.md`).
@@ -123,6 +127,17 @@ Any network failure falls back silently: tracking never breaks the experience. `
 - The decision reaches the game with `riwi:consent`. See [Page bridge](../page-bridge.md).
 - Visitors can withdraw the permission with **Analytics permission**, in the footer. If the game is open, it closes.
 - Rejecting deletes `riwi_visitor_uuid` and the events kept in the tab. The progress of the tour is kept.
+
+## Interest form
+
+**I want to be a Coder** opens `components/interest/InterestFormDialog.tsx`, which sends `POST /registrations` (#16). The form needs `VITE_API_URL` and `VITE_TERMS_VERSION`; without them, the button leads to the official site.
+
+- **Notice.** `privacyNotice.ts` holds the text approved in [consent-requirements.md](../../generals/consent-requirements.md), next to the form. `VITE_TERMS_VERSION` is the version sent as `terms_version`. It must match that text and be a version the backend knows. `2026-01` is provisional, for local tests only.
+- **Validation.** `interestForm.ts` checks the format and the minimum age of 18. The backend has the last word: each `422` code has its own message next to the field. When it rejects the version, the form keeps the data and asks to reload the page.
+- **Privacy.** The data lives in memory only. `visitor_uuid` is sent only when the analytics was accepted. The events carry the campus or the error codes, never personal data.
+- **Retries.** Network failures, `429` and `503` keep the data. A person who was already registered sees the same message as a new one.
+
+The types are written by hand in `registrationApi.ts`, because the backend does not publish `/registrations` in its OpenAPI document yet.
 
 ## Bot protection with Turnstile
 
@@ -197,6 +212,7 @@ In development the component shows the error code under the message.
 | --- | --- |
 | `VITE_API_URL` | Base URL of the REST backend, without a trailing slash. Read at build time and embedded in the bundle, so it never holds secrets. |
 | `VITE_TURNSTILE_SITE_KEY` | Public site key of the Turnstile widget. Without it, `TurnstileWidget` shows an error and never returns a token. |
+| `VITE_TERMS_VERSION` | Version of the published privacy notice of the interest form. Without it, the form is not offered. |
 
 ## Scripts
 

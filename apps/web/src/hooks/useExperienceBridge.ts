@@ -7,6 +7,7 @@ import {
   parseGameMessage,
   postToGame,
 } from '../services/experienceBridge';
+import { announceIdentity } from '../services/visitIdentity';
 import type { Locale } from '../types/analytics';
 
 interface ExperienceBridgeOptions {
@@ -57,6 +58,7 @@ export function useExperienceBridge(
 
     const handle = (message: GameMessage) => {
       if (message.type === 'riwi:ready') {
+        announceIdentity(message);
         setIdentity({
           visitorUuid: message.visitorUuid,
           sessionId: message.sessionId,
