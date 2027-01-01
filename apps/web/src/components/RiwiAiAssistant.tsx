@@ -348,7 +348,7 @@ export default function RiwiAiAssistant({
 
       {/* Burbuja contextual proactiva */}
       {showContextualBubble && (
-        <div className={`animate-fade-up relative max-w-[270px] rounded-2xl rounded-br-sm border border-[#6B5CE7]/20 bg-white p-3 pr-7 text-[12px] leading-snug text-[#131A38] shadow-xl ${activeSectionId === 'sedes' ? 'hidden md:block' : ''}`}>
+        <div className={`animate-fade-up relative max-w-[270px] rounded-2xl rounded-br-sm border border-[#6B5CE7]/20 bg-white p-3 pr-7 text-[12px] leading-snug text-[#131A38] shadow-xl ${activeSectionId === 'sedes' ? 'hidden lg:block' : ''}`}>
           <button
             type="button"
             onClick={() => setDismissedSection(activeSectionId)}

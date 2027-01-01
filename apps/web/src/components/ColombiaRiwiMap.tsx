@@ -1,40 +1,57 @@
-import geography from '../data/geo/colombia.json';
+import type { CSSProperties } from 'react';
+import { CAMPUSES, type Campus, type CampusId } from '../data/campuses';
+import { COLOMBIA_DEPARTMENTS } from '../data/geo/colombiaPaths';
 
-export type CampusId = 'barranquilla' | 'medellin' | 'armenia' | 'san-andres';
+const VIEW = { width: 540, height: 585 };
+const COUNTRY = 'colombia-country';
 
-const campuses: { id: CampusId; label: string; coordinates: [number, number] }[] = [
-  { id: 'barranquilla', label: 'Barranquilla', coordinates: [-74.7964, 10.9685] },
-  { id: 'medellin', label: 'Medellín', coordinates: [-75.5636, 6.2518] },
-  { id: 'armenia', label: 'Armenia', coordinates: [-75.6811, 4.5339] },
-  { id: 'san-andres', label: 'San Andrés', coordinates: [-81.7006, 12.5847] },
-];
+/** Same projection as `scripts/build-map.mjs`. */
+const place = ({ coordinates: [longitude, latitude] }: Campus) => ({ x: (longitude + 83) * 31, y: (14 - latitude) * 31 });
 
-const project = ([lon, lat]: number[]) => [(lon + 83) * 31, (14 - lat) * 31] as const;
-const polygonPath = (geometry: { type: string; coordinates: unknown }) => {
-  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-  return (polygons as number[][][][]).flatMap(polygon => polygon.map(ring => ring.map((point, i) => {
-    const [x, y] = project(point);
-    return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
-  }).join(' ') + ' Z')).join(' ');
-};
+interface ColombiaRiwiMapProps {
+  selected: CampusId;
+  /** Whether the map is close to the selected campus instead of showing the whole country. */
+  isClose: boolean;
+  onSelect: (id: CampusId) => void;
+}
 
-export default function ColombiaRiwiMap({ selected, onSelect, onPreview, onLeave }: {
-  selected: CampusId; onSelect: (id: CampusId) => void; onPreview: (id: CampusId) => void; onLeave: () => void;
-}) {
-  const [bx, by] = project(campuses[0].coordinates);
+/**
+ * Map of Colombia as a raised board, where the department of the selected campus stands out. Its pins repeat the list of
+ * campuses for the pointer, so screen readers and the keyboard only find the list.
+ */
+export default function ColombiaRiwiMap({ selected, isClose, onSelect }: ColombiaRiwiMapProps) {
+  const campus = CAMPUSES.find(({ id }) => id === selected)!;
+  const focus = isClose ? place(campus) : { x: VIEW.width / 2, y: VIEW.height / 2 };
+  const view = { '--map-x': focus.x, '--map-y': focus.y, '--map-zoom': isClose ? campus.zoom : 1 } as CSSProperties;
+  const raised = COLOMBIA_DEPARTMENTS.find(({ code }) => code === campus.department)!;
+
   return (
-    <svg className="colombia-map" viewBox="0 0 540 585" role="group" aria-label="Sedes RIWI en Colombia">
-      <defs><pattern id="map-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#38bdf8" opacity=".5" /></pattern></defs>
-      {geography.features.map((feature, i) => <path key={i} d={polygonPath(feature.geometry)} fill="url(#map-dots)" stroke="#51a9eb" strokeWidth="1.1" />)}
-      {campuses.slice(1).map(c => { const [x, y] = project(c.coordinates); return <line key={c.id} x1={bx} y1={by} x2={x} y2={y} className={selected === c.id ? 'campus-line active' : 'campus-line'} />; })}
-      {campuses.map(c => { const [x, y] = project(c.coordinates); return (
-        <g key={c.id} transform={`translate(${x},${y})`} role="button" tabIndex={0} aria-label={c.label} aria-pressed={selected === c.id}
-          className={`campus-marker ${selected === c.id ? 'active' : ''}`} onMouseEnter={() => onPreview(c.id)} onMouseLeave={onLeave} onFocus={() => onPreview(c.id)} onBlur={onLeave} onClick={() => onSelect(c.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(c.id); } }}>
-          <circle className="campus-halo" r="20" /><circle r="13" fill="#6b5ce7" stroke="#70d7ff" strokeWidth="2" />
-          <image href={`${import.meta.env.BASE_URL}assets/riwi-logo-white.png`} x="-10" y="-3.5" width="20" height="7" />
-          <text x="17" y="4">{c.label}</text>
+    <svg className="colombia-map" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} style={view} aria-hidden="true">
+      <defs>
+        <g id={COUNTRY}>{COLOMBIA_DEPARTMENTS.map(({ code, path }) => <path key={code} d={path} />)}</g>
+      </defs>
+      <g className="colombia-map-view">
+        <use href={`#${COUNTRY}`} className="colombia-shadow" />
+        <use href={`#${COUNTRY}`} className="colombia-side" />
+        <use href={`#${COUNTRY}`} className="colombia-land" />
+        <g key={raised.code} className="colombia-raised">
+          <path d={raised.path} className="colombia-raised-side" />
+          <path d={raised.path} className="colombia-raised-top" />
         </g>
-      ); })}
+        {CAMPUSES.map((option) => {
+          const { x, y } = place(option);
+          return (
+            <g key={option.id} transform={`translate(${x} ${y})`}>
+              <g className="campus-pin" data-selected={option.id === selected} onClick={() => onSelect(option.id)}>
+                <circle r="26" className="campus-pin-target" />
+                <path d="M0 0C-3-7-11-11-11-20a11 11 0 1 1 22 0C11-11 3-7 0 0Z" />
+                <circle cy="-20" r="4.2" className="campus-pin-eye" />
+                <text x="16" y="-15">{option.city}</text>
+              </g>
+            </g>
+          );
+        })}
+      </g>
     </svg>
   );
 }
