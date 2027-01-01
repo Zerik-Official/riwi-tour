@@ -105,6 +105,12 @@ The web app expects every change to answer with the same body as `GET /admin/par
 2. On acceptance, `GodotViewer` opens a full-screen dialog with an `<iframe>` that loads `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` and `allow="autoplay; fullscreen; gamepad"`.
 3. The topbar offers to finish the tour, which opens the conversion step, or to exit it.
 
+## The campuses section
+
+The `sedes` section shows the four campuses on a map of Colombia. `data/campuses.ts` holds their information, and only what RIWI has confirmed: without an `address`, the section says that it is pending.
+
+The map comes from the official cartography in `data/geo/colombia.json`. After changing it, run `node scripts/build-map.mjs` to write `colombiaPaths.ts` again.
+
 ## The model of the campus
 
 The `maqueta` section shows a reduced model of the Barranquilla campus with three.js. `components/maquette/CampusMaquetteSection.tsx` loads it only when it comes near the screen, and shows a skeleton until it is ready.

@@ -105,6 +105,12 @@ La web espera que cada cambio responda con el mismo cuerpo de `GET /admin/partne
 2. Al aceptar, `GodotViewer` abre un diálogo a pantalla completa con un `<iframe>` que carga `/godot/index.html?utm_source=…&utm_medium=…&utm_campaign=…` y `allow="autoplay; fullscreen; gamepad"`.
 3. La barra superior ofrece finalizar el recorrido, lo que abre el paso de conversión, o salir de él.
 
+## La sección de sedes
+
+La sección `sedes` muestra las cuatro sedes en un mapa de Colombia. `data/campuses.ts` tiene su información, y solo la que RIWI ha confirmado: sin `address`, la sección dice que está pendiente.
+
+El mapa sale de la cartografía oficial en `data/geo/colombia.json`. Después de cambiarla, ejecuta `node scripts/build-map.mjs` para escribir de nuevo `colombiaPaths.ts`.
+
 ## La maqueta de la sede
 
 La sección `maqueta` muestra un modelo reducido de la sede de Barranquilla con three.js. `components/maquette/CampusMaquetteSection.tsx` lo carga solo cuando se acerca a la pantalla, y muestra un esqueleto hasta que está listo.
